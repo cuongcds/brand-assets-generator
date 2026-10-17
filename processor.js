@@ -38,6 +38,7 @@ const imageInput = document.getElementById('imageInput');
 const cropperImage = document.getElementById('cropperImage');
 const cropCard = document.getElementById('cropCard');
 const dropZone = document.getElementById('dropZone');
+const changeImageBtn = document.getElementById('changeImageBtn');
 const downloadBtn = document.getElementById('downloadBtn');
 const squareOptionsPanel = document.getElementById('squareOptions');
 const aspectFreeBtn = document.getElementById('aspectFreeBtn');
@@ -91,6 +92,9 @@ function handleFileSelect(file) {
             sourceImage = img;
             loadSourceIntoCropper();
             cropCard.classList.remove('hidden');
+            dropZone.style.display = 'none';
+            changeImageBtn.classList.remove('hidden');
+            changeImageBtn.classList.add('inline-flex');
         };
         img.onerror = () => alert('Không thể đọc file hình ảnh này!');
         img.src = e.target.result;
