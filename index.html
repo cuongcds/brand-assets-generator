@@ -31,18 +31,100 @@
             background-size: 16px 16px;
             background-position: 0 0, 8px 8px;
         }
+
+        /*
+         * Color tokens for this tool. The values below reproduce the original look;
+         * ../theme-variables.css is loaded after this block and overrides the --color-* tokens.
+         * Derived tokens follow the base tokens, so a theme only needs to set the base ones.
+         * Selectors are prefixed with `html` so they win over Tailwind CDN utilities injected later.
+         */
+        :root {
+            --color-primary: #4f46e5;
+            --color-secondary: #6366f1;
+            --color-accent: #059669;
+            --color-bg: #f8fafc;
+            --color-surface: #ffffff;
+            --color-text: #1e293b;
+        --color-muted: #f1f5f9;
+        --color-muted-foreground: #64748b;
+        --color-border: #e2e8f0;
+        --color-input: #cbd5e1;
+
+            /* Text on a filled color: white on dark fills, --color-text on light fills */
+            --ag-on-primary: #fff;
+            --ag-on-secondary: #fff;
+            --ag-on-accent: #fff;
+            --ag-primary-dark: #4338ca;
+            --ag-accent-dark: #047857;
+            --ag-primary-text: #4338ca;
+            --ag-primary-soft: #e0e7ff;
+            --ag-primary-faint: #eef2ff;
+            --ag-primary-border: #c7d2fe;
+        }
+
+        /* Derived tokens (relative color syntax); the static values above remain as the fallback */
+        @supports (color: oklch(from red l c h)) {
+            :root {
+                --ag-on-primary: oklch(from var(--color-primary) clamp(0, (l - 0.65) * -1000, 1) 0 0);
+                --ag-on-secondary: oklch(from var(--color-secondary) clamp(0, (l - 0.65) * -1000, 1) 0 0);
+                --ag-on-accent: oklch(from var(--color-accent) clamp(0, (l - 0.65) * -1000, 1) 0 0);
+                --ag-primary-dark: oklch(from var(--color-primary) calc(l - 0.06) c h);
+                --ag-accent-dark: oklch(from var(--color-accent) calc(l - 0.07) c h);
+                --ag-primary-text: oklch(from var(--color-primary) min(l, 0.45) c h);
+                --ag-primary-soft: oklch(from var(--color-primary) 0.93 calc(c * 0.2) h);
+                --ag-primary-faint: oklch(from var(--color-primary) 0.96 calc(c * 0.1) h);
+                --ag-primary-border: oklch(from var(--color-primary) 0.87 calc(c * 0.35) h);
+            }
+        }
+
+        html body.ag-body { background-color: var(--color-bg); color: var(--color-text); }
+        html .ag-border { border-color: var(--color-border); }
+        html .ag-border-input { border-color: var(--color-input); }
+        html .ag-bg-muted { background-color: var(--color-muted); }
+        html .ag-bg-muted-soft { background-color: color-mix(in srgb, var(--color-muted) 50%, var(--color-surface)); }
+        html .ag-bg-muted-faint { background-color: color-mix(in srgb, var(--color-muted) 30%, var(--color-surface)); }
+        html .ag-text-muted { color: var(--color-muted-foreground); }
+        html .ag-card { background-color: var(--color-surface); }
+
+        /* Primary */
+        html .ag-bg-primary { background-color: var(--color-primary); color: var(--ag-on-primary); }
+        html .ag-hover-bg-primary:hover { background-color: var(--ag-primary-dark); }
+        html .ag-text-primary { color: var(--ag-primary-text); }
+        html .ag-text-on-primary-muted { color: color-mix(in srgb, var(--ag-on-primary) 70%, var(--color-primary)); }
+        html .ag-bg-primary-soft { background-color: var(--ag-primary-soft); }
+        html .ag-hover-bg-primary-soft:hover { background-color: var(--ag-primary-soft); }
+        html .ag-bg-primary-faint { background-color: var(--ag-primary-faint); }
+        html .ag-border-primary-soft { border-color: var(--ag-primary-border); }
+        html .ag-border-primary,
+        html .ag-hover-border-primary:hover,
+        html .ag-focus-border-primary:focus { border-color: var(--color-primary); }
+        html .ag-focus-ring:focus { --tw-ring-color: var(--color-primary); }
+        html .ag-accent-primary { accent-color: var(--color-primary); }
+
+        /* Secondary */
+        html .ag-bg-secondary {
+            background-color: var(--color-secondary);
+            color: color-mix(in srgb, var(--ag-on-secondary) 85%, var(--color-secondary));
+        }
+
+        /* Accent */
+        html .ag-bg-accent { background-color: var(--color-accent); color: var(--ag-on-accent); }
+        html .ag-hover-bg-accent:hover { background-color: var(--ag-accent-dark); }
+        html .ag-bg-accent:disabled { background-color: #cbd5e1; color: #fff; }
+        html .ag-text-accent { color: var(--color-accent); }
     </style>
+    <link rel="stylesheet" href="../theme-variables.css">
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+<body class="ag-body font-sans min-h-screen flex flex-col">
 
     <!-- Header -->
-    <header class="bg-indigo-600 text-white shadow-md">
+    <header class="ag-bg-primary shadow-md">
         <div class="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <i class="fa-solid fa-shapes text-2xl text-indigo-200"></i>
+                <i class="fa-solid fa-shapes text-2xl ag-text-on-primary-muted"></i>
                 <h1 class="text-xl font-bold tracking-wide">App Assets Generator</h1>
             </div>
-            <span class="text-xs bg-indigo-500 text-indigo-100 px-2.5 py-1 rounded-full font-medium">Web Utility Tool</span>
+            <span class="text-xs ag-bg-secondary px-2.5 py-1 rounded-full font-medium">Web Utility Tool</span>
         </div>
     </header>
 
@@ -53,31 +135,31 @@
         <section class="lg:col-span-7 space-y-3">
             
             <!-- Step 1: Input App Info & Source Image -->
-            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-                <h2 class="text-lg font-semibold mb-2 flex items-center gap-2 text-indigo-700">
-                    <span class="bg-indigo-100 text-indigo-700 w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">1</span>
+            <div class="ag-card p-4 rounded-xl shadow-sm border ag-border">
+                <h2 class="text-lg font-semibold mb-2 flex items-center gap-2 ag-text-primary">
+                    <span class="ag-bg-primary-soft ag-text-primary w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">1</span>
                     Thông Tin & Ảnh Gốc
                 </h2>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-1">Tên ứng dụng (App Name)</label>
-                        <input type="text" id="appName" value="My Awesome App" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                        <input type="text" id="appName" value="My Awesome App" class="w-full px-3 py-2 border ag-border-input rounded-lg focus:outline-none focus:ring-2 ag-focus-ring ag-focus-border-primary transition">
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-1">Tên viết tắt (Short Name)</label>
-                        <input type="text" id="appShortName" value="My App" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                        <input type="text" id="appShortName" value="My App" class="w-full px-3 py-2 border ag-border-input rounded-lg focus:outline-none focus:ring-2 ag-focus-ring ag-focus-border-primary transition">
                     </div>
                 </div>
 
                 <div class="mt-2">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-sm font-medium text-slate-700">Chọn ảnh gốc</span>
-                        <button id="changeImageBtn" type="button" onclick="imageInput.value = ''; imageInput.click()" class="hidden px-2.5 py-1 text-xs font-semibold text-indigo-700 border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition items-center gap-1.5">
+                        <button id="changeImageBtn" type="button" onclick="imageInput.value = ''; imageInput.click()" class="hidden px-2.5 py-1 text-xs font-semibold ag-text-primary border ag-border-primary-soft ag-bg-primary-faint ag-hover-bg-primary-soft rounded-lg transition items-center gap-1.5">
                             <i class="fa-solid fa-cloud-arrow-up"></i> Tải ảnh khác
                         </button>
                     </div>
-                    <label id="dropZone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50 hover:bg-slate-100/50 rounded-lg p-3 cursor-pointer transition">
+                    <label id="dropZone" class="flex flex-col items-center justify-center border-2 border-dashed ag-border-input ag-hover-border-primary ag-bg-muted-soft hover:bg-slate-100/50 rounded-lg p-3 cursor-pointer transition">
                         <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 mb-1"></i>
                         <span class="text-sm font-medium text-slate-600">Bấm để chọn ảnh hoặc kéo thả vào đây</span>
                         <span class="text-xs text-slate-400 mt-1">Hỗ trợ PNG, JPG, WEBP, SVG</span>
@@ -87,20 +169,20 @@
             </div>
 
             <!-- Step 2: Cropping Interface -->
-            <div id="cropCard" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 hidden">
+            <div id="cropCard" class="ag-card p-4 rounded-xl shadow-sm border ag-border hidden">
                 <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
-                    <h2 class="text-lg font-semibold flex items-center gap-2 text-indigo-700">
-                        <span class="bg-indigo-100 text-indigo-700 w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">2</span>
+                    <h2 class="text-lg font-semibold flex items-center gap-2 ag-text-primary">
+                        <span class="ag-bg-primary-soft ag-text-primary w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">2</span>
                         Cắt & Tùy Chỉnh Ảnh
                     </h2>
                     
                     <div class="flex items-center gap-3 flex-wrap ml-auto">
                         <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer" title="Áp dụng cho ảnh không trong suốt">
-                            <input type="checkbox" id="removeAllWhite" checked onchange="setBgRemovalMode(this.checked ? 'all' : 'outer')" class="accent-indigo-600"> Xóa mọi vùng trắng
+                            <input type="checkbox" id="removeAllWhite" checked onchange="setBgRemovalMode(this.checked ? 'all' : 'outer')" class="ag-accent-primary"> Xóa mọi vùng trắng
                         </label>
                         <!-- Mode Switch Tabs -->
-                        <div class="flex bg-slate-100 p-1 rounded-lg border border-slate-200">
-                            <button id="tabLogo" onclick="switchCropMode('logo')" class="px-3 py-1.5 text-xs font-semibold rounded-md transition bg-indigo-600 text-white shadow-sm">
+                        <div class="flex ag-bg-muted p-1 rounded-lg border ag-border">
+                            <button id="tabLogo" onclick="switchCropMode('logo')" class="px-3 py-1.5 text-xs font-semibold rounded-md transition ag-bg-primary shadow-sm">
                                 <i class="fa-solid fa-vector-square mr-1"></i> Logo
                             </button>
                             <button id="tabIcon" onclick="switchCropMode('icon')" class="px-3 py-1.5 text-xs font-semibold rounded-md transition text-slate-600 hover:text-slate-900">
@@ -114,18 +196,18 @@
                 </div>
 
                 <!-- Icon/Favicon-only options: aspect ratio + padding -->
-                <div id="squareOptions" class="hidden flex-wrap items-center gap-3 mb-2 p-2 bg-slate-50 border border-slate-200 rounded-lg">
+                <div id="squareOptions" class="hidden flex-wrap items-center gap-3 mb-2 p-2 ag-bg-muted-soft border ag-border rounded-lg">
                     <div class="flex items-center gap-2">
                         <span class="text-xs font-medium text-slate-600">Tỷ lệ cắt:</span>
-                        <div class="flex bg-white p-0.5 rounded-md border border-slate-300">
+                        <div class="flex bg-white p-0.5 rounded-md border ag-border-input">
                             <button id="aspectFreeBtn" onclick="setAspectMode('free')" class="px-2.5 py-1 text-xs font-semibold rounded transition text-slate-600 hover:text-slate-900">Tự Do</button>
-                            <button id="aspectSquareBtn" onclick="setAspectMode('square')" class="px-2.5 py-1 text-xs font-semibold rounded transition bg-indigo-600 text-white shadow-sm">1:1</button>
+                            <button id="aspectSquareBtn" onclick="setAspectMode('square')" class="px-2.5 py-1 text-xs font-semibold rounded transition ag-bg-primary shadow-sm">1:1</button>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 flex-1 min-w-[180px]">
                         <span class="text-xs font-medium text-slate-600 whitespace-nowrap">Khoảng cách viền:</span>
-                        <input type="range" id="paddingSlider" min="0" max="40" value="0" step="1" oninput="setPaddingValue(this.value)" class="flex-1 accent-indigo-600">
-                        <span id="paddingValueLabel" class="text-xs text-slate-500 w-9 text-right">0%</span>
+                        <input type="range" id="paddingSlider" min="0" max="40" value="0" step="1" oninput="setPaddingValue(this.value)" class="flex-1 ag-accent-primary">
+                        <span id="paddingValueLabel" class="text-xs ag-text-muted w-9 text-right">0%</span>
                     </div>
                 </div>
 
@@ -137,17 +219,17 @@
                 <!-- Crop Actions -->
                 <div class="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-slate-100">
                     <div class="flex gap-2">
-                        <button onclick="rotateCropper(-90)" title="Xoay trái" class="px-3 py-1.5 text-slate-600 border border-slate-300 rounded-lg hover:bg-slate-50 text-sm">
+                        <button onclick="rotateCropper(-90)" title="Xoay trái" class="px-3 py-1.5 text-slate-600 border ag-border-input rounded-lg hover:bg-slate-50 text-sm">
                             <i class="fa-solid fa-rotate-left"></i>
                         </button>
-                        <button onclick="rotateCropper(90)" title="Xoay phải" class="px-3 py-1.5 text-slate-600 border border-slate-300 rounded-lg hover:bg-slate-50 text-sm">
+                        <button onclick="rotateCropper(90)" title="Xoay phải" class="px-3 py-1.5 text-slate-600 border ag-border-input rounded-lg hover:bg-slate-50 text-sm">
                             <i class="fa-solid fa-rotate-right"></i>
                         </button>
-                        <button onclick="resetCropper()" title="Đặt lại" class="px-3 py-1.5 text-slate-600 border border-slate-300 rounded-lg hover:bg-slate-50 text-sm">
+                        <button onclick="resetCropper()" title="Đặt lại" class="px-3 py-1.5 text-slate-600 border ag-border-input rounded-lg hover:bg-slate-50 text-sm">
                             <i class="fa-solid fa-arrow-rotate-left"></i> Reset
                         </button>
                     </div>
-                    <button onclick="applyCurrentCrop()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm rounded-lg shadow transition flex items-center gap-2">
+                    <button onclick="applyCurrentCrop()" class="px-5 py-2 ag-bg-primary ag-hover-bg-primary font-medium text-sm rounded-lg shadow transition flex items-center gap-2">
                         <i class="fa-solid fa-check"></i> Áp dụng vùng cắt này
                     </button>
                 </div>
@@ -158,13 +240,13 @@
         <!-- Right Column: Live Previews & Download Zip (5 cols) -->
         <section class="lg:col-span-5">
             
-            <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+            <div class="ag-card p-3 rounded-xl shadow-sm border ag-border">
                 <div class="flex items-center justify-between mb-2">
-                    <h2 class="text-lg font-semibold flex items-center gap-2 text-indigo-700">
-                        <span class="bg-indigo-100 text-indigo-700 w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">3</span>
+                    <h2 class="text-lg font-semibold flex items-center gap-2 ag-text-primary">
+                        <span class="ag-bg-primary-soft ag-text-primary w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">3</span>
                         Xem Trước Kết Quả
                     </h2>
-                    <button id="downloadBtn" onclick="generateAndDownloadZip()" disabled class="ml-auto py-1.5 px-3 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-2">
+                    <button id="downloadBtn" onclick="generateAndDownloadZip()" disabled class="ml-auto py-1.5 px-3 ag-bg-accent ag-hover-bg-accent disabled:cursor-not-allowed text-sm font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-file-zipper"></i> Tải Về (.ZIP)
                     </button>
                 </div>
@@ -173,8 +255,8 @@
                 <div class="space-y-2">
                     
                     <!-- Logo Preview Card -->
-                    <div class="border border-slate-200 rounded-lg p-2 bg-slate-50/50">
-                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 flex justify-between">
+                    <div class="border ag-border rounded-lg p-2 ag-bg-muted-faint">
+                        <div class="text-xs font-bold ag-text-muted uppercase tracking-wider mb-1 flex justify-between">
                             <span>1. Logo (Cắt tự do)</span>
                             <span class="text-slate-400 font-normal">Transparent / White / White BG</span>
                         </div>
@@ -195,8 +277,8 @@
                     </div>
 
                     <!-- App Icon Preview Card -->
-                    <div class="border border-slate-200 rounded-lg p-2 bg-slate-50/50">
-                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 flex justify-between">
+                    <div class="border ag-border rounded-lg p-2 ag-bg-muted-faint">
+                        <div class="text-xs font-bold ag-text-muted uppercase tracking-wider mb-1 flex justify-between">
                             <span>2. App Icon (Tỷ lệ 1:1)</span>
                             <span class="text-slate-400 font-normal">Transparent / White / White BG</span>
                         </div>
@@ -217,33 +299,33 @@
                     </div>
 
                     <!-- Favicon & Web Icons Preview Card -->
-                    <div class="border border-slate-200 rounded-lg p-2 bg-slate-50/50">
-                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    <div class="border ag-border rounded-lg p-2 ag-bg-muted-faint">
+                        <div class="text-xs font-bold ag-text-muted uppercase tracking-wider mb-1">
                             3. Favicon & Mobile Web Icons
                         </div>
                         <div class="flex items-center gap-4 bg-white border rounded p-3">
                             <div class="flex flex-col items-center">
                                 <img id="preview_favicon16" class="w-4 h-4 object-contain mb-1" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23cbd5e1'><rect width='16' height='16'/></svg>">
-                                <span class="text-[10px] text-slate-500">16x16</span>
+                                <span class="text-[10px] ag-text-muted">16x16</span>
                             </div>
                             <div class="flex flex-col items-center">
                                 <img id="preview_favicon" class="w-8 h-8 object-contain mb-1" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='%23cbd5e1'><rect width='32' height='32'/></svg>">
-                                <span class="text-[10px] text-slate-500">32x32</span>
+                                <span class="text-[10px] ag-text-muted">32x32</span>
                             </div>
                             <div class="flex flex-col items-center">
                                 <img id="preview_apple" class="w-12 h-12 rounded-lg object-contain mb-1 border" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%23cbd5e1'><rect width='180' height='180'/></svg>">
-                                <span class="text-[10px] text-slate-500">Apple Touch</span>
+                                <span class="text-[10px] ag-text-muted">Apple Touch</span>
                             </div>
                             <div class="flex flex-col items-center">
                                 <img id="preview_android" class="w-14 h-14 rounded-lg object-contain mb-1 border" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='512' height='512' fill='%23cbd5e1'><rect width='512' height='512'/></svg>">
-                                <span class="text-[10px] text-slate-500">Android 512</span>
+                                <span class="text-[10px] ag-text-muted">Android 512</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Grayscale Preview Card -->
-                    <div class="border border-slate-200 rounded-lg p-2 bg-slate-50/50">
-                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 flex justify-between">
+                    <div class="border ag-border rounded-lg p-2 ag-bg-muted-faint">
+                        <div class="text-xs font-bold ag-text-muted uppercase tracking-wider mb-1 flex justify-between">
                             <span>4. Grayscale</span>
                             <span class="text-slate-400 font-normal">Logo + Icon</span>
                         </div>
@@ -260,11 +342,11 @@
                     </div>
 
                     <!-- Manifest File Info -->
-                    <div class="border border-slate-200 rounded-lg p-2 bg-slate-50/50">
-                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    <div class="border ag-border rounded-lg p-2 ag-bg-muted-faint">
+                        <div class="text-xs font-bold ag-text-muted uppercase tracking-wider mb-1">
                             5. Web Manifest File
                         </div>
-                        <div class="bg-slate-800 text-emerald-400 p-2 rounded font-mono text-[10px] overflow-x-auto leading-relaxed">
+                        <div class="bg-slate-800 ag-text-accent p-2 rounded font-mono text-[10px] overflow-x-auto leading-relaxed">
                             { "name": "<span id="manifest_name">My Awesome App</span>", "short_name": "<span id="manifest_short">My App</span>", "icons": [...] }
                         </div>
                     </div>

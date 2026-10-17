@@ -61,14 +61,14 @@ appShortNameInput.addEventListener('input', (e) => {
 // Drag & Drop Handlers
 dropZone.addEventListener('dragover', (e) => {
     e.preventDefault();
-    dropZone.classList.add('border-indigo-500', 'bg-indigo-50/50');
+    dropZone.classList.add('ag-border-primary', 'ag-bg-primary-faint');
 });
 dropZone.addEventListener('dragleave', () => {
-    dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/50');
+    dropZone.classList.remove('ag-border-primary', 'ag-bg-primary-faint');
 });
 dropZone.addEventListener('drop', (e) => {
     e.preventDefault();
-    dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/50');
+    dropZone.classList.remove('ag-border-primary', 'ag-bg-primary-faint');
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
         handleFileSelect(e.dataTransfer.files[0]);
     }
@@ -240,7 +240,7 @@ function switchCropMode(mode) {
 
     Object.keys(tabs).forEach(key => {
         if (key === mode) {
-            tabs[key].className = "px-3 py-1.5 text-xs font-semibold rounded-md transition bg-indigo-600 text-white shadow-sm";
+            tabs[key].className = "px-3 py-1.5 text-xs font-semibold rounded-md transition ag-bg-primary shadow-sm";
         } else {
             tabs[key].className = "px-3 py-1.5 text-xs font-semibold rounded-md transition text-slate-600 hover:text-slate-900";
         }
@@ -338,7 +338,7 @@ function onCropperWheel(e) {
 // Sync the aspect-toggle / padding slider UI to the given mode's saved square options
 function syncSquareOptionsUI(mode) {
     const opts = squareOptions[mode];
-    const activeClass = "px-2.5 py-1 text-xs font-semibold rounded transition bg-indigo-600 text-white shadow-sm";
+    const activeClass = "px-2.5 py-1 text-xs font-semibold rounded transition ag-bg-primary shadow-sm";
     const inactiveClass = "px-2.5 py-1 text-xs font-semibold rounded transition text-slate-600 hover:text-slate-900";
     aspectFreeBtn.className = opts.aspect === 'free' ? activeClass : inactiveClass;
     aspectSquareBtn.className = opts.aspect === 'square' ? activeClass : inactiveClass;
