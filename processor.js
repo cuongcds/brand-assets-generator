@@ -257,12 +257,49 @@ function switchCropMode(mode) {
         autoCropArea: 0.9,
         responsive: true,
         background: false,
+        zoom: onCropperZoom,
         ready() {
             if (restoreState) {
                 applyCropState(restoreState);
             }
         }
     });
+}
+
+// Zoom the crop box together with the image so it keeps covering the same image region.
+// Parts that fall outside the visible container are collapsed, keeping the box's position.
+let zoomingSelf = false;
+function onCropperZoom(e) {
+    if (zoomingSelf || !cropper) return;
+    e.preventDefault();
+
+    const c = cropper.getCanvasData();
+    const b = cropper.getCropBoxData();
+    const rel = {
+        l: (b.left - c.left) / c.width,
+        t: (b.top - c.top) / c.height,
+        r: (b.left + b.width - c.left) / c.width,
+        b: (b.top + b.height - c.top) / c.height
+    };
+
+    zoomingSelf = true;
+    try {
+        cropper.zoomTo(e.detail.ratio, e.detail.originalEvent ? {
+            x: e.detail.originalEvent.pageX,
+            y: e.detail.originalEvent.pageY
+        } : null);
+    } finally {
+        zoomingSelf = false;
+    }
+
+    const c2 = cropper.getCanvasData();
+    const v = cropper.getContainerData();
+    const left = Math.max(0, c2.left + rel.l * c2.width);
+    const top = Math.max(0, c2.top + rel.t * c2.height);
+    const right = Math.min(v.width, c2.left + rel.r * c2.width);
+    const bottom = Math.min(v.height, c2.top + rel.b * c2.height);
+    if (right - left < 10 || bottom - top < 10) return;
+    cropper.setCropBoxData({ left, top, width: right - left, height: bottom - top });
 }
 
 // Sync the aspect-toggle / padding slider UI to the given mode's saved square options
