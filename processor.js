@@ -281,8 +281,9 @@ function switchCropMode(mode) {
         autoCropArea: 0.9,
         responsive: true,
         background: false,
-        zoom: onCropperZoom,
+        zoomOnWheel: false,
         ready() {
+            cropperImage.cropper.cropper.addEventListener('wheel', onCropperWheel, { passive: false });
             if (restoreState) {
                 applyCropState(restoreState);
             }
@@ -290,14 +291,25 @@ function switchCropMode(mode) {
     });
 }
 
-// Zoom the crop box together with the image so it keeps covering the same image region.
-// Parts that fall outside the visible container are collapsed, keeping the box's position.
-let zoomingSelf = false;
-function onCropperZoom(e) {
-    if (zoomingSelf || !cropper) return;
+// Mouse-wheel zoom anchored on the pointer: the image pixel under the cursor stays put.
+// The crop box scales with the image (same image region); parts outside the visible container are collapsed.
+const MAX_ZOOM_PX_PER_NATURAL = 8;
+function onCropperWheel(e) {
+    if (!cropper) return;
     e.preventDefault();
 
+    const delta = Math.max(-200, Math.min(200, e.deltaY * (e.deltaMode === 1 ? 16 : 1)));
+    let factor = Math.exp(-delta * 0.002);
+
     const c = cropper.getCanvasData();
+    const maxWidth = c.naturalWidth * MAX_ZOOM_PX_PER_NATURAL;
+    factor = Math.min(factor, maxWidth / c.width);
+    if (factor === 1) return;
+
+    const rect = cropper.cropper.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+
     const b = cropper.getCropBoxData();
     const rel = {
         l: (b.left - c.left) / c.width,
@@ -306,15 +318,12 @@ function onCropperZoom(e) {
         b: (b.top + b.height - c.top) / c.height
     };
 
-    zoomingSelf = true;
-    try {
-        cropper.zoomTo(e.detail.ratio, e.detail.originalEvent ? {
-            x: e.detail.originalEvent.pageX,
-            y: e.detail.originalEvent.pageY
-        } : null);
-    } finally {
-        zoomingSelf = false;
-    }
+    cropper.setCanvasData({
+        left: px - (px - c.left) * factor,
+        top: py - (py - c.top) * factor,
+        width: c.width * factor,
+        height: c.height * factor
+    });
 
     const c2 = cropper.getCanvasData();
     const v = cropper.getContainerData();
