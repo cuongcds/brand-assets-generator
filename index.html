@@ -16,7 +16,7 @@
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .cropper-container { max-height: 400px; }
+        .cropper-container { max-height: 420px; }
         .canvas-hidden { display: none; }
         /* Custom scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -120,8 +120,8 @@
                 </div>
 
                 <!-- Canvas / Image Container for Cropper -->
-                <div class="w-full bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center p-2 mb-4">
-                    <img id="cropperImage" src="" class="max-w-full block" alt="Source for cropping">
+                <div class="w-full checkerboard rounded-lg overflow-hidden flex items-center justify-center p-2 mb-4">
+                    <img id="cropperImage" src="" class="block" style="max-width:100%;max-height:420px" alt="Source for cropping">
                 </div>
 
                 <!-- Crop Actions -->
@@ -166,15 +166,15 @@
                     <div class="border border-slate-200 rounded-lg p-3 bg-slate-50/50">
                         <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex justify-between">
                             <span>1. Logo (Cắt tự do)</span>
-                            <span class="text-slate-400 font-normal">Transparent / White</span>
+                            <span class="text-slate-400 font-normal">Transparent / White Scale</span>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div class="checkerboard border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
                                 <img id="preview_logo" class="max-h-full max-w-full object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle'>Transparent</text></svg>">
                                 <span class="absolute bottom-1 right-1 text-[10px] bg-slate-800/70 text-white px-1 rounded">logo.png</span>
                             </div>
-                            <div class="bg-white border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
-                                <img id="preview_logo_white" class="max-h-full max-w-full object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle'>White BG</text></svg>">
+                            <div class="bg-slate-700 border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
+                                <img id="preview_logo_whitescale" class="max-h-full max-w-full object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle'>White Scale</text></svg>">
                                 <span class="absolute bottom-1 right-1 text-[10px] bg-slate-800/70 text-white px-1 rounded">logo_white.png</span>
                             </div>
                         </div>
@@ -184,15 +184,15 @@
                     <div class="border border-slate-200 rounded-lg p-3 bg-slate-50/50">
                         <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex justify-between">
                             <span>2. App Icon (Tỷ lệ 1:1)</span>
-                            <span class="text-slate-400 font-normal">Transparent / White</span>
+                            <span class="text-slate-400 font-normal">Transparent / White Scale</span>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div class="checkerboard border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
-                                <img id="preview_icon" class="h-16 w-16 rounded-xl shadow-sm object-cover" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
+                                <img id="preview_icon" class="h-20 w-20 object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
                                 <span class="absolute bottom-1 right-1 text-[10px] bg-slate-800/70 text-white px-1 rounded">icon.png</span>
                             </div>
-                            <div class="bg-white border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
-                                <img id="preview_icon_white" class="h-16 w-16 rounded-xl shadow-sm object-cover" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
+                            <div class="bg-slate-700 border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
+                                <img id="preview_icon_whitescale" class="h-20 w-20 object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
                                 <span class="absolute bottom-1 right-1 text-[10px] bg-slate-800/70 text-white px-1 rounded">icon_white.png</span>
                             </div>
                         </div>
@@ -219,10 +219,46 @@
                         </div>
                     </div>
 
+                    <!-- White Background Preview Card -->
+                    <div class="border border-slate-200 rounded-lg p-3 bg-slate-50/50">
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex justify-between">
+                            <span>4. White Background</span>
+                            <span class="text-slate-400 font-normal">Logo + Icon</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="bg-white border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
+                                <img id="preview_logo_white" class="max-h-full max-w-full object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle'>Logo</text></svg>">
+                                <span class="absolute bottom-1 right-1 text-[10px] bg-slate-800/70 text-white px-1 rounded">logo_white_bg.png</span>
+                            </div>
+                            <div class="bg-white border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
+                                <img id="preview_icon_white" class="h-20 w-20 object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
+                                <span class="absolute bottom-1 right-1 text-[10px] bg-slate-800/70 text-white px-1 rounded">icon_white_bg.png</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grayscale Preview Card -->
+                    <div class="border border-slate-200 rounded-lg p-3 bg-slate-50/50">
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex justify-between">
+                            <span>5. Grayscale</span>
+                            <span class="text-slate-400 font-normal">Logo + Icon</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="checkerboard border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
+                                <img id="preview_logo_gray" class="max-h-full max-w-full object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle'>Logo</text></svg>">
+                                <span class="absolute bottom-1 right-1 text-[10px] bg-slate-800/70 text-white px-1 rounded">logo_grayscale.png</span>
+                            </div>
+                            <div class="checkerboard border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
+                                <img id="preview_icon_gray" class="h-20 w-20 object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
+                                <span class="absolute bottom-1 right-1 text-[10px] bg-slate-800/70 text-white px-1 rounded">icon_grayscale.png</span>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Manifest File Info -->
                     <div class="border border-slate-200 rounded-lg p-3 bg-slate-50/50">
                         <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
-                            4. Web Manifest File
+                            6. Web Manifest File
                         </div>
                         <div class="bg-slate-800 text-emerald-400 p-2.5 rounded font-mono text-[11px] overflow-x-auto leading-relaxed">
                             { "name": "<span id="manifest_name">My Awesome App</span>", "short_name": "<span id="manifest_short">MyApp</span>", "icons": [...] }

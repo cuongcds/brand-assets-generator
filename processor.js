@@ -84,14 +84,99 @@ function handleFileSelect(file) {
     }
     const reader = new FileReader();
     reader.onload = (e) => {
-        originalImageURL = e.target.result;
-        cropperImage.src = originalImageURL;
-        cropCard.classList.remove('hidden');
+        const img = new Image();
+        img.onload = () => {
+            // Opaque images get their white background removed before cropping
+            originalImageURL = prepareSourceImage(img);
+            cropperImage.src = originalImageURL;
+            cropCard.classList.remove('hidden');
 
-        // Initialize Cropper for Logo by default
-        switchCropMode('logo');
+            // Initialize Cropper for Logo by default
+            switchCropMode('logo');
+        };
+        img.onerror = () => alert('Không thể đọc file hình ảnh này!');
+        img.src = e.target.result;
     };
     reader.readAsDataURL(file);
+}
+
+// Draw the uploaded image to a canvas; strip its white background when it has no transparency
+function prepareSourceImage(img) {
+    const w = img.naturalWidth || 1024;
+    const h = img.naturalHeight || 1024;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, w, h);
+
+    const imageData = ctx.getImageData(0, 0, w, h);
+    if (!hasTransparency(imageData)) {
+        removeWhiteBackground(imageData);
+        ctx.putImageData(imageData, 0, 0);
+    }
+    return canvas.toDataURL('image/png');
+}
+
+function hasTransparency(imageData) {
+    const d = imageData.data;
+    for (let i = 3; i < d.length; i += 4) {
+        if (d[i] < 250) return true;
+    }
+    return false;
+}
+
+// Flood-fill near-white pixels from the image border (interior whites are kept),
+// then feather the edge so anti-aliased pixels don't leave a white halo
+function removeWhiteBackground(imageData) {
+    const { width: w, height: h, data: d } = imageData;
+    const HARD = 240; // min channel value treated as pure background
+    const SOFT = 200; // min channel value where feathering starts
+    const isBg = (p) => Math.min(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]) >= HARD;
+
+    const removed = new Uint8Array(w * h);
+    const stack = [];
+    const push = (p) => {
+        if (!removed[p] && isBg(p)) {
+            removed[p] = 1;
+            stack.push(p);
+        }
+    };
+    for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+
+    while (stack.length) {
+        const p = stack.pop();
+        const x = p % w;
+        if (x > 0) push(p - 1);
+        if (x < w - 1) push(p + 1);
+        if (p >= w) push(p - w);
+        if (p < w * (h - 1)) push(p + w);
+    }
+
+    const edge = [];
+    for (let p = 0; p < w * h; p++) {
+        if (removed[p]) {
+            d[p * 4 + 3] = 0;
+            continue;
+        }
+        const x = p % w;
+        const nearRemoved = (x > 0 && removed[p - 1]) || (x < w - 1 && removed[p + 1]) ||
+            (p >= w && removed[p - w]) || (p < w * (h - 1) && removed[p + w]);
+        if (nearRemoved) edge.push(p);
+    }
+
+    for (const p of edge) {
+        const i = p * 4;
+        const m = Math.min(d[i], d[i + 1], d[i + 2]);
+        if (m <= SOFT) continue;
+        const a = Math.max(0.05, (255 - m) / (255 - SOFT));
+        // Un-blend the white matte from the colour
+        for (let c = 0; c < 3; c++) {
+            d[i + c] = Math.max(0, Math.min(255, Math.round((d[i + c] - 255 * (1 - a)) / a)));
+        }
+        d[i + 3] = Math.round(a * 255);
+    }
 }
 
 // Capture current Cropper position/zoom/rotation so it can be restored later
@@ -198,7 +283,12 @@ function setAspectMode(aspect) {
     syncSquareOptionsUI(currentMode);
 
     if (cropper) {
+        // Cropper re-initialises the crop box when the ratio changes; keep the user's selection when going free
+        const boxData = cropper.getCropBoxData();
         cropper.setAspectRatio(aspect === 'square' ? 1 : NaN);
+        if (aspect === 'free') {
+            cropper.setCropBoxData(boxData);
+        }
     }
 }
 
@@ -253,8 +343,8 @@ function applyCurrentCrop() {
     });
 
     if (currentMode === 'logo') {
-        croppedData.logoCanvas = croppedCanvas;
-        updateLogoPreviews(croppedCanvas);
+        croppedData.logoCanvas = fitWithin(croppedCanvas, LOGO_MAX_SIZE);
+        updateLogoPreviews(croppedData.logoCanvas);
     } else if (currentMode === 'icon' || currentMode === 'favicon') {
         // Icon/Favicon always output a square: a free-form crop gets centered onto a square canvas,
         // and padding adds transparent spacing between the content and the square's edge either way.
@@ -287,36 +377,86 @@ function squareifyCanvas(srcCanvas, paddingPercent) {
     return destCanvas;
 }
 
-function updateLogoPreviews(canvas) {
-    // Transparent Logo
-    const logoPng = canvas.toDataURL('image/png');
-    document.getElementById('preview_logo').src = logoPng;
+const LOGO_MAX_SIZE = 480;
 
-    // White BG Logo
-    const whiteCanvas = document.createElement('canvas');
-    whiteCanvas.width = canvas.width;
-    whiteCanvas.height = canvas.height;
-    const ctx = whiteCanvas.getContext('2d');
+// Scale down to fit inside maxSize x maxSize (aspect kept, never upscaled)
+function fitWithin(srcCanvas, maxSize) {
+    const scale = Math.min(1, maxSize / srcCanvas.width, maxSize / srcCanvas.height);
+    if (scale === 1) return srcCanvas;
+    const dest = document.createElement('canvas');
+    dest.width = Math.max(1, Math.round(srcCanvas.width * scale));
+    dest.height = Math.max(1, Math.round(srcCanvas.height * scale));
+    const ctx = dest.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(srcCanvas, 0, 0, dest.width, dest.height);
+    return dest;
+}
+
+// Copy a canvas, mapping each pixel's RGB through fn(r, g, b) -> [r, g, b]; alpha is preserved
+function mapPixels(srcCanvas, fn) {
+    const dest = document.createElement('canvas');
+    dest.width = srcCanvas.width;
+    dest.height = srcCanvas.height;
+    const ctx = dest.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(srcCanvas, 0, 0);
+    const imageData = ctx.getImageData(0, 0, dest.width, dest.height);
+    const d = imageData.data;
+    for (let i = 0; i < d.length; i += 4) {
+        const [r, g, b] = fn(d[i], d[i + 1], d[i + 2]);
+        d[i] = r;
+        d[i + 1] = g;
+        d[i + 2] = b;
+    }
+    ctx.putImageData(imageData, 0, 0);
+    return dest;
+}
+
+function toWhiteScale(canvas) {
+    return mapPixels(canvas, () => [255, 255, 255]);
+}
+
+function toGrayscale(canvas) {
+    return mapPixels(canvas, (r, g, b) => {
+        const y = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+        return [y, y, y];
+    });
+}
+
+function withWhiteBackground(canvas) {
+    const dest = document.createElement('canvas');
+    dest.width = canvas.width;
+    dest.height = canvas.height;
+    const ctx = dest.getContext('2d');
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, dest.width, dest.height);
     ctx.drawImage(canvas, 0, 0);
-    document.getElementById('preview_logo_white').src = whiteCanvas.toDataURL('image/png');
+    return dest;
+}
+
+// Show a canvas in a preview <img> and append its pixel size to the file-name tag next to it
+function setPreview(imgId, canvas) {
+    const img = document.getElementById(imgId);
+    img.src = canvas.toDataURL('image/png');
+    const tag = img.parentElement.querySelector('span');
+    if (tag) {
+        tag.dataset.file = tag.dataset.file || tag.textContent;
+        tag.textContent = `${tag.dataset.file} · ${canvas.width}×${canvas.height}`;
+    }
+}
+
+function updateLogoPreviews(canvas) {
+    setPreview('preview_logo', canvas);
+    setPreview('preview_logo_whitescale', toWhiteScale(canvas));
+    setPreview('preview_logo_white', withWhiteBackground(canvas));
+    setPreview('preview_logo_gray', toGrayscale(canvas));
 }
 
 function updateIconPreviews(canvas) {
-    // Transparent Icon
-    const iconPng = canvas.toDataURL('image/png');
-    document.getElementById('preview_icon').src = iconPng;
-
-    // White BG Icon
-    const whiteCanvas = document.createElement('canvas');
-    whiteCanvas.width = canvas.width;
-    whiteCanvas.height = canvas.height;
-    const ctx = whiteCanvas.getContext('2d');
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(canvas, 0, 0);
-    document.getElementById('preview_icon_white').src = whiteCanvas.toDataURL('image/png');
+    setPreview('preview_icon', canvas);
+    setPreview('preview_icon_whitescale', toWhiteScale(canvas));
+    setPreview('preview_icon_white', withWhiteBackground(canvas));
+    setPreview('preview_icon_gray', toGrayscale(canvas));
 
     // Also resize previews for mobile
     document.getElementById('preview_apple').src = resizeCanvasToDataURL(canvas, 180, 180);
@@ -378,7 +518,8 @@ async function generateAndDownloadZip() {
     const appShortName = appShortNameInput.value.trim() || "App";
 
     // Fallbacks if user missed cropping certain options
-    const logoCanvas = croppedData.logoCanvas || croppedData.iconCanvas || croppedData.faviconCanvas;
+    const logoSource = croppedData.logoCanvas || croppedData.iconCanvas || croppedData.faviconCanvas;
+    const logoCanvas = logoSource && fitWithin(logoSource, LOGO_MAX_SIZE);
     const iconCanvas = croppedData.iconCanvas || croppedData.logoCanvas || croppedData.faviconCanvas;
     const faviconCanvas = croppedData.faviconCanvas || croppedData.iconCanvas || croppedData.logoCanvas;
 
@@ -391,17 +532,25 @@ async function generateAndDownloadZip() {
     const logoBlob = await new Promise(r => logoCanvas.toBlob(r, 'image/png'));
     zip.file("logo.png", logoBlob);
 
-    // 2. logo_white.png (White background)
-    const logoWhiteBlob = await resizeCanvasToBlob(logoCanvas, logoCanvas.width, logoCanvas.height, true);
-    zip.file("logo_white.png", logoWhiteBlob);
+    const toBlob = (canvas) => new Promise(r => canvas.toBlob(r, 'image/png'));
+
+    // 2. logo_white.png (all colour channels white)
+    zip.file("logo_white.png", await toBlob(toWhiteScale(logoCanvas)));
 
     // 3. icon.png (transparent)
-    const iconBlob = await new Promise(r => iconCanvas.toBlob(r, 'image/png'));
+    const iconBlob = await toBlob(iconCanvas);
     zip.file("icon.png", iconBlob);
 
-    // 4. icon_white.png (White background)
-    const iconWhiteBlob = await resizeCanvasToBlob(iconCanvas, iconCanvas.width, iconCanvas.height, true);
-    zip.file("icon_white.png", iconWhiteBlob);
+    // 4. icon_white.png
+    zip.file("icon_white.png", await toBlob(toWhiteScale(iconCanvas)));
+
+    // White background variants
+    zip.file("logo_white_bg.png", await toBlob(withWhiteBackground(logoCanvas)));
+    zip.file("icon_white_bg.png", await toBlob(withWhiteBackground(iconCanvas)));
+
+    // Grayscale variants
+    zip.file("logo_grayscale.png", await toBlob(toGrayscale(logoCanvas)));
+    zip.file("icon_grayscale.png", await toBlob(toGrayscale(iconCanvas)));
 
     // 5. favicon.png (32x32)
     const favicon32Blob = await resizeCanvasToBlob(faviconCanvas, 32, 32);
