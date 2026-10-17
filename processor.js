@@ -3,6 +3,9 @@ let cropper = null;
 let originalImageURL = null;
 let currentMode = 'logo'; // 'logo', 'icon', 'favicon'
 
+let sourceImage = null;
+let bgRemovalMode = 'all'; // 'all' | 'outer'
+
 // Store cropped canvas elements or Data URLs
 let croppedData = {
     logoCanvas: null,
@@ -36,7 +39,6 @@ const cropperImage = document.getElementById('cropperImage');
 const cropCard = document.getElementById('cropCard');
 const dropZone = document.getElementById('dropZone');
 const downloadBtn = document.getElementById('downloadBtn');
-const cropStatus = document.getElementById('cropStatus');
 const squareOptionsPanel = document.getElementById('squareOptions');
 const aspectFreeBtn = document.getElementById('aspectFreeBtn');
 const aspectSquareBtn = document.getElementById('aspectSquareBtn');
@@ -86,18 +88,30 @@ function handleFileSelect(file) {
     reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-            // Opaque images get their white background removed before cropping
-            originalImageURL = prepareSourceImage(img);
-            cropperImage.src = originalImageURL;
+            sourceImage = img;
+            loadSourceIntoCropper();
             cropCard.classList.remove('hidden');
-
-            // Initialize Cropper for Logo by default
-            switchCropMode('logo');
         };
         img.onerror = () => alert('Không thể đọc file hình ảnh này!');
         img.src = e.target.result;
     };
     reader.readAsDataURL(file);
+}
+
+// Opaque images get their white background removed before cropping
+function loadSourceIntoCropper() {
+    if (!sourceImage) return;
+    originalImageURL = prepareSourceImage(sourceImage);
+    cropperImage.src = originalImageURL;
+    switchCropMode(currentMode);
+}
+
+// Re-process the uploaded image when the removal mode changes; crops made so far are discarded
+function setBgRemovalMode(mode) {
+    bgRemovalMode = mode;
+    if (!sourceImage) return;
+    cropState = { logo: null, icon: null, favicon: null };
+    loadSourceIntoCropper();
 }
 
 // Draw the uploaded image to a canvas; strip its white background when it has no transparency
@@ -112,7 +126,7 @@ function prepareSourceImage(img) {
 
     const imageData = ctx.getImageData(0, 0, w, h);
     if (!hasTransparency(imageData)) {
-        removeWhiteBackground(imageData);
+        removeWhiteBackground(imageData, bgRemovalMode);
         ctx.putImageData(imageData, 0, 0);
     }
     return canvas.toDataURL('image/png');
@@ -126,32 +140,38 @@ function hasTransparency(imageData) {
     return false;
 }
 
-// Flood-fill near-white pixels from the image border (interior whites are kept),
-// then feather the edge so anti-aliased pixels don't leave a white halo
-function removeWhiteBackground(imageData) {
+// mode 'all': remove every near-white pixel, including white areas enclosed by the artwork (e.g. inside letters).
+// mode 'outer': only remove white connected to the image border, keeping interior whites.
+// Then feather the edge so anti-aliased pixels don't leave a white halo
+function removeWhiteBackground(imageData, mode) {
     const { width: w, height: h, data: d } = imageData;
     const HARD = 240; // min channel value treated as pure background
     const SOFT = 200; // min channel value where feathering starts
-    const isBg = (p) => Math.min(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]) >= HARD;
 
     const removed = new Uint8Array(w * h);
-    const stack = [];
-    const push = (p) => {
-        if (!removed[p] && isBg(p)) {
-            removed[p] = 1;
-            stack.push(p);
+    const isBg = (p) => Math.min(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]) >= HARD;
+    if (mode === 'outer') {
+        const stack = [];
+        const push = (p) => {
+            if (!removed[p] && isBg(p)) {
+                removed[p] = 1;
+                stack.push(p);
+            }
+        };
+        for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+        for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+        while (stack.length) {
+            const p = stack.pop();
+            const x = p % w;
+            if (x > 0) push(p - 1);
+            if (x < w - 1) push(p + 1);
+            if (p >= w) push(p - w);
+            if (p < w * (h - 1)) push(p + w);
         }
-    };
-    for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
-    for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
-
-    while (stack.length) {
-        const p = stack.pop();
-        const x = p % w;
-        if (x > 0) push(p - 1);
-        if (x < w - 1) push(p + 1);
-        if (p >= w) push(p - w);
-        if (p < w * (h - 1)) push(p + w);
+    } else {
+        for (let p = 0; p < w * h; p++) {
+            if (isBg(p)) removed[p] = 1;
+        }
     }
 
     const edge = [];
@@ -501,6 +521,7 @@ function updateIconPreviews(canvas) {
 }
 
 function updateFaviconPreviews(canvas) {
+    document.getElementById('preview_favicon16').src = resizeCanvasToDataURL(canvas, 16, 16);
     document.getElementById('preview_favicon').src = resizeCanvasToDataURL(canvas, 32, 32);
 }
 
@@ -543,8 +564,6 @@ function resizeCanvasToBlob(srcCanvas, width, height, fillWhite = false) {
 function checkStatusAndUpdateDownload() {
     if (croppedData.logoCanvas || croppedData.iconCanvas || croppedData.faviconCanvas) {
         downloadBtn.disabled = false;
-        cropStatus.className = "text-xs text-emerald-600 bg-emerald-50 px-2 py-1 rounded border border-emerald-200";
-        cropStatus.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Đã sẵn sàng tải';
     }
 }
 
@@ -637,7 +656,15 @@ async function generateAndDownloadZip() {
 
     // Generate ZIP and trigger save
     zip.generateAsync({ type: "blob" }).then((content) => {
-        const fileName = appName.toLowerCase().replace(/[^a-z0-9]/g, '_') + '_assets.zip';
+        const slug = appName
+            .normalize('NFD')
+            .replace(/[̀-ͯ]/g, '')
+            .replace(/đ/g, 'd')
+            .replace(/Đ/g, 'D')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '_')
+            .replace(/^_+|_+$/g, '') || 'app';
+        const fileName = slug + '_assets.zip';
         saveAs(content, fileName);
     });
 }
