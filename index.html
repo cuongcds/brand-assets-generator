@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Assets Generator & Cropper</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Cropper.js CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"/>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <!-- JSZip CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- FileSaver CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .cropper-container { max-height: 400px; }
+        .canvas-hidden { display: none; }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        /* Checkerboard background for transparent image preview */
+        .checkerboard {
+            background-color: #eee;
+            background-image: linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%, #ccc),
+                              linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%, #ccc);
+            background-size: 16px 16px;
+            background-position: 0 0, 8px 8px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <i class="fa-solid fa-shapes text-2xl text-indigo-200"></i>
+                <h1 class="text-xl font-bold tracking-wide">App Assets Generator</h1>
+            </div>
+            <span class="text-xs bg-indigo-500 text-indigo-100 px-2.5 py-1 rounded-full font-medium">Web Utility Tool</span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 py-8 flex-grow w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Column: Input & Cropping Tools (7 cols) -->
+        <section class="lg:col-span-7 space-y-6">
+            
+            <!-- Step 1: Input App Info & Source Image -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-indigo-700">
+                    <span class="bg-indigo-100 text-indigo-700 w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">1</span>
+                    Thông Tin & Ảnh Gốc
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Tên ứng dụng (App Name)</label>
+                        <input type="text" id="appName" value="My Awesome App" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Tên viết tắt (Short Name)</label>
+                        <input type="text" id="appShortName" value="MyApp" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Tải ảnh gốc lên</label>
+                    <label id="dropZone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50 hover:bg-slate-100/50 rounded-lg p-6 cursor-pointer transition">
+                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-slate-400 mb-2"></i>
+                        <span class="text-sm font-medium text-slate-600">Bấm để chọn ảnh hoặc kéo thả vào đây</span>
+                        <span class="text-xs text-slate-400 mt-1">Hỗ trợ PNG, JPG, WEBP, SVG</span>
+                        <input type="file" id="imageInput" accept="image/*" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Step 2: Cropping Interface -->
+            <div id="cropCard" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 hidden">
+                <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+                    <h2 class="text-lg font-semibold flex items-center gap-2 text-indigo-700">
+                        <span class="bg-indigo-100 text-indigo-700 w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">2</span>
+                        Cắt & Tùy Chỉnh Ảnh
+                    </h2>
+                    
+                    <!-- Mode Switch Tabs -->
+                    <div class="flex bg-slate-100 p-1 rounded-lg border border-slate-200">
+                        <button id="tabLogo" onclick="switchCropMode('logo')" class="px-3 py-1.5 text-xs font-semibold rounded-md transition bg-indigo-600 text-white shadow-sm">
+                            <i class="fa-solid fa-vector-square mr-1"></i> Logo (Tự Do)
+                        </button>
+                        <button id="tabIcon" onclick="switchCropMode('icon')" class="px-3 py-1.5 text-xs font-semibold rounded-md transition text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-app-store-ios mr-1"></i> App Icon
+                        </button>
+                        <button id="tabFavicon" onclick="switchCropMode('favicon')" class="px-3 py-1.5 text-xs font-semibold rounded-md transition text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-globe mr-1"></i> Favicon
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Icon/Favicon-only options: aspect ratio + padding -->
+                <div id="squareOptions" class="hidden flex-wrap items-center gap-4 mb-4 p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-medium text-slate-600">Tỷ lệ cắt:</span>
+                        <div class="flex bg-white p-0.5 rounded-md border border-slate-300">
+                            <button id="aspectFreeBtn" onclick="setAspectMode('free')" class="px-2.5 py-1 text-xs font-semibold rounded transition text-slate-600 hover:text-slate-900">Tự Do</button>
+                            <button id="aspectSquareBtn" onclick="setAspectMode('square')" class="px-2.5 py-1 text-xs font-semibold rounded transition bg-indigo-600 text-white shadow-sm">1:1</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-1 min-w-[180px]">
+                        <span class="text-xs font-medium text-slate-600 whitespace-nowrap">Khoảng cách viền:</span>
+                        <input type="range" id="paddingSlider" min="0" max="40" value="0" step="1" oninput="setPaddingValue(this.value)" class="flex-1 accent-indigo-600">
+                        <span id="paddingValueLabel" class="text-xs text-slate-500 w-9 text-right">0%</span>
+                    </div>
+                </div>
+
+                <!-- Canvas / Image Container for Cropper -->
+                <div class="w-full bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center p-2 mb-4">
+                    <img id="cropperImage" src="" class="max-w-full block" alt="Source for cropping">
+                </div>
+
+                <!-- Crop Actions -->
+                <div class="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-slate-100">
+                    <div class="flex gap-2">
+                        <button onclick="rotateCropper(-90)" title="Xoay trái" class="px-3 py-1.5 text-slate-600 border border-slate-300 rounded-lg hover:bg-slate-50 text-sm">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                        <button onclick="rotateCropper(90)" title="Xoay phải" class="px-3 py-1.5 text-slate-600 border border-slate-300 rounded-lg hover:bg-slate-50 text-sm">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                        <button onclick="resetCropper()" title="Đặt lại" class="px-3 py-1.5 text-slate-600 border border-slate-300 rounded-lg hover:bg-slate-50 text-sm">
+                            <i class="fa-solid fa-arrow-rotate-left"></i> Reset
+                        </button>
+                    </div>
+                    <button onclick="applyCurrentCrop()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm rounded-lg shadow transition flex items-center gap-2">
+                        <i class="fa-solid fa-check"></i> Áp dụng vùng cắt này
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Column: Live Previews & Download Zip (5 cols) -->
+        <section class="lg:col-span-5 space-y-6">
+            
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 sticky top-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold flex items-center gap-2 text-indigo-700">
+                        <span class="bg-indigo-100 text-indigo-700 w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">3</span>
+                        Xem Trước Kết Quả
+                    </h2>
+                    <span id="cropStatus" class="text-xs text-amber-600 bg-amber-50 px-2 py-1 rounded border border-amber-200">
+                        <i class="fa-solid fa-circle-info mr-1"></i>Chưa cắt ảnh
+                    </span>
+                </div>
+
+                <!-- Preview Grid -->
+                <div class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                    
+                    <!-- Logo Preview Card -->
+                    <div class="border border-slate-200 rounded-lg p-3 bg-slate-50/50">
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex justify-between">
+                            <span>1. Logo (Cắt tự do)</span>
+                            <span class="text-slate-400 font-normal">Transparent / White</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="checkerboard border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
+                                <img id="preview_logo" class="max-h-full max-w-full object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle'>Transparent</text></svg>">
+                                <span class="absolute bottom-1 right-1 text-[10px] bg-slate-800/70 text-white px-1 rounded">logo.png</span>
+                            </div>
+                            <div class="bg-white border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
+                                <img id="preview_logo_white" class="max-h-full max-w-full object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle'>White BG</text></svg>">
+                                <span class="absolute bottom-1 right-1 text-[10px] bg-slate-800/70 text-white px-1 rounded">logo_white.png</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- App Icon Preview Card -->
+                    <div class="border border-slate-200 rounded-lg p-3 bg-slate-50/50">
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex justify-between">
+                            <span>2. App Icon (Tỷ lệ 1:1)</span>
+                            <span class="text-slate-400 font-normal">Transparent / White</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="checkerboard border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
+                                <img id="preview_icon" class="h-16 w-16 rounded-xl shadow-sm object-cover" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
+                                <span class="absolute bottom-1 right-1 text-[10px] bg-slate-800/70 text-white px-1 rounded">icon.png</span>
+                            </div>
+                            <div class="bg-white border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
+                                <img id="preview_icon_white" class="h-16 w-16 rounded-xl shadow-sm object-cover" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
+                                <span class="absolute bottom-1 right-1 text-[10px] bg-slate-800/70 text-white px-1 rounded">icon_white.png</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Favicon & Web Icons Preview Card -->
+                    <div class="border border-slate-200 rounded-lg p-3 bg-slate-50/50">
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                            3. Favicon & Mobile Web Icons
+                        </div>
+                        <div class="flex items-center gap-4 bg-white border rounded p-3">
+                            <div class="flex flex-col items-center">
+                                <img id="preview_favicon" class="w-8 h-8 object-contain mb-1" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='%23cbd5e1'><rect width='32' height='32'/></svg>">
+                                <span class="text-[10px] text-slate-500">32x32</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <img id="preview_apple" class="w-12 h-12 rounded-lg object-contain mb-1 border" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%23cbd5e1'><rect width='180' height='180'/></svg>">
+                                <span class="text-[10px] text-slate-500">Apple Touch</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <img id="preview_android" class="w-14 h-14 rounded-lg object-contain mb-1 border" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='512' height='512' fill='%23cbd5e1'><rect width='512' height='512'/></svg>">
+                                <span class="text-[10px] text-slate-500">Android 512</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manifest File Info -->
+                    <div class="border border-slate-200 rounded-lg p-3 bg-slate-50/50">
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+                            4. Web Manifest File
+                        </div>
+                        <div class="bg-slate-800 text-emerald-400 p-2.5 rounded font-mono text-[11px] overflow-x-auto leading-relaxed">
+                            { "name": "<span id="manifest_name">My Awesome App</span>", "short_name": "<span id="manifest_short">MyApp</span>", "icons": [...] }
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Download Zip Button -->
+                <button id="downloadBtn" onclick="generateAndDownloadZip()" disabled class="mt-6 w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold rounded-lg shadow-md transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-file-zipper"></i> Tải Về Bộ Assets (.ZIP)
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Hidden Canvases for processing -->
+    <canvas id="hiddenCanvas" class="canvas-hidden"></canvas>
+
+    <script src="processor.js"></script>
+</body>
+</html>

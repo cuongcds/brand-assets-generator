@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Assets Generator & Cropper</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Cropper.js CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"/>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <!-- JSZip CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- FileSaver CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/filesaver.js/2.0.5/FileSaver.min.js"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .cropper-container { max-height: 400px; }
+        .canvas-hidden { display: none; }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        /* Checkerboard background for transparent image preview */
+        .checkerboard {
+            background-color: #eee;
+            background-image: linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%, #ccc),
+                              linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%, #ccc);
+            background-size: 16px 16px;
+            background-position: 0 0, 8px 8px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <i class="fa-solid fa-shapes text-2xl text-indigo-200"></i>
+                <h1 class="text-xl font-bold tracking-wide">App Assets Generator</h1>
+            </div>
+            <span class="text-xs bg-indigo-500 text-indigo-100 px-2.5 py-1 rounded-full font-medium">Web Utility Tool</span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 py-8 flex-grow w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Column: Input & Cropping Tools (7 cols) -->
+        <section class="lg:col-span-7 space-y-6">
+            
+            <!-- Step 1: Input App Info & Source Image -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-indigo-700">
+                    <span class="bg-indigo-100 text-indigo-700 w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">1</span>
+                    Thông Tin & Ảnh Gốc
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Tên ứng dụng (App Name)</label>
+                        <input type="text" id="appName" value="My Awesome App" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Tên viết tắt (Short Name)</label>
+                        <input type="text" id="appShortName" value="MyApp" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Tải ảnh gốc lên</label>
+                    <label id="dropZone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50 hover:bg-slate-100/50 rounded-lg p-6 cursor-pointer transition">
+                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-slate-400 mb-2"></i>
+                        <span class="text-sm font-medium text-slate-600">Bấm để chọn ảnh hoặc kéo thả vào đây</span>
+                        <span class="text-xs text-slate-400 mt-1">Hỗ trợ PNG, JPG, WEBP, SVG</span>
+                        <input type="file" id="imageInput" accept="image/*" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Step 2: Cropping Interface -->
+            <div id="cropCard" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 hidden">
+                <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+                    <h2 class="text-lg font-semibold flex items-center gap-2 text-indigo-700">
+                        <span class="bg-indigo-100 text-indigo-700 w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">2</span>
+                        Cắt & Tùy Chỉnh Ảnh
+                    </h2>
+                    
+                    <!-- Mode Switch Tabs -->
+                    <div class="flex bg-slate-100 p-1 rounded-lg border border-slate-200">
+                        <button id="tabLogo" onclick="switchCropMode('logo')" class="px-3 py-1.5 text-xs font-semibold rounded-md transition bg-indigo-600 text-white shadow-sm">
+                            <i class="fa-solid fa-vector-square mr-1"></i> Logo (Tự Do)
+                        </button>
+                        <button id="tabIcon" onclick="switchCropMode('icon')" class="px-3 py-1.5 text-xs font-semibold rounded-md transition text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-app-store-ios mr-1"></i> App Icon (1:1)
+                        </button>
+                        <button id="tabFavicon" onclick="switchCropMode('favicon')" class="px-3 py-1.5 text-xs font-semibold rounded-md transition text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-globe mr-1"></i> Favicon (1:1)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Canvas / Image Container for Cropper -->
+                <div class="w-full bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center p-2 mb-4">
+                    <img id="cropperImage" src="" class="max-w-full block" alt="Source for cropping">
+                </div>
+
+                <!-- Crop Actions -->
+                <div class="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-slate-100">
+                    <div class="flex gap-2">
+                        <button onclick="rotateCropper(-90)" title="Xoay trái" class="px-3 py-1.5 text-slate-600 border border-slate-300 rounded-lg hover:bg-slate-50 text-sm">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                        <button onclick="rotateCropper(90)" title="Xoay phải" class="px-3 py-1.5 text-slate-600 border border-slate-300 rounded-lg hover:bg-slate-50 text-sm">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                        <button onclick="resetCropper()" title="Đặt lại" class="px-3 py-1.5 text-slate-600 border border-slate-300 rounded-lg hover:bg-slate-50 text-sm">
+                            <i class="fa-solid fa-arrow-rotate-left"></i> Reset
+                        </button>
+                    </div>
+                    <button onclick="applyCurrentCrop()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm rounded-lg shadow transition flex items-center gap-2">
+                        <i class="fa-solid fa-check"></i> Áp dụng vùng cắt này
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Column: Live Previews & Download Zip (5 cols) -->
+        <section class="lg:col-span-5 space-y-6">
+            
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 sticky top-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold flex items-center gap-2 text-indigo-700">
+                        <span class="bg-indigo-100 text-indigo-700 w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">3</span>
+                        Xem Trước Kết Quả
+                    </h2>
+                    <span id="cropStatus" class="text-xs text-amber-600 bg-amber-50 px-2 py-1 rounded border border-amber-200">
+                        <i class="fa-solid fa-circle-info mr-1"></i>Chưa cắt ảnh
+                    </span>
+                </div>
+
+                <!-- Preview Grid -->
+                <div class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                    
+                    <!-- Logo Preview Card -->
+                    <div class="border border-slate-200 rounded-lg p-3 bg-slate-50/50">
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex justify-between">
+                            <span>1. Logo (Cắt tự do)</span>
+                            <span class="text-slate-400 font-normal">Transparent / White</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="checkerboard border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
+                                <img id="preview_logo" class="max-h-full max-w-full object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle'>Transparent</text></svg>">
+                                <span class="absolute bottom-1 right-1 text-[10px] bg-slate-800/70 text-white px-1 rounded">logo.png</span>
+                            </div>
+                            <div class="bg-white border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
+                                <img id="preview_logo_white" class="max-h-full max-w-full object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle'>White BG</text></svg>">
+                                <span class="absolute bottom-1 right-1 text-[10px] bg-slate-800/70 text-white px-1 rounded">logo_white.png</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- App Icon Preview Card -->
+                    <div class="border border-slate-200 rounded-lg p-3 bg-slate-50/50">
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex justify-between">
+                            <span>2. App Icon (Tỷ lệ 1:1)</span>
+                            <span class="text-slate-400 font-normal">Transparent / White</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="checkerboard border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
+                                <img id="preview_icon" class="h-16 w-16 rounded-xl shadow-sm object-cover" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
+                                <span class="absolute bottom-1 right-1 text-[10px] bg-slate-800/70 text-white px-1 rounded">icon.png</span>
+                            </div>
+                            <div class="bg-white border rounded p-2 flex flex-col items-center justify-center h-28 relative overflow-hidden">
+                                <img id="preview_icon_white" class="h-16 w-16 rounded-xl shadow-sm object-cover" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
+                                <span class="absolute bottom-1 right-1 text-[10px] bg-slate-800/70 text-white px-1 rounded">icon_white.png</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Favicon & Web Icons Preview Card -->
+                    <div class="border border-slate-200 rounded-lg p-3 bg-slate-50/50">
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                            3. Favicon & Mobile Web Icons
+                        </div>
+                        <div class="flex items-center gap-4 bg-white border rounded p-3">
+                            <div class="flex flex-col items-center">
+                                <img id="preview_favicon" class="w-8 h-8 object-contain mb-1" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='%23cbd5e1'><rect width='32' height='32'/></svg>">
+                                <span class="text-[10px] text-slate-500">32x32</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <img id="preview_apple" class="w-12 h-12 rounded-lg object-contain mb-1 border" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%23cbd5e1'><rect width='180' height='180'/></svg>">
+                                <span class="text-[10px] text-slate-500">Apple Touch</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <img id="preview_android" class="w-14 h-14 rounded-lg object-contain mb-1 border" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='512' height='512' fill='%23cbd5e1'><rect width='512' height='512'/></svg>">
+                                <span class="text-[10px] text-slate-500">Android 512</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manifest File Info -->
+                    <div class="border border-slate-200 rounded-lg p-3 bg-slate-50/50">
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+                            4. Web Manifest File
+                        </div>
+                        <div class="bg-slate-800 text-emerald-400 p-2.5 rounded font-mono text-[11px] overflow-x-auto leading-relaxed">
+                            { "name": "<span id="manifest_name">My Awesome App</span>", "short_name": "<span id="manifest_short">MyApp</span>", "icons": [...] }
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Download Zip Button -->
+                <button id="downloadBtn" onclick="generateAndDownloadZip()" disabled class="mt-6 w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold rounded-lg shadow-md transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-file-zipper"></i> Tải Về Bộ Assets (.ZIP)
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Hidden Canvases for processing -->
+    <canvas id="hiddenCanvas" class="canvas-hidden"></canvas>
+
+    <script>
+        // Global Variables
+        let cropper = null;
+        let originalImageURL = null;
+        let currentMode = 'logo'; // 'logo', 'icon', 'favicon'
+
+        // Store cropped canvas elements or Data URLs
+        let croppedData = {
+            logoCanvas: null,
+            iconCanvas: null,
+            faviconCanvas: null
+        };
+
+        // DOM Elements
+        const imageInput = document.getElementById('imageInput');
+        const cropperImage = document.getElementById('cropperImage');
+        const cropCard = document.getElementById('cropCard');
+        const dropZone = document.getElementById('dropZone');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const cropStatus = document.getElementById('cropStatus');
+
+        // Inputs
+        const appNameInput = document.getElementById('appName');
+        const appShortNameInput = document.getElementById('appShortName');
+
+        // Update Manifest Preview on text change
+        appNameInput.addEventListener('input', (e) => {
+            document.getElementById('manifest_name').innerText = e.target.value || 'App';
+        });
+        appShortNameInput.addEventListener('input', (e) => {
+            document.getElementById('manifest_short').innerText = e.target.value || 'App';
+        });
+
+        // Drag & Drop Handlers
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-indigo-500', 'bg-indigo-50/50');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/50');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/50');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                handleFileSelect(e.dataTransfer.files[0]);
+            }
+        });
+
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        function handleFileSelect(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('Vui lòng chọn một file hình ảnh hợp lệ!');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                originalImageURL = e.target.result;
+                cropperImage.src = originalImageURL;
+                cropCard.classList.remove('hidden');
+                
+                // Initialize Cropper for Logo by default
+                switchCropMode('logo');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Switch Cropper Mode
+        function switchCropMode(mode) {
+            currentMode = mode;
+
+            // Update UI Tab Styles
+            const tabs = {
+                logo: document.getElementById('tabLogo'),
+                icon: document.getElementById('tabIcon'),
+                favicon: document.getElementById('tabFavicon')
+            };
+
+            Object.keys(tabs).forEach(key => {
+                if (key === mode) {
+                    tabs[key].className = "px-3 py-1.5 text-xs font-semibold rounded-md transition bg-indigo-600 text-white shadow-sm";
+                } else {
+                    tabs[key].className = "px-3 py-1.5 text-xs font-semibold rounded-md transition text-slate-600 hover:text-slate-900";
+                }
+            });
+
+            // Destroy previous Cropper instance
+            if (cropper) {
+                cropper.destroy();
+            }
+
+            // Set Aspect Ratio based on mode
+            let aspectRatio = NaN; // Free ratio for Logo
+            if (mode === 'icon' || mode === 'favicon') {
+                aspectRatio = 1; // 1:1 Square ratio
+            }
+
+            // Init Cropper
+            cropper = new Cropper(cropperImage, {
+                aspectRatio: aspectRatio,
+                viewMode: 1,
+                autoCropArea: 0.9,
+                responsive: true,
+                background: false
+            });
+        }
+
+        function rotateCropper(degree) {
+            if (cropper) cropper.rotate(degree);
+        }
+
+        function resetCropper() {
+            if (cropper) cropper.reset();
+        }
+
+        // Apply Crop for current mode
+        function applyCurrentCrop() {
+            if (!cropper) return;
+
+            const croppedCanvas = cropper.getCroppedCanvas({
+                imageSmoothingEnabled: true,
+                imageSmoothingQuality: 'high'
+            });
+
+            if (currentMode === 'logo') {
+                croppedData.logoCanvas = croppedCanvas;
+                updateLogoPreviews(croppedCanvas);
+            } else if (currentMode === 'icon') {
+                croppedData.iconCanvas = croppedCanvas;
+                updateIconPreviews(croppedCanvas);
+            } else if (currentMode === 'favicon') {
+                croppedData.faviconCanvas = croppedCanvas;
+                updateFaviconPreviews(croppedCanvas);
+            }
+
+            // If user cropped icon but not favicon, auto fill favicon using icon canvas
+            if (croppedData.iconCanvas && !croppedData.faviconCanvas) {
+                croppedData.faviconCanvas = croppedData.iconCanvas;
+                updateFaviconPreviews(croppedData.iconCanvas);
+            }
+
+            checkStatusAndUpdateDownload();
+        }
+
+        function updateLogoPreviews(canvas) {
+            // Transparent Logo
+            const logoPng = canvas.toDataURL('image/png');
+            document.getElementById('preview_logo').src = logoPng;
+
+            // White BG Logo
+            const whiteCanvas = document.createElement('canvas');
+            whiteCanvas.width = canvas.width;
+            whiteCanvas.height = canvas.height;
+            const ctx = whiteCanvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(canvas, 0, 0);
+            document.getElementById('preview_logo_white').src = whiteCanvas.toDataURL('image/png');
+        }
+
+        function updateIconPreviews(canvas) {
+            // Transparent Icon
+            const iconPng = canvas.toDataURL('image/png');
+            document.getElementById('preview_icon').src = iconPng;
+
+            // White BG Icon
+            const whiteCanvas = document.createElement('canvas');
+            whiteCanvas.width = canvas.width;
+            whiteCanvas.height = canvas.height;
+            const ctx = whiteCanvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(canvas, 0, 0);
+            document.getElementById('preview_icon_white').src = whiteCanvas.toDataURL('image/png');
+
+            // Also resize previews for mobile
+            document.getElementById('preview_apple').src = resizeCanvasToDataURL(canvas, 180, 180);
+            document.getElementById('preview_android').src = resizeCanvasToDataURL(canvas, 512, 512);
+        }
+
+        function updateFaviconPreviews(canvas) {
+            document.getElementById('preview_favicon').src = resizeCanvasToDataURL(canvas, 32, 32);
+        }
+
+        function resizeCanvasToDataURL(srcCanvas, width, height, fillWhite = false) {
+            const destCanvas = document.createElement('canvas');
+            destCanvas.width = width;
+            destCanvas.height = height;
+            const ctx = destCanvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+
+            if (fillWhite) {
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, width, height);
+            }
+
+            ctx.drawImage(srcCanvas, 0, 0, width, height);
+            return destCanvas.toDataURL('image/png');
+        }
+
+        function resizeCanvasToBlob(srcCanvas, width, height, fillWhite = false) {
+            return new Promise((resolve) => {
+                const destCanvas = document.createElement('canvas');
+                destCanvas.width = width;
+                destCanvas.height = height;
+                const ctx = destCanvas.getContext('2d');
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+
+                if (fillWhite) {
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, width, height);
+                }
+
+                ctx.drawImage(srcCanvas, 0, 0, width, height);
+                destCanvas.toBlob((blob) => resolve(blob), 'image/png');
+            });
+        }
+
+        function checkStatusAndUpdateDownload() {
+            if (croppedData.logoCanvas || croppedData.iconCanvas || croppedData.faviconCanvas) {
+                downloadBtn.disabled = false;
+                cropStatus.className = "text-xs text-emerald-600 bg-emerald-50 px-2 py-1 rounded border border-emerald-200";
+                cropStatus.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Đã sẵn sàng tải';
+            }
+        }
+
+        // ZIP Export Function
+        async function generateAndDownloadZip() {
+            const zip = new JSZip();
+            const appName = appNameInput.value.trim() || "My App";
+            const appShortName = appShortNameInput.value.trim() || "App";
+
+            // Fallbacks if user missed cropping certain options
+            const logoCanvas = croppedData.logoCanvas || croppedData.iconCanvas || croppedData.faviconCanvas;
+            const iconCanvas = croppedData.iconCanvas || croppedData.logoCanvas || croppedData.faviconCanvas;
+            const faviconCanvas = croppedData.faviconCanvas || croppedData.iconCanvas || croppedData.logoCanvas;
+
+            if (!logoCanvas || !iconCanvas || !faviconCanvas) {
+                alert("Vui lòng thực hiện cắt ít nhất một vùng ảnh!");
+                return;
+            }
+
+            // 1. logo.png (transparent)
+            const logoBlob = await new Promise(r => logoCanvas.toBlob(r, 'image/png'));
+            zip.file("logo.png", logoBlob);
+
+            // 2. logo_white.png (White background)
+            const logoWhiteBlob = await resizeCanvasToBlob(logoCanvas, logoCanvas.width, logoCanvas.height, true);
+            zip.file("logo_white.png", logoWhiteBlob);
+
+            // 3. icon.png (transparent)
+            const iconBlob = await new Promise(r => iconCanvas.toBlob(r, 'image/png'));
+            zip.file("icon.png", iconBlob);
+
+            // 4. icon_white.png (White background)
+            const iconWhiteBlob = await resizeCanvasToBlob(iconCanvas, iconCanvas.width, iconCanvas.height, true);
+            zip.file("icon_white.png", iconWhiteBlob);
+
+            // 5. favicon.png (32x32)
+            const favicon32Blob = await resizeCanvasToBlob(faviconCanvas, 32, 32);
+            zip.file("favicon.png", favicon32Blob);
+            zip.file("favicon-32x32.png", favicon32Blob);
+
+            // 6. favicon-16x16.png
+            const favicon16Blob = await resizeCanvasToBlob(faviconCanvas, 16, 16);
+            zip.file("favicon-16x16.png", favicon16Blob);
+
+            // 7. favicon.ico (Standard PNG wrapped as ICO extension for basic web compatibility)
+            zip.file("favicon.ico", favicon32Blob);
+
+            // 8. android-chrome-192x192.png (resize from app icon)
+            const android192Blob = await resizeCanvasToBlob(iconCanvas, 192, 192);
+            zip.file("android-chrome-192x192.png", android192Blob);
+
+            // 9. android-chrome-512x512.png (resize from app icon)
+            const android512Blob = await resizeCanvasToBlob(iconCanvas, 512, 512);
+            zip.file("android-chrome-512x512.png", android512Blob);
+
+            // 10. apple-touch-icon.png (resize from app icon, standard 180x180)
+            const appleBlob = await resizeCanvasToBlob(iconCanvas, 180, 180);
+            zip.file("apple-touch-icon.png", appleBlob);
+
+            // 11. site.webmanifest
+            const manifestContent = {
+                "name": appName,
+                "short_name": appShortName,
+                "icons": [
+                    {
+                        "src": "/android-chrome-192x192.png",
+                        "sizes": "192x192",
+                        "type": "image/png"
+                    },
+                    {
+                        "src": "/android-chrome-512x512.png",
+                        "sizes": "512x512",
+                        "type": "image/png"
+                    }
+                ],
+                "theme_color": "#ffffff",
+                "background_color": "#ffffff",
+                "display": "standalone"
+            };
+            zip.file("site.webmanifest", JSON.stringify(manifestContent, null, 2));
+
+            // Generate ZIP and trigger save
+            zip.generateAsync({ type: "blob" }).then((content) => {
+                const fileName = appName.toLowerCase().replace(/[^a-z0-9]/g, '_') + '_assets.zip';
+                saveAs(content, fileName);
+            });
+        }
+    </script>
+</body>
+</html>
