@@ -57,6 +57,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/theme-variables.css">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-7ZFWX0ZCCE"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-7ZFWX0ZCCE');
+    </script>
 </head>
 <body class="ag-body font-sans min-h-screen flex flex-col">
 
@@ -524,5 +532,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.0/color-thief.umd.js"></script>
     <script src="https://tools.shplinks.com/assets/js/common-tool.js"></script>
     <script src="processor.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/cuongcds/open-analytics@0.1.2/dist/open-analytics.min.js" integrity="sha256-7uaBCr7zOyvKQKTRuj1KrvjevzPMVDPI5KTtQzwIgGM=" crossorigin="anonymous"></script>
+    <script>OpenAnalytics.init({ endpoint: "https://tools.shplinks.com/analytics/track" });</script>
 </body>
 </html>
