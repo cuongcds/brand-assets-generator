@@ -82,7 +82,7 @@ imageInput.addEventListener('change', (e) => {
 
 function handleFileSelect(file) {
     if (!file.type.startsWith('image/')) {
-        alert('Vui lòng chọn một file hình ảnh hợp lệ!');
+        ToolUI.alert(ToolUI.t('err.invalid_image'), { type: 'error' });
         return;
     }
     const reader = new FileReader();
@@ -96,7 +96,7 @@ function handleFileSelect(file) {
             changeImageBtn.classList.remove('hidden');
             changeImageBtn.classList.add('inline-flex');
         };
-        img.onerror = () => alert('Không thể đọc file hình ảnh này!');
+        img.onerror = () => ToolUI.alert(ToolUI.t('err.read_image'), { type: 'error' });
         img.src = e.target.result;
     };
     reader.readAsDataURL(file);
@@ -622,7 +622,7 @@ async function generateAndDownloadZip() {
     const faviconCanvas = croppedData.faviconCanvas || croppedData.iconCanvas || croppedData.logoCanvas;
 
     if (!logoCanvas || !iconCanvas || !faviconCanvas) {
-        alert("Vui lòng thực hiện cắt ít nhất một vùng ảnh!");
+        await ToolUI.alert(ToolUI.t('err.no_crop'), { type: 'warning' });
         return;
     }
 

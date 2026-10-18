@@ -9,7 +9,7 @@ const SRC_DIR = path.join(__dirname, '..', 'src');
 const OUT_DIR = path.join(__dirname, '..');
 
 // Order matters: later files rely on globals declared by earlier ones at load time
-const SOURCES = ['main.js', 'theme-picker.js', 'preview-export.js', 'brand-pages.js'];
+const SOURCES = ['i18n.js', 'main.js', 'theme-picker.js', 'preview-export.js', 'brand-pages.js'];
 
 async function build() {
     const parts = SOURCES.map(file => {

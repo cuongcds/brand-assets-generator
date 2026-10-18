@@ -109,7 +109,7 @@ function buildPreviewHTML(appName) {
     const logo = (cls) => `<a href="#home" class="logo${cls}"><img src="images/logo.png" alt="${name}"></a>`;
 
     return `<!DOCTYPE html>
-<html lang="vi">
+<html lang="${ToolUI.i18n.lang}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -128,18 +128,18 @@ function buildPreviewHTML(appName) {
   <header class="site card" id="siteHeader">
     ${logo('')}
     <nav class="nav">
-      <a href="#home" class="active" aria-current="page">Trang chủ</a><a href="#features">Tính năng</a><a href="#reviews">Đánh giá</a><a href="#contact">Liên hệ</a>
+      <a href="#home" class="active" aria-current="page">${ToolUI.t('pv.nav.home')}</a><a href="#features">${ToolUI.t('pv.nav.features')}</a><a href="#reviews">${ToolUI.t('pv.nav.reviews')}</a><a href="#contact">${ToolUI.t('pv.nav.contact')}</a>
     </nav>
-    <a href="#contact" class="btn btn-primary">Đăng nhập</a>
+    <a href="#contact" class="btn btn-primary">${ToolUI.t('pv.login')}</a>
   </header>
 
   <section id="home" class="hero card">
     <span class="badge">System Design 2026</span>
-    <h1>Xây Dựng System Design Chuẩn SEO &amp; UI/UX</h1>
-    <p class="muted">Tự động trích xuất bảng màu, phông chữ và định nghĩa cấu trúc kiến trúc hệ thống trực quan.</p>
+    <h1>${ToolUI.t('pv.hero.title')}</h1>
+    <p class="muted">${ToolUI.t('pv.hero.desc')}</p>
     <div class="row">
-      <a href="#contact" class="btn btn-primary">Bắt đầu ngay</a>
-      <a href="#features" class="btn btn-outline">Khám phá thêm</a>
+      <a href="#contact" class="btn btn-primary">${ToolUI.t('pv.hero.cta1')}</a>
+      <a href="#features" class="btn btn-outline">${ToolUI.t('pv.hero.cta2')}</a>
     </div>
   </section>
 
@@ -147,55 +147,55 @@ function buildPreviewHTML(appName) {
     <div class="card feature">
       <div class="icon-box bg-primary"><i class="fa-solid fa-cubes"></i></div>
       <h3>UI Components</h3>
-      <p class="small muted">Thành phần giao diện tuân thủ bảng màu theme đã chọn.</p>
+      <p class="small muted">${ToolUI.t('pv.feat1')}</p>
     </div>
     <div class="card feature">
       <div class="icon-box bg-secondary"><i class="fa-solid fa-code"></i></div>
       <h3>Clean CSS Outputs</h3>
-      <p class="small muted">Xuất mã CSS Custom Properties chuẩn hóa để dán thẳng vào dự án.</p>
+      <p class="small muted">${ToolUI.t('pv.feat2')}</p>
     </div>
   </section>
 
   <section id="reviews">
     <div class="stats">
-      <div class="stat"><b>12K+</b><span class="tiny muted">Người dùng</span></div>
+      <div class="stat"><b>12K+</b><span class="tiny muted">${ToolUI.t('pv.stat.users')}</span></div>
       <div class="stat"><b>99.9%</b><span class="tiny muted">Uptime</span></div>
-      <div class="stat"><b>4.9/5</b><span class="tiny muted">Đánh giá</span></div>
+      <div class="stat"><b>4.9/5</b><span class="tiny muted">${ToolUI.t('pv.stat.rating')}</span></div>
     </div>
     <div class="card testimonial">
       <div class="avatar">NA</div>
       <div>
         <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
-        <p>“Bộ màu đồng bộ với logo giúp sản phẩm của chúng tôi trông chuyên nghiệp hơn hẳn.”</p>
-        <p class="tiny muted">Nguyễn Anh · Founder, ${name}</p>
+        <p>${ToolUI.t('pv.quote')}</p>
+        <p class="tiny muted">${ToolUI.t('pv.author')} ${name}</p>
       </div>
     </div>
   </section>
 
   <div class="cta">
     <div>
-      <h2>Sẵn sàng bắt đầu?</h2>
-      <p>Dùng thử miễn phí 14 ngày, không cần thẻ tín dụng.</p>
+      <h2>${ToolUI.t('pv.cta.title')}</h2>
+      <p>${ToolUI.t('pv.cta.desc')}</p>
     </div>
-    <a href="#contact" class="btn btn-light">Đăng ký ngay</a>
+    <a href="#contact" class="btn btn-light">${ToolUI.t('pv.cta.btn')}</a>
   </div>
 
   <section id="contact" class="card contact">
     <div>
-      <h2>Liên hệ với chúng tôi</h2>
-      <p class="small muted">Điền thông tin bên dưới, chúng tôi sẽ phản hồi trong 24 giờ.</p>
+      <h2>${ToolUI.t('pv.contact.title')}</h2>
+      <p class="small muted">${ToolUI.t('pv.contact.desc')}</p>
     </div>
     <form onsubmit="return false">
       <div class="cols">
-        <label>Họ và tên<input type="text" placeholder="Nguyễn Văn A"></label>
-        <label>Email<input type="email" placeholder="ban@example.com"></label>
+        <label>${ToolUI.t('pv.f.name')}<input type="text" placeholder="${ToolUI.t('pv.f.name_ph')}"></label>
+        <label>Email<input type="email" placeholder="${ToolUI.t('pv.f.email_ph')}"></label>
       </div>
-      <label>Chủ đề
-        <select><option>Tư vấn sản phẩm</option><option>Hỗ trợ kỹ thuật</option><option>Hợp tác</option></select>
+      <label>${ToolUI.t('pv.f.subject')}
+        <select><option>${ToolUI.t('pv.opt1')}</option><option>${ToolUI.t('pv.opt2')}</option><option>${ToolUI.t('pv.opt3')}</option></select>
       </label>
-      <label>Nội dung<textarea rows="3" placeholder="Bạn cần chúng tôi hỗ trợ điều gì?"></textarea></label>
-      <label class="check"><input type="checkbox" checked> Tôi đồng ý nhận email cập nhật</label>
-      <div><button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Gửi liên hệ</button></div>
+      <label>${ToolUI.t('pv.f.message')}<textarea rows="3" placeholder="${ToolUI.t('pv.f.message_ph')}"></textarea></label>
+      <label class="check"><input type="checkbox" checked> ${ToolUI.t('pv.f.consent')}</label>
+      <div><button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> ${ToolUI.t('pv.f.send')}</button></div>
     </form>
   </section>
 
@@ -203,7 +203,7 @@ function buildPreviewHTML(appName) {
     <div class="fgrid">
       <div class="fbrand">
         ${logo(' lg')}
-        <p class="muted">Giải pháp giúp bạn xây dựng thương hiệu nhất quán trên mọi nền tảng, từ logo tới giao diện.</p>
+        <p class="muted">${ToolUI.t('pv.foot.desc')}</p>
         <div class="social">
           <a href="#" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
           <a href="#" title="Twitter"><i class="fa-brands fa-twitter"></i></a>
@@ -212,17 +212,17 @@ function buildPreviewHTML(appName) {
         </div>
       </div>
       <div class="fcol">
-        <h4>Sản phẩm</h4>
-        <a href="#features">Tính năng</a><a href="#">Bảng giá</a><a href="#">Tích hợp</a>
+        <h4>${ToolUI.t('pv.foot.products')}</h4>
+        <a href="#features">${ToolUI.t('pv.nav.features')}</a><a href="#">${ToolUI.t('pv.foot.pricing')}</a><a href="#">${ToolUI.t('pv.foot.integrations')}</a>
       </div>
       <div class="fcol">
-        <h4>Công ty</h4>
-        <a href="#">Giới thiệu</a><a href="#">Blog</a><a href="#contact">Liên hệ</a>
+        <h4>${ToolUI.t('pv.foot.company')}</h4>
+        <a href="#">${ToolUI.t('pv.foot.about')}</a><a href="#">Blog</a><a href="#contact">${ToolUI.t('pv.nav.contact')}</a>
       </div>
     </div>
     <div class="fbottom">
       <span>© 2026 ${name}. All rights reserved.</span>
-      <span><a href="#">Điều khoản</a><a href="#">Bảo mật</a></span>
+      <span><a href="#">${ToolUI.t('pv.foot.terms')}</a><a href="#">${ToolUI.t('pv.foot.privacy')}</a></span>
     </div>
   </footer>
 

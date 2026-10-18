@@ -2,27 +2,23 @@
 // previews them in a popup and exports theme-variables.css
 
 const THEME_TOKENS = [
-    { key: 'primary', label: 'Primary (Chính)', def: '#4f46e5' },
-    { key: 'secondary', label: 'Secondary (Phụ)', def: '#6366f1' },
-    { key: 'accent', label: 'Accent (Nhấn)', def: '#059669' },
-    { key: 'bg', label: 'Background (Nền)', def: '#f8fafc' },
-    { key: 'surface', label: 'Surface / Card', def: '#ffffff' },
-    { key: 'text', label: 'Text (Chữ)', def: '#1e293b' },
-    { key: 'muted', label: 'Muted (Nền nhạt)', def: '#f1f5f9' },
-    { key: 'muted-foreground', label: 'Muted Foreground', def: '#64748b' },
-    { key: 'border', label: 'Border (Viền)', def: '#e2e8f0' },
-    { key: 'input', label: 'Input (Viền input)', def: '#cbd5e1' }
+    { key: 'primary', def: '#4f46e5' },
+    { key: 'secondary', def: '#6366f1' },
+    { key: 'accent', def: '#059669' },
+    { key: 'bg', def: '#f8fafc' },
+    { key: 'surface', def: '#ffffff' },
+    { key: 'text', def: '#1e293b' },
+    { key: 'muted', def: '#f1f5f9' },
+    { key: 'muted-foreground', def: '#64748b' },
+    { key: 'border', def: '#e2e8f0' },
+    { key: 'input', def: '#cbd5e1' }
 ];
 
 const themeValues = {};
 const themeColorThief = typeof ColorThief !== 'undefined' ? new ColorThief() : null;
 
-function themeToast(msg) {
-    const el = document.getElementById('themeStatus');
-    if (!el) return;
-    el.textContent = msg;
-    clearTimeout(themeToast.t);
-    themeToast.t = setTimeout(() => { el.textContent = ''; }, 3000);
+function themeToast(msg, type) {
+    ToolUI.toast(msg, { type: type || 'success' });
 }
 
 function rgbToHex(r, g, b) {
@@ -100,7 +96,7 @@ function buildThemeRows() {
         row.innerHTML =
             '<input type="color" id="tp-color-' + t.key + '" class="w-8 h-8 p-0 border-0 bg-transparent cursor-pointer shrink-0">' +
             '<div class="min-w-0 flex-1">' +
-            '<div class="text-xs font-semibold text-slate-700 truncate">' + t.label + '</div>' +
+            '<div class="text-xs font-semibold text-slate-700 truncate">' + ToolUI.t('token.' + t.key) + '</div>' +
             '<div class="flex items-center gap-1">' +
             '<span class="text-[10px] ag-text-muted font-mono truncate">--color-' + t.key + '</span>' +
             '<span id="tp-src-' + t.key + '" class="text-[10px] ag-text-muted truncate"></span>' +
@@ -108,10 +104,10 @@ function buildThemeRows() {
             '<input type="text" id="tp-hex-' + t.key + '" maxlength="7" spellcheck="false" class="w-[76px] px-1.5 py-1 text-xs font-mono border ag-border-input rounded-md focus:outline-none focus:ring-2 ag-focus-ring ag-focus-border-primary">';
         grid.appendChild(row);
 
-        row.querySelector('input[type=color]').addEventListener('input', e => { setThemeValue(t.key, e.target.value); setThemeSource(t.key, 'thủ công'); });
+        row.querySelector('input[type=color]').addEventListener('input', e => { setThemeValue(t.key, e.target.value); setThemeSource(t.key, ToolUI.t('src.manual')); });
         row.querySelector('input[type=text]').addEventListener('input', e => {
             const v = e.target.value.trim();
-            if (/^#[0-9a-fA-F]{6}$/.test(v)) { setThemeValue(t.key, v.toLowerCase(), true); setThemeSource(t.key, 'thủ công'); }
+            if (/^#[0-9a-fA-F]{6}$/.test(v)) { setThemeValue(t.key, v.toLowerCase(), true); setThemeSource(t.key, ToolUI.t('src.manual')); }
         });
     });
 }
@@ -152,56 +148,56 @@ function suggestFromPrimary(primary, secondaryHint, accentHint) {
 // All rules are light-based on purpose: this page (and the cropper UI) uses fixed slate text colors.
 const THEME_STYLES = [
     {
-        name: 'Phủ Primary',
+        nameKey: 'style.primary',
         build: (p) => { const h = hexToHSL(p).h; return {
             bg: hslToHex(h, 25, 97), surface: '#ffffff', text: hslToHex(h, 30, 14),
             muted: hslToHex(h, 25, 95), 'muted-foreground': hslToHex(h, 12, 40),
             border: hslToHex(h, 20, 90), input: hslToHex(h, 16, 80) }; }
     },
     {
-        name: 'Sạch (trung tính)',
+        nameKey: 'style.clean',
         build: () => ({
             bg: hslToHex(0, 0, 98), surface: '#ffffff', text: hslToHex(0, 0, 10),
             muted: hslToHex(0, 0, 95), 'muted-foreground': hslToHex(0, 0, 40),
             border: hslToHex(0, 0, 89), input: hslToHex(0, 0, 78) })
     },
     {
-        name: 'Giấy ấm',
+        nameKey: 'style.warm',
         build: () => ({
             bg: hslToHex(40, 30, 96), surface: hslToHex(40, 40, 99), text: hslToHex(30, 20, 13),
             muted: hslToHex(38, 25, 92), 'muted-foreground': hslToHex(30, 10, 40),
             border: hslToHex(36, 22, 86), input: hslToHex(34, 16, 76) })
     },
     {
-        name: 'Xanh lạnh',
+        nameKey: 'style.cool',
         build: () => ({
             bg: hslToHex(215, 30, 97), surface: '#ffffff', text: hslToHex(222, 35, 13),
             muted: hslToHex(215, 28, 94), 'muted-foreground': hslToHex(215, 14, 42),
             border: hslToHex(214, 24, 89), input: hslToHex(214, 18, 79) })
     },
     {
-        name: 'Phủ Accent',
+        nameKey: 'style.accent',
         build: (p, s, a) => { const h = hexToHSL(a).h; return {
             bg: hslToHex(h, 25, 97), surface: '#ffffff', text: hslToHex(h, 30, 14),
             muted: hslToHex(h, 25, 95), 'muted-foreground': hslToHex(h, 12, 40),
             border: hslToHex(h, 20, 90), input: hslToHex(h, 16, 80) }; }
     },
     {
-        name: 'Phủ Secondary',
+        nameKey: 'style.secondary',
         build: (p, s) => { const h = hexToHSL(s).h; return {
             bg: hslToHex(h, 25, 97), surface: '#ffffff', text: hslToHex(h, 30, 14),
             muted: hslToHex(h, 25, 95), 'muted-foreground': hslToHex(h, 12, 40),
             border: hslToHex(h, 20, 90), input: hslToHex(h, 16, 80) }; }
     },
     {
-        name: 'Pastel',
+        nameKey: 'style.pastel',
         build: (p) => { const h = hexToHSL(p).h; return {
             bg: hslToHex(h, 45, 95), surface: hslToHex(h, 40, 99), text: hslToHex(h, 35, 15),
             muted: hslToHex(h, 38, 91), 'muted-foreground': hslToHex(h, 16, 40),
             border: hslToHex(h, 32, 84), input: hslToHex(h, 26, 72) }; }
     },
     {
-        name: 'Tương phản cao',
+        nameKey: 'style.contrast',
         build: () => ({
             bg: '#ffffff', surface: '#ffffff', text: hslToHex(0, 0, 4),
             muted: hslToHex(0, 0, 93), 'muted-foreground': hslToHex(0, 0, 28),
@@ -214,7 +210,7 @@ function applyThemeStyle(index) {
     themeStyleIndex = index;
     const style = THEME_STYLES[index];
     applyThemeSet(style.build(themeValues.primary, themeValues.secondary, themeValues.accent));
-    themeToast('Phong cách ' + (index + 1) + '/' + THEME_STYLES.length + ': ' + style.name);
+    themeToast(ToolUI.t('toast.style', { n: index + 1, total: THEME_STYLES.length, name: ToolUI.t(style.nameKey) }));
 }
 
 // Cycle to the next style rule using the Primary / Secondary / Accent currently selected
@@ -236,7 +232,7 @@ function resetTheme() {
     THEME_TOKENS.forEach(t => setThemeValue(t.key, t.initial));
     ['primary', 'secondary', 'accent'].forEach(k => setThemeSource(k, ''));
     refreshThemePreview();
-    themeToast('Đã đặt lại bộ màu ban đầu.');
+    themeToast(ToolUI.t('toast.reset'));
 }
 
 // ---------- Choosing Primary / Secondary / Accent from the logo palette ----------
@@ -275,13 +271,13 @@ function pickRoleColors(hexes, forcedPrimary) {
     let secondary, secondarySrc;
     if (secondaryFromLogo) {
         secondary = secondaryFromLogo.hex;
-        secondarySrc = 'từ logo';
+        secondarySrc = ToolUI.t('src.from_logo');
     } else if (neutral) {
         secondary = hslToHex(primary.hsl.h, primary.hsl.s, Math.min(primary.hsl.l + 20, 60));
-        secondarySrc = 'phối từ Primary (sáng hơn)';
+        secondarySrc = ToolUI.t('src.sec_lighter');
     } else {
         secondary = hslToHex(primary.hsl.h + 30, Math.max(30, Math.min(primary.hsl.s, 90) - 10), 52);
-        secondarySrc = 'phối từ Primary (+30°)';
+        secondarySrc = ToolUI.t('src.sec_shift');
     }
 
     const secondaryHue = hexToHSL(secondary).h;
@@ -292,19 +288,19 @@ function pickRoleColors(hexes, forcedPrimary) {
     let accent, accentSrc;
     if (accentFromLogo) {
         accent = normalizeAccent(accentFromLogo.hex);
-        accentSrc = 'từ logo (lệch tông ≥ 60° so với Primary)';
+        accentSrc = ToolUI.t('src.acc_logo');
     } else if (neutral) {
         accent = hslToHex(210, 75, 45);
-        accentSrc = 'logo gần như trung tính → xanh dương mặc định';
+        accentSrc = ToolUI.t('src.acc_neutral');
     } else {
         accent = hslToHex(primary.hsl.h + 150, 65, 42);
-        accentSrc = 'phối bổ trợ Primary (+150°)';
+        accentSrc = ToolUI.t('src.acc_split');
     }
 
     return {
         colors: { primary: primary.hex, secondary, accent },
         sources: {
-            primary: forcedPrimary ? 'chọn từ bảng màu logo' : 'từ logo (màu nổi nhất)',
+            primary: forcedPrimary ? ToolUI.t('src.pri_picked') : ToolUI.t('src.pri_logo'),
             secondary: secondarySrc,
             accent: accentSrc
         }
@@ -339,8 +335,8 @@ function renderLogoSwatches(colors) {
         b.dataset.hex = hex.toLowerCase();
         b.style.backgroundColor = hex;
         b.style.color = swatchCheckColor(hex);
-        b.title = 'Đặt làm Primary và chọn lại Secondary / Accent: ' + hex;
-        b.setAttribute('aria-label', 'Màu ' + hex);
+        b.title = ToolUI.t('swatch.title', { hex: hex });
+        b.setAttribute('aria-label', ToolUI.t('swatch.aria', { hex: hex }));
         b.setAttribute('aria-pressed', 'false');
         b.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
         b.onclick = () => applyLogoRoles(colors, hex);
@@ -354,15 +350,15 @@ function themeLogoSource() {
 }
 
 // Extracts the palette from the current logo and rebuilds the full theme (style rule #1). Runs on
-// "Áp dụng vùng cắt này" and on "Đặt lại".
+// "Apply this crop" and on "Reset".
 function suggestThemeFromLogo() {
     const src = themeLogoSource();
     if (!src) {
-        themeToast('Hãy cắt và áp dụng ít nhất một vùng ảnh trước.');
+        themeToast(ToolUI.t('toast.need_crop'), 'warning');
         return;
     }
     if (!themeColorThief) {
-        themeToast('Không tải được thư viện ColorThief.');
+        themeToast(ToolUI.t('toast.no_colorthief'), 'error');
         return;
     }
     const img = new Image();
@@ -373,9 +369,9 @@ function suggestThemeFromLogo() {
             if (!hexes.length) throw new Error('empty palette');
             applyLogoRoles(hexes);
             renderLogoSwatches(hexes);
-            themeToast('Đã gợi ý bộ màu từ logo.');
+            themeToast(ToolUI.t('toast.suggested'));
         } catch (e) {
-            themeToast('Không trích xuất được màu từ ảnh này.');
+            themeToast(ToolUI.t('toast.extract_failed'), 'error');
         }
     };
     img.src = src.toDataURL('image/png');
@@ -388,14 +384,14 @@ function buildThemeCSS() {
 
 function copyThemeCSS() {
     navigator.clipboard.writeText(buildThemeCSS()).then(
-        () => themeToast('Đã sao chép CSS Variables.'),
-        () => themeToast('Không thể sao chép vào clipboard.')
+        () => themeToast(ToolUI.t('toast.copied')),
+        () => themeToast(ToolUI.t('toast.copy_failed'), 'error')
     );
 }
 
 function downloadThemeCSS() {
     saveAs(new Blob([buildThemeCSS()], { type: 'text/css' }), 'theme-variables.css');
-    themeToast('Đã tải theme-variables.css.');
+    themeToast(ToolUI.t('toast.downloaded'));
 }
 
 // ---------- Preview popup ----------

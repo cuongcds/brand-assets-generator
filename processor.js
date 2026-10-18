@@ -1,3 +1,259 @@
+// ---- i18n.js ----
+// UI texts: English is the default/fallback; other languages apply when the browser matches.
+// Test a language with ?lang=vi
+const MESSAGES = {
+    en: {
+        'title': 'Brand Assets Generator – Logo, Icon & Favicon Maker',
+        'header.h1': 'Brand Assets Generator',
+        'header.badge': 'Web Utility Tool',
+        'close': 'Close',
+        'reset': 'Reset',
+
+        's1.title': 'Info & Source Image',
+        's1.app_name': 'App Name',
+        's1.short_name': 'Short Name',
+        's1.choose': 'Choose source image',
+        's1.change': 'Upload another image',
+        's1.drop': 'Click to choose an image or drag and drop it here',
+        's1.formats': 'Supports PNG, JPG, WEBP, SVG',
+
+        's2.title': 'Crop & Adjust Image',
+        's2.remove_white_hint': 'Applies to non-transparent images',
+        's2.remove_white': 'Remove all white areas',
+        's2.ratio': 'Crop ratio:',
+        's2.free': 'Free',
+        's2.padding': 'Padding:',
+        's2.img_alt': 'Source image for cropping',
+        's2.rotate_left': 'Rotate left',
+        's2.rotate_right': 'Rotate right',
+        's2.apply': 'Apply this crop',
+
+        's3.change_style': 'Change style',
+        's3.swatches': 'Colors from logo (click to set as Primary):',
+        's3.preview': 'Preview',
+        's3.download': 'Download theme-variables.css',
+
+        's4.title': 'Result Preview',
+        's4.download': 'Download (.ZIP)',
+        's4.logo': '1. Logo (Free crop)',
+        's4.icon': '2. App Icon (1:1 ratio)',
+
+        'token.primary': 'Primary',
+        'token.secondary': 'Secondary',
+        'token.accent': 'Accent',
+        'token.bg': 'Background',
+        'token.surface': 'Surface / Card',
+        'token.text': 'Text',
+        'token.muted': 'Muted',
+        'token.muted-foreground': 'Muted Foreground',
+        'token.border': 'Border',
+        'token.input': 'Input border',
+
+        'style.primary': 'Primary tint',
+        'style.clean': 'Clean (neutral)',
+        'style.warm': 'Warm paper',
+        'style.cool': 'Cool blue',
+        'style.accent': 'Accent tint',
+        'style.secondary': 'Secondary tint',
+        'style.pastel': 'Pastel',
+        'style.contrast': 'High contrast',
+
+        'src.manual': 'manual',
+        'src.from_logo': 'from logo',
+        'src.sec_lighter': 'derived from Primary (lighter)',
+        'src.sec_shift': 'derived from Primary (+30°)',
+        'src.acc_logo': 'from logo (hue ≥ 60° from Primary)',
+        'src.acc_neutral': 'near-neutral logo → default blue',
+        'src.acc_split': 'complement of Primary (+150°)',
+        'src.pri_picked': 'picked from logo palette',
+        'src.pri_logo': 'from logo (most vivid color)',
+        'swatch.title': 'Set as Primary and re-pick Secondary / Accent: {hex}',
+        'swatch.aria': 'Color {hex}',
+
+        'err.invalid_image': 'Please choose a valid image file!',
+        'err.read_image': 'Unable to read this image file!',
+        'err.no_crop': 'Please crop at least one image area!',
+
+        'toast.style': 'Style {n}/{total}: {name}',
+        'toast.reset': 'Color set reset.',
+        'toast.need_crop': 'Crop and apply at least one image area first.',
+        'toast.no_colorthief': 'Could not load the ColorThief library.',
+        'toast.suggested': 'Suggested a color set from the logo.',
+        'toast.extract_failed': 'Could not extract colors from this image.',
+        'toast.copied': 'CSS variables copied.',
+        'toast.copy_failed': 'Could not copy to clipboard.',
+        'toast.downloaded': 'theme-variables.css downloaded.',
+
+        'pv.aria': 'Theme preview',
+        'pv.title': 'Live Web Preview',
+        'pv.nav.home': 'Home',
+        'pv.nav.features': 'Features',
+        'pv.nav.reviews': 'Reviews',
+        'pv.nav.contact': 'Contact',
+        'pv.login': 'Log in',
+        'pv.hero.title': "Build a System Design That's SEO & UI/UX Ready",
+        'pv.hero.desc': 'Automatically extract color palettes, fonts and a visual system architecture definition.',
+        'pv.hero.cta1': 'Get started',
+        'pv.hero.cta2': 'Learn more',
+        'pv.feat1': 'UI components that follow the selected theme palette.',
+        'pv.feat2': 'Export standardized CSS custom properties ready to paste into your project.',
+        'pv.stat.users': 'Users',
+        'pv.stat.rating': 'Rating',
+        'pv.quote': '“The color set synced with our logo makes our product look far more professional.”',
+        'pv.author': 'Alex Morgan · Founder,',
+        'pv.cta.title': 'Ready to get started?',
+        'pv.cta.desc': 'Try it free for 14 days, no credit card required.',
+        'pv.cta.btn': 'Sign up now',
+        'pv.contact.title': 'Contact us',
+        'pv.contact.desc': "Fill in the form below and we'll reply within 24 hours.",
+        'pv.f.name': 'Full name',
+        'pv.f.name_ph': 'Jane Doe',
+        'pv.f.email_ph': 'you@example.com',
+        'pv.f.subject': 'Subject',
+        'pv.opt1': 'Product consultation',
+        'pv.opt2': 'Technical support',
+        'pv.opt3': 'Partnership',
+        'pv.f.message': 'Message',
+        'pv.f.message_ph': 'How can we help you?',
+        'pv.f.consent': 'I agree to receive update emails',
+        'pv.f.send': 'Send message',
+        'pv.foot.desc': 'A solution that helps you build a consistent brand across every platform, from logo to interface.',
+        'pv.foot.products': 'Products',
+        'pv.foot.pricing': 'Pricing',
+        'pv.foot.integrations': 'Integrations',
+        'pv.foot.company': 'Company',
+        'pv.foot.about': 'About',
+        'pv.foot.terms': 'Terms',
+        'pv.foot.privacy': 'Privacy'
+    },
+    vi: {
+        'title': 'Brand Assets Generator – Tạo Logo, Icon & Favicon',
+        'header.h1': 'Brand Assets Generator',
+        'header.badge': 'Công cụ web',
+        'close': 'Đóng',
+        'reset': 'Đặt lại',
+
+        's1.title': 'Thông Tin & Ảnh Gốc',
+        's1.app_name': 'Tên ứng dụng (App Name)',
+        's1.short_name': 'Tên viết tắt (Short Name)',
+        's1.choose': 'Chọn ảnh gốc',
+        's1.change': 'Tải ảnh khác',
+        's1.drop': 'Bấm để chọn ảnh hoặc kéo thả vào đây',
+        's1.formats': 'Hỗ trợ PNG, JPG, WEBP, SVG',
+
+        's2.title': 'Cắt & Tùy Chỉnh Ảnh',
+        's2.remove_white_hint': 'Áp dụng cho ảnh không trong suốt',
+        's2.remove_white': 'Xóa mọi vùng trắng',
+        's2.ratio': 'Tỷ lệ cắt:',
+        's2.free': 'Tự Do',
+        's2.padding': 'Khoảng cách viền:',
+        's2.img_alt': 'Ảnh gốc để cắt',
+        's2.rotate_left': 'Xoay trái',
+        's2.rotate_right': 'Xoay phải',
+        's2.apply': 'Áp dụng vùng cắt này',
+
+        's3.change_style': 'Đổi phong cách',
+        's3.swatches': 'Màu trích từ logo (bấm để đặt làm Primary):',
+        's3.preview': 'Xem trước',
+        's3.download': 'Tải theme-variables.css',
+
+        's4.title': 'Xem Trước Kết Quả',
+        's4.download': 'Tải Về (.ZIP)',
+        's4.logo': '1. Logo (Cắt tự do)',
+        's4.icon': '2. App Icon (Tỷ lệ 1:1)',
+
+        'token.primary': 'Primary (Chính)',
+        'token.secondary': 'Secondary (Phụ)',
+        'token.accent': 'Accent (Nhấn)',
+        'token.bg': 'Background (Nền)',
+        'token.surface': 'Surface / Card',
+        'token.text': 'Text (Chữ)',
+        'token.muted': 'Muted (Nền nhạt)',
+        'token.muted-foreground': 'Muted Foreground',
+        'token.border': 'Border (Viền)',
+        'token.input': 'Input (Viền input)',
+
+        'style.primary': 'Phủ Primary',
+        'style.clean': 'Sạch (trung tính)',
+        'style.warm': 'Giấy ấm',
+        'style.cool': 'Xanh lạnh',
+        'style.accent': 'Phủ Accent',
+        'style.secondary': 'Phủ Secondary',
+        'style.pastel': 'Pastel',
+        'style.contrast': 'Tương phản cao',
+
+        'src.manual': 'thủ công',
+        'src.from_logo': 'từ logo',
+        'src.sec_lighter': 'phối từ Primary (sáng hơn)',
+        'src.sec_shift': 'phối từ Primary (+30°)',
+        'src.acc_logo': 'từ logo (lệch tông ≥ 60° so với Primary)',
+        'src.acc_neutral': 'logo gần như trung tính → xanh dương mặc định',
+        'src.acc_split': 'phối bổ trợ Primary (+150°)',
+        'src.pri_picked': 'chọn từ bảng màu logo',
+        'src.pri_logo': 'từ logo (màu nổi nhất)',
+        'swatch.title': 'Đặt làm Primary và chọn lại Secondary / Accent: {hex}',
+        'swatch.aria': 'Màu {hex}',
+
+        'err.invalid_image': 'Vui lòng chọn một file hình ảnh hợp lệ!',
+        'err.read_image': 'Không thể đọc file hình ảnh này!',
+        'err.no_crop': 'Vui lòng thực hiện cắt ít nhất một vùng ảnh!',
+
+        'toast.style': 'Phong cách {n}/{total}: {name}',
+        'toast.reset': 'Đã đặt lại bộ màu ban đầu.',
+        'toast.need_crop': 'Hãy cắt và áp dụng ít nhất một vùng ảnh trước.',
+        'toast.no_colorthief': 'Không tải được thư viện ColorThief.',
+        'toast.suggested': 'Đã gợi ý bộ màu từ logo.',
+        'toast.extract_failed': 'Không trích xuất được màu từ ảnh này.',
+        'toast.copied': 'Đã sao chép CSS Variables.',
+        'toast.copy_failed': 'Không thể sao chép vào clipboard.',
+        'toast.downloaded': 'Đã tải theme-variables.css.',
+
+        'pv.aria': 'Xem trước theme',
+        'pv.title': 'Xem trước trực tiếp',
+        'pv.nav.home': 'Trang chủ',
+        'pv.nav.features': 'Tính năng',
+        'pv.nav.reviews': 'Đánh giá',
+        'pv.nav.contact': 'Liên hệ',
+        'pv.login': 'Đăng nhập',
+        'pv.hero.title': 'Xây Dựng System Design Chuẩn SEO & UI/UX',
+        'pv.hero.desc': 'Tự động trích xuất bảng màu, phông chữ và định nghĩa cấu trúc kiến trúc hệ thống trực quan.',
+        'pv.hero.cta1': 'Bắt đầu ngay',
+        'pv.hero.cta2': 'Khám phá thêm',
+        'pv.feat1': 'Thành phần giao diện tuân thủ bảng màu theme đã chọn.',
+        'pv.feat2': 'Xuất mã CSS Custom Properties chuẩn hóa để dán thẳng vào dự án.',
+        'pv.stat.users': 'Người dùng',
+        'pv.stat.rating': 'Đánh giá',
+        'pv.quote': '“Bộ màu đồng bộ với logo giúp sản phẩm của chúng tôi trông chuyên nghiệp hơn hẳn.”',
+        'pv.author': 'Nguyễn Anh · Founder,',
+        'pv.cta.title': 'Sẵn sàng bắt đầu?',
+        'pv.cta.desc': 'Dùng thử miễn phí 14 ngày, không cần thẻ tín dụng.',
+        'pv.cta.btn': 'Đăng ký ngay',
+        'pv.contact.title': 'Liên hệ với chúng tôi',
+        'pv.contact.desc': 'Điền thông tin bên dưới, chúng tôi sẽ phản hồi trong 24 giờ.',
+        'pv.f.name': 'Họ và tên',
+        'pv.f.name_ph': 'Nguyễn Văn A',
+        'pv.f.email_ph': 'ban@example.com',
+        'pv.f.subject': 'Chủ đề',
+        'pv.opt1': 'Tư vấn sản phẩm',
+        'pv.opt2': 'Hỗ trợ kỹ thuật',
+        'pv.opt3': 'Hợp tác',
+        'pv.f.message': 'Nội dung',
+        'pv.f.message_ph': 'Bạn cần chúng tôi hỗ trợ điều gì?',
+        'pv.f.consent': 'Tôi đồng ý nhận email cập nhật',
+        'pv.f.send': 'Gửi liên hệ',
+        'pv.foot.desc': 'Giải pháp giúp bạn xây dựng thương hiệu nhất quán trên mọi nền tảng, từ logo tới giao diện.',
+        'pv.foot.products': 'Sản phẩm',
+        'pv.foot.pricing': 'Bảng giá',
+        'pv.foot.integrations': 'Tích hợp',
+        'pv.foot.company': 'Công ty',
+        'pv.foot.about': 'Giới thiệu',
+        'pv.foot.terms': 'Điều khoản',
+        'pv.foot.privacy': 'Bảo mật'
+    }
+};
+
+ToolUI.i18n.init(MESSAGES);
+
 // ---- main.js ----
 // Global Variables
 let cropper = null;
@@ -83,7 +339,7 @@ imageInput.addEventListener('change', (e) => {
 
 function handleFileSelect(file) {
     if (!file.type.startsWith('image/')) {
-        alert('Vui lòng chọn một file hình ảnh hợp lệ!');
+        ToolUI.alert(ToolUI.t('err.invalid_image'), { type: 'error' });
         return;
     }
     const reader = new FileReader();
@@ -97,7 +353,7 @@ function handleFileSelect(file) {
             changeImageBtn.classList.remove('hidden');
             changeImageBtn.classList.add('inline-flex');
         };
-        img.onerror = () => alert('Không thể đọc file hình ảnh này!');
+        img.onerror = () => ToolUI.alert(ToolUI.t('err.read_image'), { type: 'error' });
         img.src = e.target.result;
     };
     reader.readAsDataURL(file);
@@ -623,7 +879,7 @@ async function generateAndDownloadZip() {
     const faviconCanvas = croppedData.faviconCanvas || croppedData.iconCanvas || croppedData.logoCanvas;
 
     if (!logoCanvas || !iconCanvas || !faviconCanvas) {
-        alert("Vui lòng thực hiện cắt ít nhất một vùng ảnh!");
+        await ToolUI.alert(ToolUI.t('err.no_crop'), { type: 'warning' });
         return;
     }
 
@@ -701,27 +957,23 @@ async function generateAndDownloadZip() {
 // previews them in a popup and exports theme-variables.css
 
 const THEME_TOKENS = [
-    { key: 'primary', label: 'Primary (Chính)', def: '#4f46e5' },
-    { key: 'secondary', label: 'Secondary (Phụ)', def: '#6366f1' },
-    { key: 'accent', label: 'Accent (Nhấn)', def: '#059669' },
-    { key: 'bg', label: 'Background (Nền)', def: '#f8fafc' },
-    { key: 'surface', label: 'Surface / Card', def: '#ffffff' },
-    { key: 'text', label: 'Text (Chữ)', def: '#1e293b' },
-    { key: 'muted', label: 'Muted (Nền nhạt)', def: '#f1f5f9' },
-    { key: 'muted-foreground', label: 'Muted Foreground', def: '#64748b' },
-    { key: 'border', label: 'Border (Viền)', def: '#e2e8f0' },
-    { key: 'input', label: 'Input (Viền input)', def: '#cbd5e1' }
+    { key: 'primary', def: '#4f46e5' },
+    { key: 'secondary', def: '#6366f1' },
+    { key: 'accent', def: '#059669' },
+    { key: 'bg', def: '#f8fafc' },
+    { key: 'surface', def: '#ffffff' },
+    { key: 'text', def: '#1e293b' },
+    { key: 'muted', def: '#f1f5f9' },
+    { key: 'muted-foreground', def: '#64748b' },
+    { key: 'border', def: '#e2e8f0' },
+    { key: 'input', def: '#cbd5e1' }
 ];
 
 const themeValues = {};
 const themeColorThief = typeof ColorThief !== 'undefined' ? new ColorThief() : null;
 
-function themeToast(msg) {
-    const el = document.getElementById('themeStatus');
-    if (!el) return;
-    el.textContent = msg;
-    clearTimeout(themeToast.t);
-    themeToast.t = setTimeout(() => { el.textContent = ''; }, 3000);
+function themeToast(msg, type) {
+    ToolUI.toast(msg, { type: type || 'success' });
 }
 
 function rgbToHex(r, g, b) {
@@ -799,7 +1051,7 @@ function buildThemeRows() {
         row.innerHTML =
             '<input type="color" id="tp-color-' + t.key + '" class="w-8 h-8 p-0 border-0 bg-transparent cursor-pointer shrink-0">' +
             '<div class="min-w-0 flex-1">' +
-            '<div class="text-xs font-semibold text-slate-700 truncate">' + t.label + '</div>' +
+            '<div class="text-xs font-semibold text-slate-700 truncate">' + ToolUI.t('token.' + t.key) + '</div>' +
             '<div class="flex items-center gap-1">' +
             '<span class="text-[10px] ag-text-muted font-mono truncate">--color-' + t.key + '</span>' +
             '<span id="tp-src-' + t.key + '" class="text-[10px] ag-text-muted truncate"></span>' +
@@ -807,10 +1059,10 @@ function buildThemeRows() {
             '<input type="text" id="tp-hex-' + t.key + '" maxlength="7" spellcheck="false" class="w-[76px] px-1.5 py-1 text-xs font-mono border ag-border-input rounded-md focus:outline-none focus:ring-2 ag-focus-ring ag-focus-border-primary">';
         grid.appendChild(row);
 
-        row.querySelector('input[type=color]').addEventListener('input', e => { setThemeValue(t.key, e.target.value); setThemeSource(t.key, 'thủ công'); });
+        row.querySelector('input[type=color]').addEventListener('input', e => { setThemeValue(t.key, e.target.value); setThemeSource(t.key, ToolUI.t('src.manual')); });
         row.querySelector('input[type=text]').addEventListener('input', e => {
             const v = e.target.value.trim();
-            if (/^#[0-9a-fA-F]{6}$/.test(v)) { setThemeValue(t.key, v.toLowerCase(), true); setThemeSource(t.key, 'thủ công'); }
+            if (/^#[0-9a-fA-F]{6}$/.test(v)) { setThemeValue(t.key, v.toLowerCase(), true); setThemeSource(t.key, ToolUI.t('src.manual')); }
         });
     });
 }
@@ -851,56 +1103,56 @@ function suggestFromPrimary(primary, secondaryHint, accentHint) {
 // All rules are light-based on purpose: this page (and the cropper UI) uses fixed slate text colors.
 const THEME_STYLES = [
     {
-        name: 'Phủ Primary',
+        nameKey: 'style.primary',
         build: (p) => { const h = hexToHSL(p).h; return {
             bg: hslToHex(h, 25, 97), surface: '#ffffff', text: hslToHex(h, 30, 14),
             muted: hslToHex(h, 25, 95), 'muted-foreground': hslToHex(h, 12, 40),
             border: hslToHex(h, 20, 90), input: hslToHex(h, 16, 80) }; }
     },
     {
-        name: 'Sạch (trung tính)',
+        nameKey: 'style.clean',
         build: () => ({
             bg: hslToHex(0, 0, 98), surface: '#ffffff', text: hslToHex(0, 0, 10),
             muted: hslToHex(0, 0, 95), 'muted-foreground': hslToHex(0, 0, 40),
             border: hslToHex(0, 0, 89), input: hslToHex(0, 0, 78) })
     },
     {
-        name: 'Giấy ấm',
+        nameKey: 'style.warm',
         build: () => ({
             bg: hslToHex(40, 30, 96), surface: hslToHex(40, 40, 99), text: hslToHex(30, 20, 13),
             muted: hslToHex(38, 25, 92), 'muted-foreground': hslToHex(30, 10, 40),
             border: hslToHex(36, 22, 86), input: hslToHex(34, 16, 76) })
     },
     {
-        name: 'Xanh lạnh',
+        nameKey: 'style.cool',
         build: () => ({
             bg: hslToHex(215, 30, 97), surface: '#ffffff', text: hslToHex(222, 35, 13),
             muted: hslToHex(215, 28, 94), 'muted-foreground': hslToHex(215, 14, 42),
             border: hslToHex(214, 24, 89), input: hslToHex(214, 18, 79) })
     },
     {
-        name: 'Phủ Accent',
+        nameKey: 'style.accent',
         build: (p, s, a) => { const h = hexToHSL(a).h; return {
             bg: hslToHex(h, 25, 97), surface: '#ffffff', text: hslToHex(h, 30, 14),
             muted: hslToHex(h, 25, 95), 'muted-foreground': hslToHex(h, 12, 40),
             border: hslToHex(h, 20, 90), input: hslToHex(h, 16, 80) }; }
     },
     {
-        name: 'Phủ Secondary',
+        nameKey: 'style.secondary',
         build: (p, s) => { const h = hexToHSL(s).h; return {
             bg: hslToHex(h, 25, 97), surface: '#ffffff', text: hslToHex(h, 30, 14),
             muted: hslToHex(h, 25, 95), 'muted-foreground': hslToHex(h, 12, 40),
             border: hslToHex(h, 20, 90), input: hslToHex(h, 16, 80) }; }
     },
     {
-        name: 'Pastel',
+        nameKey: 'style.pastel',
         build: (p) => { const h = hexToHSL(p).h; return {
             bg: hslToHex(h, 45, 95), surface: hslToHex(h, 40, 99), text: hslToHex(h, 35, 15),
             muted: hslToHex(h, 38, 91), 'muted-foreground': hslToHex(h, 16, 40),
             border: hslToHex(h, 32, 84), input: hslToHex(h, 26, 72) }; }
     },
     {
-        name: 'Tương phản cao',
+        nameKey: 'style.contrast',
         build: () => ({
             bg: '#ffffff', surface: '#ffffff', text: hslToHex(0, 0, 4),
             muted: hslToHex(0, 0, 93), 'muted-foreground': hslToHex(0, 0, 28),
@@ -913,7 +1165,7 @@ function applyThemeStyle(index) {
     themeStyleIndex = index;
     const style = THEME_STYLES[index];
     applyThemeSet(style.build(themeValues.primary, themeValues.secondary, themeValues.accent));
-    themeToast('Phong cách ' + (index + 1) + '/' + THEME_STYLES.length + ': ' + style.name);
+    themeToast(ToolUI.t('toast.style', { n: index + 1, total: THEME_STYLES.length, name: ToolUI.t(style.nameKey) }));
 }
 
 // Cycle to the next style rule using the Primary / Secondary / Accent currently selected
@@ -935,7 +1187,7 @@ function resetTheme() {
     THEME_TOKENS.forEach(t => setThemeValue(t.key, t.initial));
     ['primary', 'secondary', 'accent'].forEach(k => setThemeSource(k, ''));
     refreshThemePreview();
-    themeToast('Đã đặt lại bộ màu ban đầu.');
+    themeToast(ToolUI.t('toast.reset'));
 }
 
 // ---------- Choosing Primary / Secondary / Accent from the logo palette ----------
@@ -974,13 +1226,13 @@ function pickRoleColors(hexes, forcedPrimary) {
     let secondary, secondarySrc;
     if (secondaryFromLogo) {
         secondary = secondaryFromLogo.hex;
-        secondarySrc = 'từ logo';
+        secondarySrc = ToolUI.t('src.from_logo');
     } else if (neutral) {
         secondary = hslToHex(primary.hsl.h, primary.hsl.s, Math.min(primary.hsl.l + 20, 60));
-        secondarySrc = 'phối từ Primary (sáng hơn)';
+        secondarySrc = ToolUI.t('src.sec_lighter');
     } else {
         secondary = hslToHex(primary.hsl.h + 30, Math.max(30, Math.min(primary.hsl.s, 90) - 10), 52);
-        secondarySrc = 'phối từ Primary (+30°)';
+        secondarySrc = ToolUI.t('src.sec_shift');
     }
 
     const secondaryHue = hexToHSL(secondary).h;
@@ -991,19 +1243,19 @@ function pickRoleColors(hexes, forcedPrimary) {
     let accent, accentSrc;
     if (accentFromLogo) {
         accent = normalizeAccent(accentFromLogo.hex);
-        accentSrc = 'từ logo (lệch tông ≥ 60° so với Primary)';
+        accentSrc = ToolUI.t('src.acc_logo');
     } else if (neutral) {
         accent = hslToHex(210, 75, 45);
-        accentSrc = 'logo gần như trung tính → xanh dương mặc định';
+        accentSrc = ToolUI.t('src.acc_neutral');
     } else {
         accent = hslToHex(primary.hsl.h + 150, 65, 42);
-        accentSrc = 'phối bổ trợ Primary (+150°)';
+        accentSrc = ToolUI.t('src.acc_split');
     }
 
     return {
         colors: { primary: primary.hex, secondary, accent },
         sources: {
-            primary: forcedPrimary ? 'chọn từ bảng màu logo' : 'từ logo (màu nổi nhất)',
+            primary: forcedPrimary ? ToolUI.t('src.pri_picked') : ToolUI.t('src.pri_logo'),
             secondary: secondarySrc,
             accent: accentSrc
         }
@@ -1038,8 +1290,8 @@ function renderLogoSwatches(colors) {
         b.dataset.hex = hex.toLowerCase();
         b.style.backgroundColor = hex;
         b.style.color = swatchCheckColor(hex);
-        b.title = 'Đặt làm Primary và chọn lại Secondary / Accent: ' + hex;
-        b.setAttribute('aria-label', 'Màu ' + hex);
+        b.title = ToolUI.t('swatch.title', { hex: hex });
+        b.setAttribute('aria-label', ToolUI.t('swatch.aria', { hex: hex }));
         b.setAttribute('aria-pressed', 'false');
         b.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
         b.onclick = () => applyLogoRoles(colors, hex);
@@ -1053,15 +1305,15 @@ function themeLogoSource() {
 }
 
 // Extracts the palette from the current logo and rebuilds the full theme (style rule #1). Runs on
-// "Áp dụng vùng cắt này" and on "Đặt lại".
+// "Apply this crop" and on "Reset".
 function suggestThemeFromLogo() {
     const src = themeLogoSource();
     if (!src) {
-        themeToast('Hãy cắt và áp dụng ít nhất một vùng ảnh trước.');
+        themeToast(ToolUI.t('toast.need_crop'), 'warning');
         return;
     }
     if (!themeColorThief) {
-        themeToast('Không tải được thư viện ColorThief.');
+        themeToast(ToolUI.t('toast.no_colorthief'), 'error');
         return;
     }
     const img = new Image();
@@ -1072,9 +1324,9 @@ function suggestThemeFromLogo() {
             if (!hexes.length) throw new Error('empty palette');
             applyLogoRoles(hexes);
             renderLogoSwatches(hexes);
-            themeToast('Đã gợi ý bộ màu từ logo.');
+            themeToast(ToolUI.t('toast.suggested'));
         } catch (e) {
-            themeToast('Không trích xuất được màu từ ảnh này.');
+            themeToast(ToolUI.t('toast.extract_failed'), 'error');
         }
     };
     img.src = src.toDataURL('image/png');
@@ -1087,14 +1339,14 @@ function buildThemeCSS() {
 
 function copyThemeCSS() {
     navigator.clipboard.writeText(buildThemeCSS()).then(
-        () => themeToast('Đã sao chép CSS Variables.'),
-        () => themeToast('Không thể sao chép vào clipboard.')
+        () => themeToast(ToolUI.t('toast.copied')),
+        () => themeToast(ToolUI.t('toast.copy_failed'), 'error')
     );
 }
 
 function downloadThemeCSS() {
     saveAs(new Blob([buildThemeCSS()], { type: 'text/css' }), 'theme-variables.css');
-    themeToast('Đã tải theme-variables.css.');
+    themeToast(ToolUI.t('toast.downloaded'));
 }
 
 // ---------- Preview popup ----------
@@ -1285,7 +1537,7 @@ function buildPreviewHTML(appName) {
     const logo = (cls) => `<a href="#home" class="logo${cls}"><img src="images/logo.png" alt="${name}"></a>`;
 
     return `<!DOCTYPE html>
-<html lang="vi">
+<html lang="${ToolUI.i18n.lang}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1304,18 +1556,18 @@ function buildPreviewHTML(appName) {
   <header class="site card" id="siteHeader">
     ${logo('')}
     <nav class="nav">
-      <a href="#home" class="active" aria-current="page">Trang chủ</a><a href="#features">Tính năng</a><a href="#reviews">Đánh giá</a><a href="#contact">Liên hệ</a>
+      <a href="#home" class="active" aria-current="page">${ToolUI.t('pv.nav.home')}</a><a href="#features">${ToolUI.t('pv.nav.features')}</a><a href="#reviews">${ToolUI.t('pv.nav.reviews')}</a><a href="#contact">${ToolUI.t('pv.nav.contact')}</a>
     </nav>
-    <a href="#contact" class="btn btn-primary">Đăng nhập</a>
+    <a href="#contact" class="btn btn-primary">${ToolUI.t('pv.login')}</a>
   </header>
 
   <section id="home" class="hero card">
     <span class="badge">System Design 2026</span>
-    <h1>Xây Dựng System Design Chuẩn SEO &amp; UI/UX</h1>
-    <p class="muted">Tự động trích xuất bảng màu, phông chữ và định nghĩa cấu trúc kiến trúc hệ thống trực quan.</p>
+    <h1>${ToolUI.t('pv.hero.title')}</h1>
+    <p class="muted">${ToolUI.t('pv.hero.desc')}</p>
     <div class="row">
-      <a href="#contact" class="btn btn-primary">Bắt đầu ngay</a>
-      <a href="#features" class="btn btn-outline">Khám phá thêm</a>
+      <a href="#contact" class="btn btn-primary">${ToolUI.t('pv.hero.cta1')}</a>
+      <a href="#features" class="btn btn-outline">${ToolUI.t('pv.hero.cta2')}</a>
     </div>
   </section>
 
@@ -1323,55 +1575,55 @@ function buildPreviewHTML(appName) {
     <div class="card feature">
       <div class="icon-box bg-primary"><i class="fa-solid fa-cubes"></i></div>
       <h3>UI Components</h3>
-      <p class="small muted">Thành phần giao diện tuân thủ bảng màu theme đã chọn.</p>
+      <p class="small muted">${ToolUI.t('pv.feat1')}</p>
     </div>
     <div class="card feature">
       <div class="icon-box bg-secondary"><i class="fa-solid fa-code"></i></div>
       <h3>Clean CSS Outputs</h3>
-      <p class="small muted">Xuất mã CSS Custom Properties chuẩn hóa để dán thẳng vào dự án.</p>
+      <p class="small muted">${ToolUI.t('pv.feat2')}</p>
     </div>
   </section>
 
   <section id="reviews">
     <div class="stats">
-      <div class="stat"><b>12K+</b><span class="tiny muted">Người dùng</span></div>
+      <div class="stat"><b>12K+</b><span class="tiny muted">${ToolUI.t('pv.stat.users')}</span></div>
       <div class="stat"><b>99.9%</b><span class="tiny muted">Uptime</span></div>
-      <div class="stat"><b>4.9/5</b><span class="tiny muted">Đánh giá</span></div>
+      <div class="stat"><b>4.9/5</b><span class="tiny muted">${ToolUI.t('pv.stat.rating')}</span></div>
     </div>
     <div class="card testimonial">
       <div class="avatar">NA</div>
       <div>
         <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
-        <p>“Bộ màu đồng bộ với logo giúp sản phẩm của chúng tôi trông chuyên nghiệp hơn hẳn.”</p>
-        <p class="tiny muted">Nguyễn Anh · Founder, ${name}</p>
+        <p>${ToolUI.t('pv.quote')}</p>
+        <p class="tiny muted">${ToolUI.t('pv.author')} ${name}</p>
       </div>
     </div>
   </section>
 
   <div class="cta">
     <div>
-      <h2>Sẵn sàng bắt đầu?</h2>
-      <p>Dùng thử miễn phí 14 ngày, không cần thẻ tín dụng.</p>
+      <h2>${ToolUI.t('pv.cta.title')}</h2>
+      <p>${ToolUI.t('pv.cta.desc')}</p>
     </div>
-    <a href="#contact" class="btn btn-light">Đăng ký ngay</a>
+    <a href="#contact" class="btn btn-light">${ToolUI.t('pv.cta.btn')}</a>
   </div>
 
   <section id="contact" class="card contact">
     <div>
-      <h2>Liên hệ với chúng tôi</h2>
-      <p class="small muted">Điền thông tin bên dưới, chúng tôi sẽ phản hồi trong 24 giờ.</p>
+      <h2>${ToolUI.t('pv.contact.title')}</h2>
+      <p class="small muted">${ToolUI.t('pv.contact.desc')}</p>
     </div>
     <form onsubmit="return false">
       <div class="cols">
-        <label>Họ và tên<input type="text" placeholder="Nguyễn Văn A"></label>
-        <label>Email<input type="email" placeholder="ban@example.com"></label>
+        <label>${ToolUI.t('pv.f.name')}<input type="text" placeholder="${ToolUI.t('pv.f.name_ph')}"></label>
+        <label>Email<input type="email" placeholder="${ToolUI.t('pv.f.email_ph')}"></label>
       </div>
-      <label>Chủ đề
-        <select><option>Tư vấn sản phẩm</option><option>Hỗ trợ kỹ thuật</option><option>Hợp tác</option></select>
+      <label>${ToolUI.t('pv.f.subject')}
+        <select><option>${ToolUI.t('pv.opt1')}</option><option>${ToolUI.t('pv.opt2')}</option><option>${ToolUI.t('pv.opt3')}</option></select>
       </label>
-      <label>Nội dung<textarea rows="3" placeholder="Bạn cần chúng tôi hỗ trợ điều gì?"></textarea></label>
-      <label class="check"><input type="checkbox" checked> Tôi đồng ý nhận email cập nhật</label>
-      <div><button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Gửi liên hệ</button></div>
+      <label>${ToolUI.t('pv.f.message')}<textarea rows="3" placeholder="${ToolUI.t('pv.f.message_ph')}"></textarea></label>
+      <label class="check"><input type="checkbox" checked> ${ToolUI.t('pv.f.consent')}</label>
+      <div><button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> ${ToolUI.t('pv.f.send')}</button></div>
     </form>
   </section>
 
@@ -1379,7 +1631,7 @@ function buildPreviewHTML(appName) {
     <div class="fgrid">
       <div class="fbrand">
         ${logo(' lg')}
-        <p class="muted">Giải pháp giúp bạn xây dựng thương hiệu nhất quán trên mọi nền tảng, từ logo tới giao diện.</p>
+        <p class="muted">${ToolUI.t('pv.foot.desc')}</p>
         <div class="social">
           <a href="#" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
           <a href="#" title="Twitter"><i class="fa-brands fa-twitter"></i></a>
@@ -1388,17 +1640,17 @@ function buildPreviewHTML(appName) {
         </div>
       </div>
       <div class="fcol">
-        <h4>Sản phẩm</h4>
-        <a href="#features">Tính năng</a><a href="#">Bảng giá</a><a href="#">Tích hợp</a>
+        <h4>${ToolUI.t('pv.foot.products')}</h4>
+        <a href="#features">${ToolUI.t('pv.nav.features')}</a><a href="#">${ToolUI.t('pv.foot.pricing')}</a><a href="#">${ToolUI.t('pv.foot.integrations')}</a>
       </div>
       <div class="fcol">
-        <h4>Công ty</h4>
-        <a href="#">Giới thiệu</a><a href="#">Blog</a><a href="#contact">Liên hệ</a>
+        <h4>${ToolUI.t('pv.foot.company')}</h4>
+        <a href="#">${ToolUI.t('pv.foot.about')}</a><a href="#">Blog</a><a href="#contact">${ToolUI.t('pv.nav.contact')}</a>
       </div>
     </div>
     <div class="fbottom">
       <span>© 2026 ${name}. All rights reserved.</span>
-      <span><a href="#">Điều khoản</a><a href="#">Bảo mật</a></span>
+      <span><a href="#">${ToolUI.t('pv.foot.terms')}</a><a href="#">${ToolUI.t('pv.foot.privacy')}</a></span>
     </div>
   </footer>
 
