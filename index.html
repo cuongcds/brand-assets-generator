@@ -93,12 +93,37 @@
         html .ag-text-on-primary-muted { color: color-mix(in srgb, var(--ag-on-primary) 70%, var(--color-primary)); }
         html .ag-bg-primary-soft { background-color: var(--ag-primary-soft); }
         html .ag-hover-bg-primary-soft:hover { background-color: var(--ag-primary-soft); }
+        html .ag-outline-primary { background-color: transparent; color: var(--ag-primary-text); border: 1px solid var(--color-primary); }
+        html .ag-outline-primary:hover { background-color: var(--ag-primary-faint); }
         html .ag-bg-primary-faint { background-color: var(--ag-primary-faint); }
         html .ag-border-primary-soft { border-color: var(--ag-primary-border); }
         html .ag-border-primary,
         html .ag-hover-border-primary:hover,
         html .ag-focus-border-primary:focus { border-color: var(--color-primary); }
         html .ag-focus-ring:focus { --tw-ring-color: var(--color-primary); }
+        /* Logo box in the preview popup: fixed height, width follows the logo's aspect ratio */
+        html .tp-logo { height: 2rem; max-width: 9rem; }
+        html .tp-logo-lg { height: 3rem; max-width: 14rem; }
+        html .tp-logo img { height: 100%; width: auto; max-width: 100%; object-fit: contain; display: block; }
+        html .tp-logo.tp-fallback { width: 2rem; }
+        html .tp-logo-lg.tp-fallback { width: 3rem; }
+
+        /* Header menu states in the preview popup */
+        html .tp-nav a {
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.5rem;
+            color: var(--color-muted-foreground);
+            transition: background-color .15s, color .15s;
+        }
+        html .tp-nav a:hover { background-color: var(--color-muted); color: var(--color-text); }
+        html .tp-nav a.active { background-color: var(--ag-primary-soft); color: var(--ag-primary-text); font-weight: 600; }
+
+        /* Soft focus style for the preview popup fields */
+        html .tp-field:focus {
+            outline: none;
+            border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-input));
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 15%, transparent);
+        }
         html .ag-accent-primary { accent-color: var(--color-primary); }
 
         /* Secondary */
@@ -112,6 +137,12 @@
         html .ag-hover-bg-accent:hover { background-color: var(--ag-accent-dark); }
         html .ag-bg-accent:disabled { background-color: #cbd5e1; color: #fff; }
         html .ag-text-accent { color: var(--color-accent); }
+
+        /* Logo color swatches: selected = the swatch currently used as Primary */
+        html .tp-swatch { position: relative; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.15s, box-shadow 0.15s; }
+        html .tp-swatch.is-selected { transform: scale(1.1); box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-primary); }
+        html .tp-swatch i { display: none; font-size: 0.7rem; }
+        html .tp-swatch.is-selected i { display: inline-block; }
     </style>
     <link rel="stylesheet" href="https://tools.shplinks.com/assets/css/theme-variables.css">
 </head>
@@ -243,11 +274,8 @@
                         Theme Variable Picker
                     </h2>
                     <div class="flex items-center gap-2 flex-wrap ml-auto">
-                        <button type="button" onclick="suggestThemeFromLogo()" class="px-2.5 py-1.5 text-xs font-semibold ag-text-primary border ag-border-primary-soft ag-bg-primary-faint ag-hover-bg-primary-soft rounded-lg transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i> Gợi ý từ logo
-                        </button>
-                        <button type="button" onclick="suggestThemeFromPrimary()" class="px-2.5 py-1.5 text-xs font-semibold ag-text-primary border ag-border-primary-soft ag-bg-primary-faint ag-hover-bg-primary-soft rounded-lg transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-palette"></i> Phối màu theo Primary
+                        <button type="button" onclick="changeThemeStyle()" class="px-2.5 py-1.5 text-xs font-semibold ag-text-primary border ag-border-primary-soft ag-bg-primary-faint ag-hover-bg-primary-soft rounded-lg transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Đổi phong cách
                         </button>
                         <button type="button" onclick="resetTheme()" class="px-2.5 py-1.5 text-xs font-semibold text-slate-600 border ag-border-input rounded-lg hover:bg-slate-50 transition flex items-center gap-1.5">
                             <i class="fa-solid fa-arrow-rotate-left"></i> Đặt lại
@@ -363,6 +391,10 @@
                                 <img id="preview_android" class="w-14 h-14 rounded-lg object-contain mb-1 border" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='512' height='512' fill='%23cbd5e1'><rect width='512' height='512'/></svg>">
                                 <span class="text-[10px] ag-text-muted">Android 512</span>
                             </div>
+                            <div class="flex flex-col items-center">
+                                <img id="preview_appstore" class="w-14 h-14 rounded-lg object-contain mb-1 border" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1024' height='1024' fill='%23cbd5e1'><rect width='1024' height='1024'/></svg>">
+                                <span class="text-[10px] ag-text-muted">App Store 1024</span>
+                            </div>
                         </div>
                     </div>
 
@@ -406,34 +438,33 @@
 
     <!-- Theme preview popup -->
     <div id="themePreviewModal" class="hidden fixed inset-0 z-50 bg-black/50 items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Theme preview">
-        <div class="ag-card w-full max-w-3xl max-h-[90vh] overflow-auto rounded-xl shadow-2xl border ag-border">
+        <div id="tpScroll" class="ag-card w-full max-w-3xl max-h-[90vh] overflow-auto rounded-xl shadow-2xl border ag-border">
             <div class="flex items-center justify-between px-4 py-2.5 border-b ag-border">
                 <h3 class="text-sm font-bold ag-text-primary flex items-center gap-2"><i class="fa-solid fa-desktop"></i> Live Web Preview</h3>
                 <button type="button" onclick="closeThemePreview()" title="Đóng" class="w-7 h-7 rounded-md ag-text-muted hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="p-5 space-y-5" style="background-color: var(--color-bg); color: var(--color-text);">
-                <header class="p-4 rounded-lg shadow-sm border ag-border ag-card flex items-center justify-between">
+                <header id="tpHeader" class="sticky top-0 z-10 p-4 rounded-lg shadow-sm border ag-border ag-card flex items-center justify-between">
                     <div class="flex items-center gap-2">
-                        <div id="tpPreviewLogo" class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm overflow-hidden ag-bg-primary">W</div>
-                        <span class="font-bold text-base tracking-tight tp-app-name">My App</span>
+                        <div class="tp-logo tp-logo-sm rounded-lg flex items-center justify-center font-bold text-sm overflow-hidden ag-bg-primary">W</div>
                     </div>
-                    <nav class="hidden sm:flex gap-4 text-xs font-medium ag-text-muted">
-                        <a href="#">Trang chủ</a><a href="#">Sản phẩm</a><a href="#">Giá cả</a>
+                    <nav id="tpNav" class="tp-nav hidden sm:flex gap-1 text-xs font-medium">
+                        <a href="#tp-home" data-tp-target="tp-home" class="active" aria-current="page">Trang chủ</a><a href="#tp-features" data-tp-target="tp-features">Tính năng</a><a href="#tp-reviews" data-tp-target="tp-reviews">Đánh giá</a><a href="#tp-contact" data-tp-target="tp-contact">Liên hệ</a>
                     </nav>
-                    <button type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-md ag-bg-primary">Đăng nhập</button>
+                    <button type="button" data-tp-target="tp-contact" class="px-3.5 py-1.5 text-xs font-semibold rounded-md ag-bg-primary">Đăng nhập</button>
                 </header>
 
-                <div class="p-6 rounded-xl text-center space-y-3 border ag-border ag-card">
+                <div id="tp-home" class="p-6 rounded-xl text-center space-y-3 border ag-border ag-card">
                     <span class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ag-bg-secondary">System Design 2026</span>
                     <h3 class="text-2xl font-extrabold tracking-tight">Xây Dựng System Design Chuẩn SEO &amp; UI/UX</h3>
                     <p class="text-xs max-w-md mx-auto ag-text-muted">Tự động trích xuất bảng màu, phông chữ và định nghĩa cấu trúc kiến trúc hệ thống trực quan.</p>
                     <div class="pt-2 flex justify-center gap-3">
                         <button type="button" class="px-4 py-2 text-xs font-semibold rounded-lg shadow-sm ag-bg-primary ag-hover-bg-primary">Bắt đầu ngay</button>
-                        <button type="button" class="px-4 py-2 text-xs font-semibold rounded-lg shadow-sm ag-bg-accent ag-hover-bg-accent">Khám phá thêm</button>
+                        <button type="button" class="px-4 py-2 text-xs font-semibold rounded-lg ag-outline-primary">Khám phá thêm</button>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div id="tp-features" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="p-4 rounded-xl border ag-border ag-card shadow-sm space-y-2">
                         <div class="w-7 h-7 rounded-md flex items-center justify-center text-xs ag-bg-primary"><i class="fa-solid fa-cubes"></i></div>
                         <h4 class="font-bold text-sm">UI Components</h4>
@@ -446,13 +477,109 @@
                     </div>
                 </div>
 
-                <div class="p-3 rounded-lg ag-bg-muted border ag-border flex items-center gap-2">
-                    <input type="text" readonly value="Ô nhập liệu mẫu" class="flex-1 px-3 py-1.5 text-xs rounded-md border ag-border-input ag-card">
-                    <span class="text-[11px] ag-text-muted">Muted / Input</span>
+                <div id="tp-reviews" class="space-y-5">
+                <!-- Stats strip -->
+                <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="p-3 rounded-xl ag-bg-muted border ag-border">
+                        <div class="text-xl font-extrabold ag-text-primary">12K+</div>
+                        <div class="text-[11px] ag-text-muted">Người dùng</div>
+                    </div>
+                    <div class="p-3 rounded-xl ag-bg-muted border ag-border">
+                        <div class="text-xl font-extrabold ag-text-primary">99.9%</div>
+                        <div class="text-[11px] ag-text-muted">Uptime</div>
+                    </div>
+                    <div class="p-3 rounded-xl ag-bg-muted border ag-border">
+                        <div class="text-xl font-extrabold ag-text-primary">4.9/5</div>
+                        <div class="text-[11px] ag-text-muted">Đánh giá</div>
+                    </div>
                 </div>
 
-                <footer class="p-3 rounded-lg text-center text-[11px] ag-text-muted border-t ag-border">
-                    © 2026 <span class="tp-app-name">My App</span>. Generated automatically.
+                <!-- Testimonial -->
+                <div class="p-5 rounded-xl border ag-border ag-card shadow-sm flex gap-3 items-start">
+                    <div class="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-sm font-bold ag-bg-accent">NA</div>
+                    <div class="space-y-1">
+                        <div class="ag-text-accent text-xs"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                        <p class="text-sm">“Bộ màu đồng bộ với logo giúp sản phẩm của chúng tôi trông chuyên nghiệp hơn hẳn.”</p>
+                        <p class="text-[11px] ag-text-muted">Nguyễn Anh · Founder, <span class="tp-app-name">My App</span></p>
+                    </div>
+                </div>
+                </div>
+
+                <!-- CTA banner -->
+                <div class="p-5 rounded-xl ag-bg-primary flex items-center justify-between gap-3 flex-wrap">
+                    <div>
+                        <h4 class="font-bold text-base">Sẵn sàng bắt đầu?</h4>
+                        <p class="text-xs opacity-80">Dùng thử miễn phí 14 ngày, không cần thẻ tín dụng.</p>
+                    </div>
+                    <button type="button" data-tp-target="tp-contact" class="px-4 py-2 text-xs font-semibold rounded-lg shadow-sm ag-card ag-text-primary">Đăng ký ngay</button>
+                </div>
+
+                <!-- Contact form -->
+                <div id="tp-contact" class="p-5 rounded-xl border ag-border ag-card shadow-sm space-y-3">
+                    <div>
+                        <h4 class="font-bold text-base">Liên hệ với chúng tôi</h4>
+                        <p class="text-xs ag-text-muted">Điền thông tin bên dưới, chúng tôi sẽ phản hồi trong 24 giờ.</p>
+                    </div>
+                    <form class="space-y-3" onsubmit="return false">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="block text-xs font-medium">Họ và tên
+                                <input type="text" placeholder="Nguyễn Văn A" class="mt-1 w-full px-3 py-2 text-xs rounded-lg border ag-border-input ag-card tp-field">
+                            </label>
+                            <label class="block text-xs font-medium">Email
+                                <input type="email" placeholder="ban@example.com" class="mt-1 w-full px-3 py-2 text-xs rounded-lg border ag-border-input ag-card tp-field">
+                            </label>
+                        </div>
+                        <label class="block text-xs font-medium">Chủ đề
+                            <select class="mt-1 w-full px-3 py-2 text-xs rounded-lg border ag-border-input ag-card tp-field">
+                                <option>Tư vấn sản phẩm</option>
+                                <option>Hỗ trợ kỹ thuật</option>
+                                <option>Hợp tác</option>
+                            </select>
+                        </label>
+                        <label class="block text-xs font-medium">Nội dung
+                            <textarea rows="3" placeholder="Bạn cần chúng tôi hỗ trợ điều gì?" class="mt-1 w-full px-3 py-2 text-xs rounded-lg border ag-border-input ag-card tp-field"></textarea>
+                        </label>
+                        <label class="inline-flex items-center gap-2 text-xs ag-text-muted">
+                            <input type="checkbox" checked class="ag-accent-primary"> Tôi đồng ý nhận email cập nhật
+                        </label>
+                        <div>
+                            <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg shadow-sm ag-bg-primary ag-hover-bg-primary"><i class="fa-solid fa-paper-plane mr-1"></i> Gửi liên hệ</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Footer -->
+                <footer class="p-5 rounded-xl ag-bg-muted border ag-border space-y-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div class="col-span-2 space-y-2">
+                            <div class="flex items-center gap-2">
+                                <div class="tp-logo tp-logo-lg rounded-lg flex items-center justify-center font-bold text-sm overflow-hidden ag-bg-primary">W</div>
+                            </div>
+                            <p class="text-xs ag-text-muted max-w-xs">Giải pháp giúp bạn xây dựng thương hiệu nhất quán trên mọi nền tảng, từ logo tới giao diện.</p>
+                            <div class="flex gap-2 pt-1">
+                                <a href="#" title="Facebook" class="w-8 h-8 rounded-full flex items-center justify-center text-xs ag-bg-primary ag-hover-bg-primary"><i class="fa-brands fa-facebook-f"></i></a>
+                                <a href="#" title="X / Twitter" class="w-8 h-8 rounded-full flex items-center justify-center text-xs ag-bg-primary ag-hover-bg-primary"><i class="fa-brands fa-twitter"></i></a>
+                                <a href="#" title="LinkedIn" class="w-8 h-8 rounded-full flex items-center justify-center text-xs ag-bg-primary ag-hover-bg-primary"><i class="fa-brands fa-linkedin-in"></i></a>
+                                <a href="#" title="YouTube" class="w-8 h-8 rounded-full flex items-center justify-center text-xs ag-bg-primary ag-hover-bg-primary"><i class="fa-brands fa-youtube"></i></a>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5 text-xs">
+                            <div class="font-bold ag-text-primary uppercase tracking-wider text-[11px]">Sản phẩm</div>
+                            <a href="#tp-features" data-tp-target="tp-features" class="block ag-text-muted">Tính năng</a>
+                            <a href="#" class="block ag-text-muted">Bảng giá</a>
+                            <a href="#" class="block ag-text-muted">Tích hợp</a>
+                        </div>
+                        <div class="space-y-1.5 text-xs">
+                            <div class="font-bold ag-text-primary uppercase tracking-wider text-[11px]">Công ty</div>
+                            <a href="#" class="block ag-text-muted">Giới thiệu</a>
+                            <a href="#" class="block ag-text-muted">Blog</a>
+                            <a href="#tp-contact" data-tp-target="tp-contact" class="block ag-text-muted">Liên hệ</a>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t ag-border flex items-center justify-between flex-wrap gap-2 text-[11px] ag-text-muted">
+                        <span>© 2026 <span class="tp-app-name">My App</span>. All rights reserved.</span>
+                        <span class="flex gap-3"><a href="#">Điều khoản</a><a href="#">Bảo mật</a></span>
+                    </div>
                 </footer>
             </div>
         </div>

@@ -358,6 +358,15 @@ function setAspectMode(aspect) {
         cropper.setAspectRatio(aspect === 'square' ? 1 : NaN);
         if (aspect === 'free') {
             cropper.setCropBoxData(boxData);
+        } else {
+            // Square box centered on the previous box's center (side = its shorter edge, so it stays inside it)
+            const side = Math.min(boxData.width, boxData.height);
+            cropper.setCropBoxData({
+                left: boxData.left + boxData.width / 2 - side / 2,
+                top: boxData.top + boxData.height / 2 - side / 2,
+                width: side,
+                height: side
+            });
         }
     }
 }
@@ -423,6 +432,9 @@ function applyCurrentCrop() {
     }
 
     checkStatusAndUpdateDownload();
+
+    // Re-derive the theme palette only when the Logo crop was applied (not App Icon / Favicon)
+    if (currentMode === 'logo' && typeof suggestThemeFromLogo === 'function') suggestThemeFromLogo();
 }
 
 // Center the (possibly non-square) cropped content onto a transparent square canvas,
@@ -522,15 +534,32 @@ function updateLogoPreviews(canvas) {
     setPreview('preview_logo_gray', toGrayscale(canvas));
 }
 
-function updateIconPreviews(canvas) {
+const ICON_SIZE = 320;
+const APPSTORE_SIZE = 1024;
+
+function resizeCanvas(srcCanvas, width, height) {
+    const dest = document.createElement('canvas');
+    dest.width = width;
+    dest.height = height;
+    const ctx = dest.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(srcCanvas, 0, 0, width, height);
+    return dest;
+}
+
+function updateIconPreviews(sourceCanvas) {
+    let canvas = resizeCanvas(sourceCanvas, ICON_SIZE, ICON_SIZE);
     setPreview('preview_icon', canvas);
     setPreview('preview_icon_whitescale', toWhiteScale(canvas));
     setPreview('preview_icon_white', withWhiteBackground(canvas));
     setPreview('preview_icon_gray', toGrayscale(canvas));
+    canvas = sourceCanvas;
 
     // Also resize previews for mobile
     document.getElementById('preview_apple').src = resizeCanvasToDataURL(canvas, 180, 180);
     document.getElementById('preview_android').src = resizeCanvasToDataURL(canvas, 512, 512);
+    document.getElementById('preview_appstore').src = resizeCanvasToDataURL(canvas, APPSTORE_SIZE, APPSTORE_SIZE, true);
 }
 
 function updateFaviconPreviews(canvas) {
@@ -602,64 +631,42 @@ async function generateAndDownloadZip() {
     zip.file("logo.png", logoBlob);
 
     const toBlob = (canvas) => new Promise(r => canvas.toBlob(r, 'image/png'));
+    const images = zip.folder('images');
 
-    // 2. logo_white.png (all colour channels white)
-    zip.file("logo_white.png", await toBlob(toWhiteScale(logoCanvas)));
+    // Logo (max 480x480) and its variants
+    images.file("logo.png", await toBlob(logoCanvas));
+    images.file("logo_white.png", await toBlob(toWhiteScale(logoCanvas)));
+    images.file("logo_white_bg.png", await toBlob(withWhiteBackground(logoCanvas)));
+    images.file("logo_grayscale.png", await toBlob(toGrayscale(logoCanvas)));
 
-    // 3. icon.png (transparent)
-    const iconBlob = await toBlob(iconCanvas);
-    zip.file("icon.png", iconBlob);
+    // App icon (320x320) and its variants
+    const icon320 = resizeCanvas(iconCanvas, ICON_SIZE, ICON_SIZE);
+    images.file("icon.png", await toBlob(icon320));
+    images.file("icon_white.png", await toBlob(toWhiteScale(icon320)));
+    images.file("icon_white_bg.png", await toBlob(withWhiteBackground(icon320)));
+    images.file("icon_grayscale.png", await toBlob(toGrayscale(icon320)));
 
-    // 4. icon_white.png
-    zip.file("icon_white.png", await toBlob(toWhiteScale(iconCanvas)));
-
-    // White background variants
-    zip.file("logo_white_bg.png", await toBlob(withWhiteBackground(logoCanvas)));
-    zip.file("icon_white_bg.png", await toBlob(withWhiteBackground(iconCanvas)));
-
-    // Grayscale variants
-    zip.file("logo_grayscale.png", await toBlob(toGrayscale(logoCanvas)));
-    zip.file("icon_grayscale.png", await toBlob(toGrayscale(iconCanvas)));
-
-    // 5. favicon.png (32x32)
+    // Favicons (favicon.ico stays at the zip root)
     const favicon32Blob = await resizeCanvasToBlob(faviconCanvas, 32, 32);
-    zip.file("favicon.png", favicon32Blob);
-    zip.file("favicon-32x32.png", favicon32Blob);
+    images.file("favicon.png", favicon32Blob);
+    images.file("favicon-32x32.png", favicon32Blob);
+    images.file("favicon-16x16.png", await resizeCanvasToBlob(faviconCanvas, 16, 16));
+    zip.file("favicon.ico", favicon32Blob); // PNG payload with an .ico extension
 
-    // 6. favicon-16x16.png
-    const favicon16Blob = await resizeCanvasToBlob(faviconCanvas, 16, 16);
-    zip.file("favicon-16x16.png", favicon16Blob);
+    // Mobile / store icons (rendered from the full-size app icon)
+    images.file("android-chrome-192x192.png", await resizeCanvasToBlob(iconCanvas, 192, 192));
+    images.file("android-chrome-512x512.png", await resizeCanvasToBlob(iconCanvas, 512, 512));
+    images.file("apple-touch-icon.png", await resizeCanvasToBlob(iconCanvas, 180, 180));
+    // App Store icons must be opaque, so this one gets a white background
+    images.file("appstore-1024x1024.png", await resizeCanvasToBlob(iconCanvas, APPSTORE_SIZE, APPSTORE_SIZE, true));
 
-    // 7. favicon.ico (Standard PNG wrapped as ICO extension for basic web compatibility)
-    zip.file("favicon.ico", favicon32Blob);
-
-    // 8. android-chrome-192x192.png (resize from app icon)
-    const android192Blob = await resizeCanvasToBlob(iconCanvas, 192, 192);
-    zip.file("android-chrome-192x192.png", android192Blob);
-
-    // 9. android-chrome-512x512.png (resize from app icon)
-    const android512Blob = await resizeCanvasToBlob(iconCanvas, 512, 512);
-    zip.file("android-chrome-512x512.png", android512Blob);
-
-    // 10. apple-touch-icon.png (resize from app icon, standard 180x180)
-    const appleBlob = await resizeCanvasToBlob(iconCanvas, 180, 180);
-    zip.file("apple-touch-icon.png", appleBlob);
-
-    // 11. site.webmanifest
+    // site.webmanifest
     const manifestContent = {
         "name": appName,
         "short_name": appShortName,
         "icons": [
-            {
-                "src": "/android-chrome-192x192.png",
-                "sizes": "192x192",
-                "type": "image/png"
-            },
-            {
-                "src": "/android-chrome-512x512.png",
-                "sizes": "512x512",
-                "type": "image/png"
-            }
+            { "src": "/images/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+            { "src": "/images/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
         ],
         "theme_color": "#ffffff",
         "background_color": "#ffffff",
@@ -667,8 +674,8 @@ async function generateAndDownloadZip() {
     };
     zip.file("site.webmanifest", JSON.stringify(manifestContent, null, 2));
 
-    // 12. theme-variables.css (from the Theme Variable Picker)
-    zip.file("theme-variables.css", buildThemeCSS());
+    // css/theme-variables.css (from the Theme Variable Picker)
+    zip.file("css/theme-variables.css", buildThemeCSS());
 
     // Generate ZIP and trigger save
     zip.generateAsync({ type: "blob" }).then((content) => {

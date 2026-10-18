@@ -73,6 +73,22 @@ function setThemeValue(key, hex, fromHexInput) {
     const text = document.getElementById('tp-hex-' + key);
     if (picker) picker.value = hex;
     if (text && !fromHexInput) text.value = hex;
+    if (key === 'primary') updateSwatchSelection();
+}
+
+function updateSwatchSelection() {
+    const current = (themeValues.primary || '').toLowerCase();
+    document.querySelectorAll('#themeSwatchList .tp-swatch').forEach(b => {
+        const selected = b.dataset.hex === current;
+        b.classList.toggle('is-selected', selected);
+        b.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+}
+
+// Readable check-mark color on top of a swatch
+function swatchCheckColor(hex) {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? '#111111' : '#ffffff';
 }
 
 function buildThemeRows() {
@@ -87,14 +103,15 @@ function buildThemeRows() {
             '<div class="text-xs font-semibold text-slate-700 truncate">' + t.label + '</div>' +
             '<div class="flex items-center gap-1">' +
             '<span class="text-[10px] ag-text-muted font-mono truncate">--color-' + t.key + '</span>' +
+            '<span id="tp-src-' + t.key + '" class="text-[10px] ag-text-muted truncate"></span>' +
             '</div></div>' +
             '<input type="text" id="tp-hex-' + t.key + '" maxlength="7" spellcheck="false" class="w-[76px] px-1.5 py-1 text-xs font-mono border ag-border-input rounded-md focus:outline-none focus:ring-2 ag-focus-ring ag-focus-border-primary">';
         grid.appendChild(row);
 
-        row.querySelector('input[type=color]').addEventListener('input', e => setThemeValue(t.key, e.target.value));
+        row.querySelector('input[type=color]').addEventListener('input', e => { setThemeValue(t.key, e.target.value); setThemeSource(t.key, 'thủ công'); });
         row.querySelector('input[type=text]').addEventListener('input', e => {
             const v = e.target.value.trim();
-            if (/^#[0-9a-fA-F]{6}$/.test(v)) setThemeValue(t.key, v.toLowerCase(), true);
+            if (/^#[0-9a-fA-F]{6}$/.test(v)) { setThemeValue(t.key, v.toLowerCase(), true); setThemeSource(t.key, 'thủ công'); }
         });
     });
 }
@@ -119,15 +136,90 @@ function suggestFromPrimary(primary, secondaryHint, accentHint) {
     return {
         primary,
         secondary: secondaryHint || hslToHex(h + 40, Math.max(30, sat - 10), 52),
-        accent: accentHint || hslToHex(h + 120, 70, 38),
+        accent: accentHint || hslToHex(h + 150, 65, 42),
         bg: hslToHex(h, 25, 97),
         surface: '#ffffff',
         text: hslToHex(h, 30, 14),
         muted: hslToHex(h, 25, 95),
-        'muted-foreground': hslToHex(h, 12, 42),
+        'muted-foreground': hslToHex(h, 12, 40),
         border: hslToHex(h, 20, 90),
         input: hslToHex(h, 16, 80)
     };
+}
+
+// Style rules: each one rebuilds the neutral tokens (bg, surface, text, muted, muted-foreground, border, input)
+// from the chosen Primary / Secondary / Accent colors, which themselves stay untouched.
+// All rules are light-based on purpose: this page (and the cropper UI) uses fixed slate text colors.
+const THEME_STYLES = [
+    {
+        name: 'Phủ Primary',
+        build: (p) => { const h = hexToHSL(p).h; return {
+            bg: hslToHex(h, 25, 97), surface: '#ffffff', text: hslToHex(h, 30, 14),
+            muted: hslToHex(h, 25, 95), 'muted-foreground': hslToHex(h, 12, 40),
+            border: hslToHex(h, 20, 90), input: hslToHex(h, 16, 80) }; }
+    },
+    {
+        name: 'Sạch (trung tính)',
+        build: () => ({
+            bg: hslToHex(0, 0, 98), surface: '#ffffff', text: hslToHex(0, 0, 10),
+            muted: hslToHex(0, 0, 95), 'muted-foreground': hslToHex(0, 0, 40),
+            border: hslToHex(0, 0, 89), input: hslToHex(0, 0, 78) })
+    },
+    {
+        name: 'Giấy ấm',
+        build: () => ({
+            bg: hslToHex(40, 30, 96), surface: hslToHex(40, 40, 99), text: hslToHex(30, 20, 13),
+            muted: hslToHex(38, 25, 92), 'muted-foreground': hslToHex(30, 10, 40),
+            border: hslToHex(36, 22, 86), input: hslToHex(34, 16, 76) })
+    },
+    {
+        name: 'Xanh lạnh',
+        build: () => ({
+            bg: hslToHex(215, 30, 97), surface: '#ffffff', text: hslToHex(222, 35, 13),
+            muted: hslToHex(215, 28, 94), 'muted-foreground': hslToHex(215, 14, 42),
+            border: hslToHex(214, 24, 89), input: hslToHex(214, 18, 79) })
+    },
+    {
+        name: 'Phủ Accent',
+        build: (p, s, a) => { const h = hexToHSL(a).h; return {
+            bg: hslToHex(h, 25, 97), surface: '#ffffff', text: hslToHex(h, 30, 14),
+            muted: hslToHex(h, 25, 95), 'muted-foreground': hslToHex(h, 12, 40),
+            border: hslToHex(h, 20, 90), input: hslToHex(h, 16, 80) }; }
+    },
+    {
+        name: 'Phủ Secondary',
+        build: (p, s) => { const h = hexToHSL(s).h; return {
+            bg: hslToHex(h, 25, 97), surface: '#ffffff', text: hslToHex(h, 30, 14),
+            muted: hslToHex(h, 25, 95), 'muted-foreground': hslToHex(h, 12, 40),
+            border: hslToHex(h, 20, 90), input: hslToHex(h, 16, 80) }; }
+    },
+    {
+        name: 'Pastel',
+        build: (p) => { const h = hexToHSL(p).h; return {
+            bg: hslToHex(h, 45, 95), surface: hslToHex(h, 40, 99), text: hslToHex(h, 35, 15),
+            muted: hslToHex(h, 38, 91), 'muted-foreground': hslToHex(h, 16, 40),
+            border: hslToHex(h, 32, 84), input: hslToHex(h, 26, 72) }; }
+    },
+    {
+        name: 'Tương phản cao',
+        build: () => ({
+            bg: '#ffffff', surface: '#ffffff', text: hslToHex(0, 0, 4),
+            muted: hslToHex(0, 0, 93), 'muted-foreground': hslToHex(0, 0, 28),
+            border: hslToHex(0, 0, 70), input: hslToHex(0, 0, 45) })
+    }
+];
+let themeStyleIndex = 0;
+
+function applyThemeStyle(index) {
+    themeStyleIndex = index;
+    const style = THEME_STYLES[index];
+    applyThemeSet(style.build(themeValues.primary, themeValues.secondary, themeValues.accent));
+    themeToast('Phong cách ' + (index + 1) + '/' + THEME_STYLES.length + ': ' + style.name);
+}
+
+// Cycle to the next style rule using the Primary / Secondary / Accent currently selected
+function changeThemeStyle() {
+    applyThemeStyle((themeStyleIndex + 1) % THEME_STYLES.length);
 }
 
 function applyThemeSet(set) {
@@ -135,15 +227,104 @@ function applyThemeSet(set) {
     refreshThemePreview();
 }
 
-function suggestThemeFromPrimary() {
-    applyThemeSet(suggestFromPrimary(themeValues.primary));
-    themeToast('Đã phối màu theo Primary hiện tại.');
-}
-
 function resetTheme() {
+    if (themeLogoSource()) {
+        suggestThemeFromLogo();
+        return;
+    }
+    themeStyleIndex = 0;
     THEME_TOKENS.forEach(t => setThemeValue(t.key, t.initial));
+    ['primary', 'secondary', 'accent'].forEach(k => setThemeSource(k, ''));
     refreshThemePreview();
     themeToast('Đã đặt lại bộ màu ban đầu.');
+}
+
+// ---------- Choosing Primary / Secondary / Accent from the logo palette ----------
+// Primary   = the most vivid, mid-lightness logo color (or the swatch the user clicked).
+// Secondary = a logo color close to Primary in hue (analogous, <= 75deg); otherwise Primary shifted +30deg.
+// Accent    = a logo color clearly different from Primary and Secondary (hue distance >= 60deg),
+//             lightness/saturation normalized so it works as a button color; otherwise the
+//             split-complement of Primary (+150deg). Near-gray logos get a blue accent.
+function hueDistance(a, b) {
+    const d = Math.abs(a - b) % 360;
+    return d > 180 ? 360 - d : d;
+}
+
+function vividScore(c) {
+    return c.hsl.s * (50 - Math.abs(c.hsl.l - 50));
+}
+
+function normalizeAccent(hex) {
+    const { h, s, l } = hexToHSL(hex);
+    return hslToHex(h, Math.max(s, 55), Math.min(Math.max(l, 36), 52));
+}
+
+function pickRoleColors(hexes, forcedPrimary) {
+    const items = hexes.map(hex => ({ hex, hsl: hexToHSL(hex) }));
+    const vivid = items
+        .filter(c => c.hsl.s >= 25 && c.hsl.l > 15 && c.hsl.l < 85)
+        .sort((a, b) => vividScore(b) - vividScore(a));
+
+    const primary = forcedPrimary
+        ? { hex: forcedPrimary, hsl: hexToHSL(forcedPrimary) }
+        : (vivid[0] || items.slice().sort((a, b) => vividScore(b) - vividScore(a))[0]);
+    const neutral = primary.hsl.s < 20;
+    const others = vivid.filter(c => c.hex !== primary.hex);
+
+    const secondaryFromLogo = others.find(c => hueDistance(c.hsl.h, primary.hsl.h) <= 75);
+    let secondary, secondarySrc;
+    if (secondaryFromLogo) {
+        secondary = secondaryFromLogo.hex;
+        secondarySrc = 'từ logo';
+    } else if (neutral) {
+        secondary = hslToHex(primary.hsl.h, primary.hsl.s, Math.min(primary.hsl.l + 20, 60));
+        secondarySrc = 'phối từ Primary (sáng hơn)';
+    } else {
+        secondary = hslToHex(primary.hsl.h + 30, Math.max(30, Math.min(primary.hsl.s, 90) - 10), 52);
+        secondarySrc = 'phối từ Primary (+30°)';
+    }
+
+    const secondaryHue = hexToHSL(secondary).h;
+    const accentFromLogo = others.find(c =>
+        c.hex !== secondary &&
+        hueDistance(c.hsl.h, primary.hsl.h) >= 60 &&
+        hueDistance(c.hsl.h, secondaryHue) >= 25);
+    let accent, accentSrc;
+    if (accentFromLogo) {
+        accent = normalizeAccent(accentFromLogo.hex);
+        accentSrc = 'từ logo (lệch tông ≥ 60° so với Primary)';
+    } else if (neutral) {
+        accent = hslToHex(210, 75, 45);
+        accentSrc = 'logo gần như trung tính → xanh dương mặc định';
+    } else {
+        accent = hslToHex(primary.hsl.h + 150, 65, 42);
+        accentSrc = 'phối bổ trợ Primary (+150°)';
+    }
+
+    return {
+        colors: { primary: primary.hex, secondary, accent },
+        sources: {
+            primary: forcedPrimary ? 'chọn từ bảng màu logo' : 'từ logo (màu nổi nhất)',
+            secondary: secondarySrc,
+            accent: accentSrc
+        }
+    };
+}
+
+function setThemeSource(key, text) {
+    const el = document.getElementById('tp-src-' + key);
+    if (!el) return;
+    el.textContent = text ? '· ' + text.split(' (')[0] : '';
+    el.title = text || '';
+}
+
+// Applies the picked roles on top of the neutral tokens derived from Primary
+function applyLogoRoles(hexes, forcedPrimary) {
+    const { colors, sources } = pickRoleColors(hexes, forcedPrimary);
+    themeStyleIndex = 0;
+    applyThemeSet(suggestFromPrimary(colors.primary, colors.secondary, colors.accent));
+    ['primary', 'secondary', 'accent'].forEach(k => setThemeSource(k, sources[k]));
+    return colors;
 }
 
 function renderLogoSwatches(colors) {
@@ -154,16 +335,28 @@ function renderLogoSwatches(colors) {
     colors.forEach(hex => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'w-7 h-7 rounded-lg border ag-border-input shadow-sm hover:scale-110 transition';
+        b.className = 'tp-swatch w-7 h-7 rounded-lg border ag-border-input shadow-sm';
+        b.dataset.hex = hex.toLowerCase();
         b.style.backgroundColor = hex;
-        b.title = 'Đặt làm Primary và phối màu: ' + hex;
-        b.onclick = () => applyThemeSet(suggestFromPrimary(hex));
+        b.style.color = swatchCheckColor(hex);
+        b.title = 'Đặt làm Primary và chọn lại Secondary / Accent: ' + hex;
+        b.setAttribute('aria-label', 'Màu ' + hex);
+        b.setAttribute('aria-pressed', 'false');
+        b.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
+        b.onclick = () => applyLogoRoles(colors, hex);
         list.appendChild(b);
     });
+    updateSwatchSelection();
 }
 
+function themeLogoSource() {
+    return croppedData.logoCanvas || croppedData.iconCanvas || croppedData.faviconCanvas;
+}
+
+// Extracts the palette from the current logo and rebuilds the full theme (style rule #1). Runs on
+// "Áp dụng vùng cắt này" and on "Đặt lại".
 function suggestThemeFromLogo() {
-    const src = croppedData.logoCanvas || croppedData.iconCanvas || croppedData.faviconCanvas;
+    const src = themeLogoSource();
     if (!src) {
         themeToast('Hãy cắt và áp dụng ít nhất một vùng ảnh trước.');
         return;
@@ -175,16 +368,10 @@ function suggestThemeFromLogo() {
     const img = new Image();
     img.onload = () => {
         try {
-            const palette = themeColorThief.getPalette(img, 6) || [];
+            const palette = themeColorThief.getPalette(img, 8) || [];
             const hexes = palette.map(c => rgbToHex(c[0], c[1], c[2]));
             if (!hexes.length) throw new Error('empty palette');
-            // Prefer the most saturated non-neutral color as primary
-            const scored = hexes
-                .map(hex => ({ hex, hsl: hexToHSL(hex) }))
-                .sort((a, b) => (b.hsl.s * (50 - Math.abs(b.hsl.l - 50))) - (a.hsl.s * (50 - Math.abs(a.hsl.l - 50))));
-            const primary = scored[0].hex;
-            const other = scored.slice(1).find(c => c.hsl.s >= 25 && c.hsl.l > 15 && c.hsl.l < 85);
-            applyThemeSet(suggestFromPrimary(primary, other && other.hex));
+            applyLogoRoles(hexes);
             renderLogoSwatches(hexes);
             themeToast('Đã gợi ý bộ màu từ logo.');
         } catch (e) {
@@ -213,28 +400,30 @@ function downloadThemeCSS() {
 
 // ---------- Preview popup ----------
 function refreshThemePreview() {
-    const logo = document.getElementById('tpPreviewLogo');
-    if (!logo) return;
     const src = croppedData.logoCanvas || croppedData.iconCanvas || croppedData.faviconCanvas;
     const name = (document.getElementById('appName').value || 'My App').trim();
+    const dataUrl = src ? src.toDataURL('image/png') : null;
     document.querySelectorAll('.tp-app-name').forEach(el => { el.textContent = name; });
-    if (src) {
-        logo.innerHTML = '';
-        const img = document.createElement('img');
-        img.src = src.toDataURL('image/png');
-        img.className = 'w-full h-full object-contain';
-        logo.appendChild(img);
-        logo.classList.remove('ag-bg-primary');
-    } else {
-        logo.textContent = name.charAt(0).toUpperCase();
-        logo.classList.add('ag-bg-primary');
-    }
+    document.querySelectorAll('.tp-logo').forEach(logo => {
+        if (dataUrl) {
+            logo.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = dataUrl;
+            logo.appendChild(img);
+            logo.classList.remove('ag-bg-primary', 'tp-fallback');
+        } else {
+            logo.textContent = name.charAt(0).toUpperCase();
+            logo.classList.add('ag-bg-primary', 'tp-fallback');
+        }
+    });
 }
 
 function openThemePreview() {
     refreshThemePreview();
     document.getElementById('themePreviewModal').classList.replace('hidden', 'flex');
     document.body.classList.add('overflow-hidden');
+    tpScroll.scrollTop = 0;
+    updateTpActive();
 }
 
 function closeThemePreview() {
@@ -247,6 +436,40 @@ document.getElementById('themePreviewModal').addEventListener('click', e => {
     if (e.target === e.currentTarget) closeThemePreview();
 });
 document.getElementById('appName').addEventListener('input', refreshThemePreview);
+// Preview menu: scroll to the matching section and highlight the one in view
+const tpScroll = document.getElementById('tpScroll');
+const tpNavLinks = Array.from(document.querySelectorAll('#tpNav a'));
+const tpSectionIds = tpNavLinks.map(a => a.dataset.tpTarget);
+
+function tpOffsetTop(el) {
+    return el.getBoundingClientRect().top - tpScroll.getBoundingClientRect().top + tpScroll.scrollTop;
+}
+
+function setTpActive(id) {
+    tpNavLinks.forEach(a => {
+        const on = a.dataset.tpTarget === id;
+        a.classList.toggle('active', on);
+        if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+}
+
+function updateTpActive() {
+    const probe = tpScroll.scrollTop + document.getElementById('tpHeader').offsetHeight + 40;
+    let current = tpSectionIds[0];
+    tpSectionIds.forEach(id => { if (tpOffsetTop(document.getElementById(id)) <= probe) current = id; });
+    if (tpScroll.scrollTop + tpScroll.clientHeight >= tpScroll.scrollHeight - 4) current = tpSectionIds[tpSectionIds.length - 1];
+    setTpActive(current);
+}
+
+tpScroll.addEventListener('scroll', updateTpActive, { passive: true });
+document.getElementById('themePreviewModal').addEventListener('click', e => {
+    const trigger = e.target.closest('[data-tp-target]');
+    if (!trigger) return;
+    e.preventDefault();
+    const target = document.getElementById(trigger.dataset.tpTarget);
+    const top = tpOffsetTop(target) - document.getElementById('tpHeader').offsetHeight - 12;
+    tpScroll.scrollTo({ top, behavior: 'smooth' });
+});
 
 buildThemeRows();
 initThemeValues();
