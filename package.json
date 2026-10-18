@@ -2,7 +2,7 @@
   "name": "brand-assets-generator",
   "private": true,
   "scripts": {
-    "build": "node build.js"
+    "build": "node scripts/build.js"
   },
   "devDependencies": {
     "terser": "^5.31.0"

@@ -5,19 +5,22 @@ const fs = require('fs');
 const path = require('path');
 const { minify } = require('terser');
 
+const SRC_DIR = path.join(__dirname, '..', 'src');
+const OUT_DIR = path.join(__dirname, '..');
+
 // Order matters: later files rely on globals declared by earlier ones at load time
 const SOURCES = ['main.js', 'theme-picker.js', 'preview-export.js', 'brand-pages.js'];
 
 async function build() {
     const parts = SOURCES.map(file => {
-        const code = fs.readFileSync(path.join(__dirname, file), 'utf8').trimEnd();
+        const code = fs.readFileSync(path.join(SRC_DIR, file), 'utf8').trimEnd();
         return `// ---- ${file} ----\n${code}\n`;
     });
     const bundle = parts.join('\n');
-    fs.writeFileSync(path.join(__dirname, 'processor.js'), bundle);
+    fs.writeFileSync(path.join(OUT_DIR, 'processor.js'), bundle);
 
     const result = await minify(bundle, { compress: true, mangle: true });
-    fs.writeFileSync(path.join(__dirname, 'processor.min.js'), result.code);
+    fs.writeFileSync(path.join(OUT_DIR, 'processor.min.js'), result.code);
 
     console.log(`processor.js      ${bundle.length} bytes`);
     console.log(`processor.min.js  ${result.code.length} bytes`);
