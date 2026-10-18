@@ -1,0 +1,17 @@
+{
+  "hosting": {
+    "target": "brand-assets-generator",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "src/**",
+      "scripts/**",
+      "package.json",
+      "package-lock.json",
+      "index.origin.html",
+      "processor.js"
+    ]
+  }
+}

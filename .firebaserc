@@ -1,0 +1,12 @@
+{
+  "projects": {
+    "default": "gendo-studio"
+  },
+  "targets": {
+    "gendo-studio": {
+      "hosting": {
+        "brand-assets-generator": ["brand-assets-generator"]
+      }
+    }
+  }
+}
