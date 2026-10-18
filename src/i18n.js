@@ -4,6 +4,7 @@ const MESSAGES = {
         'title': 'Brand Assets Generator – Logo, Icon & Favicon Maker',
         'header.h1': 'Brand Assets Generator',
         'header.badge': 'Web Utility Tool',
+        'footer.rights': 'All rights reserved.',
         'close': 'Close',
         'reset': 'Reset',
 
@@ -130,6 +131,7 @@ const MESSAGES = {
         'title': 'Brand Assets Generator – Tạo Logo, Icon & Favicon',
         'header.h1': 'Brand Assets Generator',
         'header.badge': 'Công cụ web',
+        'footer.rights': 'Bảo lưu mọi quyền.',
         'close': 'Đóng',
         'reset': 'Đặt lại',
 
