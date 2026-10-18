@@ -626,10 +626,6 @@ async function generateAndDownloadZip() {
         return;
     }
 
-    // 1. logo.png (transparent)
-    const logoBlob = await new Promise(r => logoCanvas.toBlob(r, 'image/png'));
-    zip.file("logo.png", logoBlob);
-
     const toBlob = (canvas) => new Promise(r => canvas.toBlob(r, 'image/png'));
     const images = zip.folder('images');
 
@@ -676,6 +672,13 @@ async function generateAndDownloadZip() {
 
     // css/theme-variables.css (from the Theme Variable Picker)
     zip.file("css/theme-variables.css", buildThemeCSS());
+
+    // index.html (standalone preview of the theme, same content as the live preview popup)
+    zip.file("index.html", buildPreviewHTML(appName));
+
+    // preview.html (logo test sheet) and presentation.html (brand deck), built from the images above
+    zip.file("preview.html", buildLogoTestHTML(appName, logoCanvas.width / logoCanvas.height));
+    zip.file("presentation.html", buildPresentationHTML(appName, new Date().toISOString().slice(0, 10)));
 
     // Generate ZIP and trigger save
     zip.generateAsync({ type: "blob" }).then((content) => {
