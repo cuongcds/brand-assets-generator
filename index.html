@@ -34,7 +34,7 @@
 
         /*
          * Color tokens for this tool. The values below reproduce the original look;
-         * ../theme-variables.css is loaded after this block and overrides the --color-* tokens.
+         * https://tools.shplinks.com/assets/css/theme-variables.css is loaded after this block and overrides the --color-* tokens.
          * Derived tokens follow the base tokens, so a theme only needs to set the base ones.
          * Selectors are prefixed with `html` so they win over Tailwind CDN utilities injected later.
          */
@@ -113,7 +113,7 @@
         html .ag-bg-accent:disabled { background-color: #cbd5e1; color: #fff; }
         html .ag-text-accent { color: var(--color-accent); }
     </style>
-    <link rel="stylesheet" href="../theme-variables.css">
+    <link rel="stylesheet" href="https://tools.shplinks.com/assets/css/theme-variables.css">
 </head>
 <body class="ag-body font-sans min-h-screen flex flex-col">
 
@@ -235,6 +235,49 @@
                 </div>
             </div>
 
+            <!-- Step 3: Theme Variable Picker -->
+            <div id="themeCard" class="ag-card p-4 rounded-xl shadow-sm border ag-border">
+                <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
+                    <h2 class="text-lg font-semibold flex items-center gap-2 ag-text-primary">
+                        <span class="ag-bg-primary-soft ag-text-primary w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">3</span>
+                        Theme Variable Picker
+                    </h2>
+                    <div class="flex items-center gap-2 flex-wrap ml-auto">
+                        <button type="button" onclick="suggestThemeFromLogo()" class="px-2.5 py-1.5 text-xs font-semibold ag-text-primary border ag-border-primary-soft ag-bg-primary-faint ag-hover-bg-primary-soft rounded-lg transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Gợi ý từ logo
+                        </button>
+                        <button type="button" onclick="suggestThemeFromPrimary()" class="px-2.5 py-1.5 text-xs font-semibold ag-text-primary border ag-border-primary-soft ag-bg-primary-faint ag-hover-bg-primary-soft rounded-lg transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-palette"></i> Phối màu theo Primary
+                        </button>
+                        <button type="button" onclick="resetTheme()" class="px-2.5 py-1.5 text-xs font-semibold text-slate-600 border ag-border-input rounded-lg hover:bg-slate-50 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrow-rotate-left"></i> Đặt lại
+                        </button>
+                    </div>
+                </div>
+
+                <div id="themeSwatches" class="hidden mb-2">
+                    <span class="text-[11px] font-semibold ag-text-muted block mb-1">Màu trích từ logo (bấm để đặt làm Primary):</span>
+                    <div id="themeSwatchList" class="flex gap-2 flex-wrap"></div>
+                </div>
+
+                <div id="themeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+
+                <div class="flex items-center justify-between flex-wrap gap-2 pt-2 mt-2 border-t border-slate-100">
+                    <span id="themeStatus" class="text-xs ag-text-muted"></span>
+                    <div class="flex items-center gap-2 flex-wrap ml-auto">
+                        <button type="button" onclick="openThemePreview()" class="px-3 py-1.5 text-xs font-semibold ag-text-primary border ag-border-primary-soft ag-bg-primary-faint ag-hover-bg-primary-soft rounded-lg transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i> Xem trước
+                        </button>
+                        <button type="button" onclick="copyThemeCSS()" class="px-3 py-1.5 text-xs font-semibold text-slate-600 border ag-border-input rounded-lg hover:bg-slate-50 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Copy CSS
+                        </button>
+                        <button type="button" onclick="downloadThemeCSS()" class="px-3 py-1.5 text-xs font-semibold ag-bg-accent ag-hover-bg-accent rounded-lg shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-download"></i> Tải theme-variables.css
+                        </button>
+                    </div>
+                </div>
+            </div>
+
         </section>
 
         <!-- Right Column: Live Previews & Download Zip (5 cols) -->
@@ -243,7 +286,7 @@
             <div class="ag-card p-3 rounded-xl shadow-sm border ag-border">
                 <div class="flex items-center justify-between mb-2">
                     <h2 class="text-lg font-semibold flex items-center gap-2 ag-text-primary">
-                        <span class="ag-bg-primary-soft ag-text-primary w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">3</span>
+                        <span class="ag-bg-primary-soft ag-text-primary w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">4</span>
                         Xem Trước Kết Quả
                     </h2>
                     <button id="downloadBtn" onclick="generateAndDownloadZip()" disabled class="ml-auto py-1.5 px-3 ag-bg-accent ag-hover-bg-accent disabled:cursor-not-allowed text-sm font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-2">
@@ -361,6 +404,62 @@
     <!-- Hidden Canvases for processing -->
     <canvas id="hiddenCanvas" class="canvas-hidden"></canvas>
 
+    <!-- Theme preview popup -->
+    <div id="themePreviewModal" class="hidden fixed inset-0 z-50 bg-black/50 items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Theme preview">
+        <div class="ag-card w-full max-w-3xl max-h-[90vh] overflow-auto rounded-xl shadow-2xl border ag-border">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b ag-border">
+                <h3 class="text-sm font-bold ag-text-primary flex items-center gap-2"><i class="fa-solid fa-desktop"></i> Live Web Preview</h3>
+                <button type="button" onclick="closeThemePreview()" title="Đóng" class="w-7 h-7 rounded-md ag-text-muted hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-5 space-y-5" style="background-color: var(--color-bg); color: var(--color-text);">
+                <header class="p-4 rounded-lg shadow-sm border ag-border ag-card flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div id="tpPreviewLogo" class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm overflow-hidden ag-bg-primary">W</div>
+                        <span class="font-bold text-base tracking-tight tp-app-name">My App</span>
+                    </div>
+                    <nav class="hidden sm:flex gap-4 text-xs font-medium ag-text-muted">
+                        <a href="#">Trang chủ</a><a href="#">Sản phẩm</a><a href="#">Giá cả</a>
+                    </nav>
+                    <button type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-md ag-bg-primary">Đăng nhập</button>
+                </header>
+
+                <div class="p-6 rounded-xl text-center space-y-3 border ag-border ag-card">
+                    <span class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ag-bg-secondary">System Design 2026</span>
+                    <h3 class="text-2xl font-extrabold tracking-tight">Xây Dựng System Design Chuẩn SEO &amp; UI/UX</h3>
+                    <p class="text-xs max-w-md mx-auto ag-text-muted">Tự động trích xuất bảng màu, phông chữ và định nghĩa cấu trúc kiến trúc hệ thống trực quan.</p>
+                    <div class="pt-2 flex justify-center gap-3">
+                        <button type="button" class="px-4 py-2 text-xs font-semibold rounded-lg shadow-sm ag-bg-primary ag-hover-bg-primary">Bắt đầu ngay</button>
+                        <button type="button" class="px-4 py-2 text-xs font-semibold rounded-lg shadow-sm ag-bg-accent ag-hover-bg-accent">Khám phá thêm</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl border ag-border ag-card shadow-sm space-y-2">
+                        <div class="w-7 h-7 rounded-md flex items-center justify-center text-xs ag-bg-primary"><i class="fa-solid fa-cubes"></i></div>
+                        <h4 class="font-bold text-sm">UI Components</h4>
+                        <p class="text-xs ag-text-muted">Thành phần giao diện tuân thủ bảng màu theme đã chọn.</p>
+                    </div>
+                    <div class="p-4 rounded-xl border ag-border ag-card shadow-sm space-y-2">
+                        <div class="w-7 h-7 rounded-md flex items-center justify-center text-xs ag-bg-secondary"><i class="fa-solid fa-code"></i></div>
+                        <h4 class="font-bold text-sm">Clean CSS Outputs</h4>
+                        <p class="text-xs ag-text-muted">Xuất mã CSS Custom Properties chuẩn hóa để dán thẳng vào dự án.</p>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-lg ag-bg-muted border ag-border flex items-center gap-2">
+                    <input type="text" readonly value="Ô nhập liệu mẫu" class="flex-1 px-3 py-1.5 text-xs rounded-md border ag-border-input ag-card">
+                    <span class="text-[11px] ag-text-muted">Muted / Input</span>
+                </div>
+
+                <footer class="p-3 rounded-lg text-center text-[11px] ag-text-muted border-t ag-border">
+                    © 2026 <span class="tp-app-name">My App</span>. Generated automatically.
+                </footer>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.0/color-thief.umd.js"></script>
     <script src="processor.js"></script>
+    <script src="theme-picker.js"></script>
 </body>
 </html>

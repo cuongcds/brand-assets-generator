@@ -667,6 +667,9 @@ async function generateAndDownloadZip() {
     };
     zip.file("site.webmanifest", JSON.stringify(manifestContent, null, 2));
 
+    // 12. theme-variables.css (from the Theme Variable Picker)
+    zip.file("theme-variables.css", buildThemeCSS());
+
     // Generate ZIP and trigger save
     zip.generateAsync({ type: "blob" }).then((content) => {
         const slug = appName
