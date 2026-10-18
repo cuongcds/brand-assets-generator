@@ -10,7 +10,13 @@
       "scripts/**",
       "package.json",
       "package-lock.json",
-      "processor.js"
+      "processor.js",
+      "*.md",
+      "*.zip",
+      "info.json",
+      "banner.png",
+      ".git/**",
+      "**/.*/**"
     ]
   }
 }
