@@ -1550,9 +1550,9 @@ function buildLogoTestHTML(appName, logoRatio) {
 <div class="cell"><div class="nav"><img src="${L}" alt="" style="height:30px;max-width:180px"><span class="sp"></span><span>Product</span><span>Pricing</span><span>About</span><span class="btn">Sign up</span></div><div class="cap">website header</div></div>
 <div class="cell"><div class="card"><img src="${L}" alt="" style="height:40px;max-width:160px;align-self:flex-start"><div class="t"><b>Alex Morgan</b><br>Founder<br>alex@example.com · +00 000 000 000</div></div><div class="cap">business card (3.5 × 2 in)</div></div>`;
 
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Logo test — ${name}</title><meta name="viewport" content="width=device-width,initial-scale=1">
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${name}</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="css/theme-variables.css">
-<style>${BP_PREVIEW_CSS}</style></head><body><header><h1>Logo test sheet — ${name}</h1><div class="cap" style="text-align:left">icon + logo · brand colour from css/theme-variables.css</div></header><div class="wrap">
+<style>${BP_PREVIEW_CSS}</style></head><body><header><h1>${name}</h1><div class="cap" style="text-align:left">icon + logo · brand colour from css/theme-variables.css</div></header><div class="wrap">
 ${sideBySide}
 ${bpAssetSection('icon', I, 1, iconContexts)}
 ${bpAssetSection('logo', L, logoRatio, logoContexts)}
