@@ -125,3 +125,86 @@ html .tp-swatch { position: relative; display: inline-flex; align-items: center;
 html .tp-swatch.is-selected { transform: scale(1.1); box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-primary); }
 html .tp-swatch i { display: none; font-size: 0.7rem; }
 html .tp-swatch.is-selected i { display: inline-block; }
+
+/* Dialogs and toasts for ToolUI.alert / ToolUI.confirm / ToolUI.toast (markup built by common-tool.js) */
+.ot-overlay, .ot-toast-host {
+    --color-success: #16a34a;
+    --color-warning: #d97706;
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    --text-sm: 0.8125rem; --text-md: 0.875rem; --text-lg: 1rem;
+    --fw-normal: 400; --fw-medium: 500; --fw-semibold: 600;
+    --lh-body: 1.5; --lh-heading: 1.3;
+}
+.ot-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    background-color: color-mix(in srgb, var(--color-text) 40%, transparent);
+    backdrop-filter: blur(3px);
+    animation: ot-fade 0.15s ease-out;
+}
+@keyframes ot-fade { from { opacity: 0; } to { opacity: 1; } }
+.ot-dialog, .ot-toast, .ot-btn { font-family: var(--font-sans); }
+.ot-dialog {
+    width: 100%; max-width: 420px; overflow: hidden;
+    background-color: var(--color-surface); color: var(--color-text);
+    border: 1px solid var(--color-border); border-radius: calc(var(--radius, 0.5rem) + 6px);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text) 8%, transparent), 0 24px 48px -12px color-mix(in srgb, var(--color-text) 35%, transparent);
+    animation: ot-pop 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+@keyframes ot-pop { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+.ot-dialog-main { display: flex; align-items: flex-start; gap: 14px; padding: 18px 18px 16px; }
+.ot-dialog-content { flex: 1; min-width: 0; padding-top: 1px; }
+.ot-dialog-title { margin: 0; font-size: var(--text-lg); font-weight: var(--fw-semibold); line-height: var(--lh-heading); letter-spacing: -0.01em; }
+.ot-dialog-body { margin-top: 4px; color: var(--color-muted-foreground); font-size: var(--text-md); font-weight: var(--fw-normal); line-height: var(--lh-body); word-break: break-word; }
+.ot-dialog-actions {
+    display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px;
+    background-color: color-mix(in srgb, var(--color-muted) 55%, var(--color-surface));
+    border-top: 1px solid var(--color-border);
+}
+
+.ot-dialog-icon {
+    flex: none; width: 40px; height: 40px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.125rem; font-weight: var(--fw-semibold); line-height: 1;
+    background-color: color-mix(in srgb, var(--ot-tone, var(--color-primary)) 14%, var(--color-surface));
+    color: var(--ot-tone, var(--color-primary));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ot-tone, var(--color-primary)) 22%, transparent);
+}
+.ot-icon-info    { --ot-tone: var(--color-primary); }
+.ot-icon-success { --ot-tone: var(--color-success); }
+.ot-icon-warning { --ot-tone: var(--color-warning); }
+.ot-icon-error   { --ot-tone: var(--color-destructive); }
+
+.ot-btn {
+    min-height: 34px; padding: 0 14px; border: 1px solid transparent; border-radius: var(--radius, 0.5rem);
+    font-size: var(--text-sm); font-weight: var(--fw-medium); line-height: 1; cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.ot-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.ot-btn-primary { background-color: var(--color-primary); color: var(--color-primary-foreground); box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text) 15%, transparent); }
+.ot-btn-primary:hover { background-color: color-mix(in srgb, var(--color-primary) 88%, #000); }
+.ot-btn-secondary { background-color: var(--color-surface); color: var(--color-text); border-color: var(--color-input); box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text) 6%, transparent); }
+.ot-btn-secondary:hover { background-color: var(--color-muted); }
+.ot-btn-danger { background-color: var(--color-destructive); color: var(--color-destructive-foreground); box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text) 15%, transparent); }
+.ot-btn-danger:hover { background-color: color-mix(in srgb, var(--color-destructive) 88%, #000); }
+.ot-btn-danger:focus-visible { outline-color: var(--color-destructive); }
+@media (max-width: 480px) { .ot-dialog-actions .ot-btn { flex: 1; } }
+
+/* ---- Toast messages (ToolUI.toast): top-right corner ---- */
+.ot-toast-host {
+    position: fixed; top: 16px; right: 16px; z-index: 10000;
+    display: flex; flex-direction: column; gap: 8px; width: min(360px, calc(100vw - 32px)); pointer-events: none;
+}
+.ot-toast {
+    pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    background-color: var(--color-surface); color: var(--color-text);
+    border: 1px solid var(--color-border); border-radius: var(--radius, 0.5rem);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--color-text) 18%, transparent);
+    font-size: var(--text-sm); font-weight: var(--fw-normal); line-height: var(--lh-body); animation: ot-toast-in 0.2s ease-out;
+}
+.ot-toast-out { opacity: 0; transform: translateX(16px); transition: opacity 0.2s, transform 0.2s; }
+@keyframes ot-toast-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+.ot-toast .ot-dialog-icon { width: 22px; height: 22px; font-size: var(--text-sm); }
+.ot-toast-message { flex: 1; word-break: break-word; }
+.ot-toast-close { flex: none; border: 0; background: transparent; color: var(--color-muted-foreground); font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.ot-toast-close:hover { color: var(--color-text); }

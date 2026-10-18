@@ -39,7 +39,7 @@ const cropperImage = document.getElementById('cropperImage');
 const cropCard = document.getElementById('cropCard');
 const dropZone = document.getElementById('dropZone');
 const changeImageBtn = document.getElementById('changeImageBtn');
-const downloadBtn = document.getElementById('downloadBtn');
+const downloadBtns = document.querySelectorAll('.js-download-zip');
 const squareOptionsPanel = document.getElementById('squareOptions');
 const aspectFreeBtn = document.getElementById('aspectFreeBtn');
 const aspectSquareBtn = document.getElementById('aspectSquareBtn');
@@ -82,7 +82,7 @@ imageInput.addEventListener('change', (e) => {
 
 function handleFileSelect(file) {
     if (!file.type.startsWith('image/')) {
-        alert('Vui lòng chọn một file hình ảnh hợp lệ!');
+        ToolUI.alert(ToolUI.t('err.invalid_image'), { type: 'error' });
         return;
     }
     const reader = new FileReader();
@@ -96,7 +96,7 @@ function handleFileSelect(file) {
             changeImageBtn.classList.remove('hidden');
             changeImageBtn.classList.add('inline-flex');
         };
-        img.onerror = () => alert('Không thể đọc file hình ảnh này!');
+        img.onerror = () => ToolUI.alert(ToolUI.t('err.read_image'), { type: 'error' });
         img.src = e.target.result;
     };
     reader.readAsDataURL(file);
@@ -605,7 +605,7 @@ function resizeCanvasToBlob(srcCanvas, width, height, fillWhite = false) {
 
 function checkStatusAndUpdateDownload() {
     if (croppedData.logoCanvas || croppedData.iconCanvas || croppedData.faviconCanvas) {
-        downloadBtn.disabled = false;
+        downloadBtns.forEach(btn => { btn.disabled = false; });
     }
 }
 
@@ -622,7 +622,7 @@ async function generateAndDownloadZip() {
     const faviconCanvas = croppedData.faviconCanvas || croppedData.iconCanvas || croppedData.logoCanvas;
 
     if (!logoCanvas || !iconCanvas || !faviconCanvas) {
-        alert("Vui lòng thực hiện cắt ít nhất một vùng ảnh!");
+        await ToolUI.alert(ToolUI.t('err.no_crop'), { type: 'warning' });
         return;
     }
 
@@ -679,6 +679,9 @@ async function generateAndDownloadZip() {
     // preview.html (logo test sheet) and presentation.html (brand deck), built from the images above
     zip.file("preview.html", buildLogoTestHTML(appName, logoCanvas.width / logoCanvas.height));
     zip.file("presentation.html", buildPresentationHTML(appName, new Date().toISOString().slice(0, 10)));
+
+    // icons/android, icons/ios, icons/web (optional extra sets)
+    await addPlatformIcons(zip, iconCanvas, selectedPlatformSets());
 
     // Generate ZIP and trigger save
     zip.generateAsync({ type: "blob" }).then((content) => {

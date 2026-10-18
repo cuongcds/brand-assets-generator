@@ -1,9 +1,49 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Brand Assets Generator</title>
+
+    <!-- SEO -->
+    <title data-i18n="title">Brand Assets Generator – Logo, Icon & Favicon Maker</title>
+    <meta name="description" content="Crop one image into a logo, app icon and favicon set, pick a matching theme from its colors, and download everything as a ZIP. Free, runs in your browser.">
+    <meta name="keywords" content="brand assets generator, favicon generator, app icon generator, logo cropper, theme variables, web manifest, apple touch icon">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#dd4814">
+    <link rel="canonical" href="https://tools.shplinks.com/tools/image/app-asset-generator/">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Open Tools">
+    <meta property="og:title" content="Brand Assets Generator – Logo, Icon & Favicon Maker">
+    <meta property="og:description" content="Crop one image into a logo, app icon and favicon set, pick a matching theme from its colors, and download everything as a ZIP. Free, runs in your browser.">
+    <meta property="og:url" content="https://tools.shplinks.com/tools/image/app-asset-generator/">
+    <meta property="og:image" content="https://tools.shplinks.com/assets/tools/image/app-asset-generator/banner.png">
+    <meta property="og:image:alt" content="Brand Assets Generator banner">
+    <meta property="og:locale" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Brand Assets Generator – Logo, Icon & Favicon Maker">
+    <meta name="twitter:description" content="Crop one image into a logo, app icon and favicon set, pick a matching theme from its colors, and download everything as a ZIP. Free, runs in your browser.">
+    <meta name="twitter:image" content="https://tools.shplinks.com/assets/tools/image/app-asset-generator/banner.png">
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Brand Assets Generator",
+        "description": "Crop one image into a logo, app icon and favicon set, pick a matching theme from its colors, and download everything as a ZIP. Free, runs in your browser.",
+        "url": "https://tools.shplinks.com/tools/image/app-asset-generator/",
+        "image": "https://tools.shplinks.com/assets/tools/image/app-asset-generator/banner.png",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "inLanguage": ["en", "vi"],
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": { "@type": "Organization", "name": "Open Tools", "url": "https://tools.shplinks.com" }
+    }
+    </script>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Cropper.js CDN -->
@@ -25,9 +65,9 @@
         <div class="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between">
             <div class="flex items-center space-x-3">
                 <i class="fa-solid fa-shapes text-2xl ag-text-on-primary-muted"></i>
-                <h1 class="text-xl font-bold tracking-wide">Brand Assets Generator</h1>
+                <h1 class="text-xl font-bold tracking-wide" data-i18n="header.h1">Brand Assets Generator</h1>
             </div>
-            <span class="text-xs ag-bg-secondary px-2.5 py-1 rounded-full font-medium">Web Utility Tool</span>
+            <span class="text-xs ag-bg-secondary px-2.5 py-1 rounded-full font-medium" data-i18n="header.badge">Web Utility Tool</span>
         </div>
     </header>
 
@@ -41,31 +81,31 @@
             <div class="ag-card p-4 rounded-xl shadow-sm border ag-border">
                 <h2 class="text-lg font-semibold mb-2 flex items-center gap-2 ag-text-primary">
                     <span class="ag-bg-primary-soft ag-text-primary w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">1</span>
-                    Thông Tin & Ảnh Gốc
+                    <span data-i18n="s1.title">Info &amp; Source Image</span>
                 </h2>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Tên ứng dụng (App Name)</label>
+                        <label class="block text-sm font-medium text-slate-700 mb-1" data-i18n="s1.app_name">App Name</label>
                         <input type="text" id="appName" value="My App" class="w-full px-3 py-2 border ag-border-input rounded-lg focus:outline-none focus:ring-2 ag-focus-ring ag-focus-border-primary transition">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Tên viết tắt (Short Name)</label>
+                        <label class="block text-sm font-medium text-slate-700 mb-1" data-i18n="s1.short_name">Short Name</label>
                         <input type="text" id="appShortName" value="My App" class="w-full px-3 py-2 border ag-border-input rounded-lg focus:outline-none focus:ring-2 ag-focus-ring ag-focus-border-primary transition">
                     </div>
                 </div>
 
                 <div class="mt-2">
                     <div class="flex items-center justify-between mb-1">
-                        <span class="text-sm font-medium text-slate-700">Chọn ảnh gốc</span>
+                        <span class="text-sm font-medium text-slate-700" data-i18n="s1.choose">Choose source image</span>
                         <button id="changeImageBtn" type="button" onclick="imageInput.value = ''; imageInput.click()" class="hidden px-2.5 py-1 text-xs font-semibold ag-text-primary border ag-border-primary-soft ag-bg-primary-faint ag-hover-bg-primary-soft rounded-lg transition items-center gap-1.5">
-                            <i class="fa-solid fa-cloud-arrow-up"></i> Tải ảnh khác
+                            <i class="fa-solid fa-cloud-arrow-up"></i> <span data-i18n="s1.change">Upload another image</span>
                         </button>
                     </div>
                     <label id="dropZone" class="flex flex-col items-center justify-center border-2 border-dashed ag-border-input ag-hover-border-primary ag-bg-muted-soft hover:bg-slate-100/50 rounded-lg p-3 cursor-pointer transition">
                         <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 mb-1"></i>
-                        <span class="text-sm font-medium text-slate-600">Bấm để chọn ảnh hoặc kéo thả vào đây</span>
-                        <span class="text-xs text-slate-400 mt-1">Hỗ trợ PNG, JPG, WEBP, SVG</span>
+                        <span class="text-sm font-medium text-slate-600" data-i18n="s1.drop">Click to choose an image or drag and drop it here</span>
+                        <span class="text-xs text-slate-400 mt-1" data-i18n="s1.formats">Supports PNG, JPG, WEBP, SVG</span>
                         <input type="file" id="imageInput" accept="image/*" class="hidden">
                     </label>
                 </div>
@@ -76,12 +116,12 @@
                 <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
                     <h2 class="text-lg font-semibold flex items-center gap-2 ag-text-primary">
                         <span class="ag-bg-primary-soft ag-text-primary w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">2</span>
-                        Cắt & Tùy Chỉnh Ảnh
+                        <span data-i18n="s2.title">Crop &amp; Adjust Image</span>
                     </h2>
                     
                     <div class="flex items-center gap-3 flex-wrap ml-auto">
-                        <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer" title="Áp dụng cho ảnh không trong suốt">
-                            <input type="checkbox" id="removeAllWhite" checked onchange="setBgRemovalMode(this.checked ? 'all' : 'outer')" class="ag-accent-primary"> Xóa mọi vùng trắng
+                        <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer" title="Applies to non-transparent images" data-i18n-title="s2.remove_white_hint">
+                            <input type="checkbox" id="removeAllWhite" checked onchange="setBgRemovalMode(this.checked ? 'all' : 'outer')" class="ag-accent-primary"> <span data-i18n="s2.remove_white">Remove all white areas</span>
                         </label>
                         <!-- Mode Switch Tabs -->
                         <div class="flex ag-bg-muted p-1 rounded-lg border ag-border">
@@ -101,14 +141,14 @@
                 <!-- Icon/Favicon-only options: aspect ratio + padding -->
                 <div id="squareOptions" class="hidden flex-wrap items-center gap-3 mb-2 p-2 ag-bg-muted-soft border ag-border rounded-lg">
                     <div class="flex items-center gap-2">
-                        <span class="text-xs font-medium text-slate-600">Tỷ lệ cắt:</span>
+                        <span class="text-xs font-medium text-slate-600" data-i18n="s2.ratio">Crop ratio:</span>
                         <div class="flex bg-white p-0.5 rounded-md border ag-border-input">
-                            <button id="aspectFreeBtn" onclick="setAspectMode('free')" class="px-2.5 py-1 text-xs font-semibold rounded transition text-slate-600 hover:text-slate-900">Tự Do</button>
+                            <button id="aspectFreeBtn" onclick="setAspectMode('free')" class="px-2.5 py-1 text-xs font-semibold rounded transition text-slate-600 hover:text-slate-900" data-i18n="s2.free">Free</button>
                             <button id="aspectSquareBtn" onclick="setAspectMode('square')" class="px-2.5 py-1 text-xs font-semibold rounded transition ag-bg-primary shadow-sm">1:1</button>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 flex-1 min-w-[180px]">
-                        <span class="text-xs font-medium text-slate-600 whitespace-nowrap">Khoảng cách viền:</span>
+                        <span class="text-xs font-medium text-slate-600 whitespace-nowrap" data-i18n="s2.padding">Padding:</span>
                         <input type="range" id="paddingSlider" min="0" max="40" value="0" step="1" oninput="setPaddingValue(this.value)" class="flex-1 ag-accent-primary">
                         <span id="paddingValueLabel" class="text-xs ag-text-muted w-9 text-right">0%</span>
                     </div>
@@ -116,24 +156,24 @@
 
                 <!-- Canvas / Image Container for Cropper -->
                 <div class="w-full checkerboard rounded-lg overflow-hidden flex items-center justify-center p-1 mb-2">
-                    <img id="cropperImage" src="" class="block" style="max-width:100%;max-height:420px" alt="Source for cropping">
+                    <img id="cropperImage" src="" class="block" style="max-width:100%;max-height:420px" alt="Source image for cropping" data-i18n-alt="s2.img_alt">
                 </div>
 
                 <!-- Crop Actions -->
                 <div class="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-slate-100">
                     <div class="flex gap-2">
-                        <button onclick="rotateCropper(-90)" title="Xoay trái" class="px-3 py-1.5 text-slate-600 border ag-border-input rounded-lg hover:bg-slate-50 text-sm">
+                        <button onclick="rotateCropper(-90)" title="Rotate left" data-i18n-title="s2.rotate_left" class="px-3 py-1.5 text-slate-600 border ag-border-input rounded-lg hover:bg-slate-50 text-sm">
                             <i class="fa-solid fa-rotate-left"></i>
                         </button>
-                        <button onclick="rotateCropper(90)" title="Xoay phải" class="px-3 py-1.5 text-slate-600 border ag-border-input rounded-lg hover:bg-slate-50 text-sm">
+                        <button onclick="rotateCropper(90)" title="Rotate right" data-i18n-title="s2.rotate_right" class="px-3 py-1.5 text-slate-600 border ag-border-input rounded-lg hover:bg-slate-50 text-sm">
                             <i class="fa-solid fa-rotate-right"></i>
                         </button>
-                        <button onclick="resetCropper()" title="Đặt lại" class="px-3 py-1.5 text-slate-600 border ag-border-input rounded-lg hover:bg-slate-50 text-sm">
-                            <i class="fa-solid fa-arrow-rotate-left"></i> Reset
+                        <button onclick="resetCropper()" title="Reset" data-i18n-title="reset" class="px-3 py-1.5 text-slate-600 border ag-border-input rounded-lg hover:bg-slate-50 text-sm">
+                            <i class="fa-solid fa-arrow-rotate-left"></i> <span data-i18n="reset">Reset</span>
                         </button>
                     </div>
                     <button onclick="applyCurrentCrop()" class="px-5 py-2 ag-bg-primary ag-hover-bg-primary font-medium text-sm rounded-lg shadow transition flex items-center gap-2">
-                        <i class="fa-solid fa-check"></i> Áp dụng vùng cắt này
+                        <i class="fa-solid fa-check"></i> <span data-i18n="s2.apply">Apply this crop</span>
                     </button>
                 </div>
             </div>
@@ -147,16 +187,16 @@
                     </h2>
                     <div class="flex items-center gap-2 flex-wrap ml-auto">
                         <button type="button" onclick="changeThemeStyle()" class="px-2.5 py-1.5 text-xs font-semibold ag-text-primary border ag-border-primary-soft ag-bg-primary-faint ag-hover-bg-primary-soft rounded-lg transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i> Đổi phong cách
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="s3.change_style">Change style</span>
                         </button>
                         <button type="button" onclick="resetTheme()" class="px-2.5 py-1.5 text-xs font-semibold text-slate-600 border ag-border-input rounded-lg hover:bg-slate-50 transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-arrow-rotate-left"></i> Đặt lại
+                            <i class="fa-solid fa-arrow-rotate-left"></i> <span data-i18n="reset">Reset</span>
                         </button>
                     </div>
                 </div>
 
                 <div id="themeSwatches" class="hidden mb-2">
-                    <span class="text-[11px] font-semibold ag-text-muted block mb-1">Màu trích từ logo (bấm để đặt làm Primary):</span>
+                    <span class="text-[11px] font-semibold ag-text-muted block mb-1" data-i18n="s3.swatches">Colors from logo (click to set as Primary):</span>
                     <div id="themeSwatchList" class="flex gap-2 flex-wrap"></div>
                 </div>
 
@@ -166,13 +206,13 @@
                     <span id="themeStatus" class="text-xs ag-text-muted"></span>
                     <div class="flex items-center gap-2 flex-wrap ml-auto">
                         <button type="button" onclick="openThemePreview()" class="px-3 py-1.5 text-xs font-semibold ag-text-primary border ag-border-primary-soft ag-bg-primary-faint ag-hover-bg-primary-soft rounded-lg transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-eye"></i> Xem trước
+                            <i class="fa-solid fa-eye"></i> <span data-i18n="s3.preview">Preview</span>
                         </button>
                         <button type="button" onclick="copyThemeCSS()" class="px-3 py-1.5 text-xs font-semibold text-slate-600 border ag-border-input rounded-lg hover:bg-slate-50 transition flex items-center gap-1.5">
                             <i class="fa-solid fa-copy"></i> Copy CSS
                         </button>
                         <button type="button" onclick="downloadThemeCSS()" class="px-3 py-1.5 text-xs font-semibold ag-bg-accent ag-hover-bg-accent rounded-lg shadow-sm transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-download"></i> Tải theme-variables.css
+                            <i class="fa-solid fa-download"></i> <span data-i18n="s3.download">Download theme-variables.css</span>
                         </button>
                     </div>
                 </div>
@@ -187,10 +227,10 @@
                 <div class="flex items-center justify-between mb-2">
                     <h2 class="text-lg font-semibold flex items-center gap-2 ag-text-primary">
                         <span class="ag-bg-primary-soft ag-text-primary w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">4</span>
-                        Xem Trước Kết Quả
+                        <span data-i18n="s4.title">Result Preview</span>
                     </h2>
-                    <button id="downloadBtn" onclick="generateAndDownloadZip()" disabled class="ml-auto py-1.5 px-3 ag-bg-accent ag-hover-bg-accent disabled:cursor-not-allowed text-sm font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-file-zipper"></i> Tải Về (.ZIP)
+                    <button id="downloadBtn" onclick="generateAndDownloadZip()" disabled class="js-download-zip ml-auto py-1.5 px-3 ag-bg-accent ag-hover-bg-accent disabled:cursor-not-allowed text-sm font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-file-zipper"></i> <span data-i18n="s4.download">Download (.ZIP)</span>
                     </button>
                 </div>
 
@@ -200,7 +240,7 @@
                     <!-- Logo Preview Card -->
                     <div class="border ag-border rounded-lg p-2 ag-bg-muted-faint">
                         <div class="text-xs font-bold ag-text-muted uppercase tracking-wider mb-1 flex justify-between">
-                            <span>1. Logo (Cắt tự do)</span>
+                            <span data-i18n="s4.logo">1. Logo (Free crop)</span>
                             <span class="text-slate-400 font-normal">Transparent / White / White BG</span>
                         </div>
                         <div class="grid grid-cols-3 gap-2">
@@ -222,7 +262,7 @@
                     <!-- App Icon Preview Card -->
                     <div class="border ag-border rounded-lg p-2 ag-bg-muted-faint">
                         <div class="text-xs font-bold ag-text-muted uppercase tracking-wider mb-1 flex justify-between">
-                            <span>2. App Icon (Tỷ lệ 1:1)</span>
+                            <span data-i18n="s4.icon">2. App Icon (1:1 ratio)</span>
                             <span class="text-slate-400 font-normal">Transparent / White / White BG</span>
                         </div>
                         <div class="grid grid-cols-3 gap-2">
@@ -299,6 +339,23 @@
                     </div>
 
                 </div>
+
+                    <!-- Extra icon sets -->
+                    <div class="border ag-border rounded-lg p-2 ag-bg-muted-faint mt-2">
+                        <div class="text-xs font-bold ag-text-muted uppercase tracking-wider mb-1" data-i18n="s4.extra">Additional icon sets</div>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer"><input type="checkbox" id="platform-android" checked class="ag-accent-primary"> <i class="fa-brands fa-android"></i> Android</label>
+                            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer"><input type="checkbox" id="platform-ios" checked class="ag-accent-primary"> <i class="fa-brands fa-apple"></i> iOS</label>
+                            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer"><input type="checkbox" id="platform-web" checked class="ag-accent-primary"> <i class="fa-solid fa-globe"></i> Web / PWA</label>
+                        </div>
+                        <p class="text-[11px] ag-text-muted mt-1" data-i18n="s4.extra_hint">Rendered from the App Icon crop and added to the ZIP under icons/.</p>
+                    </div>
+
+                    <div class="flex justify-end mt-2">
+                        <button onclick="generateAndDownloadZip()" disabled class="js-download-zip py-1.5 px-3 ag-bg-accent ag-hover-bg-accent disabled:cursor-not-allowed text-sm font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-file-zipper"></i> <span data-i18n="s4.download">Download (.ZIP)</span>
+                        </button>
+                    </div>
             </div>
 
         </section>
@@ -309,11 +366,11 @@
     <canvas id="hiddenCanvas" class="canvas-hidden"></canvas>
 
     <!-- Theme preview popup -->
-    <div id="themePreviewModal" class="hidden fixed inset-0 z-50 bg-black/50 items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Theme preview">
+    <div id="themePreviewModal" class="hidden fixed inset-0 z-50 bg-black/50 items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Theme preview" data-i18n-aria-label="pv.aria">
         <div id="tpScroll" class="ag-card w-full max-w-3xl max-h-[90vh] overflow-auto rounded-xl shadow-2xl border ag-border">
             <div class="flex items-center justify-between px-4 py-2.5 border-b ag-border">
-                <h3 class="text-sm font-bold ag-text-primary flex items-center gap-2"><i class="fa-solid fa-desktop"></i> Live Web Preview</h3>
-                <button type="button" onclick="closeThemePreview()" title="Đóng" class="w-7 h-7 rounded-md ag-text-muted hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+                <h3 class="text-sm font-bold ag-text-primary flex items-center gap-2"><i class="fa-solid fa-desktop"></i> <span data-i18n="pv.title">Live Web Preview</span></h3>
+                <button type="button" onclick="closeThemePreview()" title="Close" data-i18n-title="close" class="w-7 h-7 rounded-md ag-text-muted hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="p-5 space-y-5" style="background-color: var(--color-bg); color: var(--color-text);">
                 <header id="tpHeader" class="sticky top-0 z-10 p-4 rounded-lg shadow-sm border ag-border ag-card flex items-center justify-between">
@@ -321,18 +378,18 @@
                         <div class="tp-logo tp-logo-sm rounded-lg flex items-center justify-center font-bold text-sm overflow-hidden ag-bg-primary">W</div>
                     </div>
                     <nav id="tpNav" class="tp-nav hidden sm:flex gap-1 text-xs font-medium">
-                        <a href="#tp-home" data-tp-target="tp-home" class="active" aria-current="page">Trang chủ</a><a href="#tp-features" data-tp-target="tp-features">Tính năng</a><a href="#tp-reviews" data-tp-target="tp-reviews">Đánh giá</a><a href="#tp-contact" data-tp-target="tp-contact">Liên hệ</a>
+                        <a href="#tp-home" data-tp-target="tp-home" class="active" aria-current="page" data-i18n="pv.nav.home">Home</a><a href="#tp-features" data-tp-target="tp-features" data-i18n="pv.nav.features">Features</a><a href="#tp-reviews" data-tp-target="tp-reviews" data-i18n="pv.nav.reviews">Reviews</a><a href="#tp-contact" data-tp-target="tp-contact" data-i18n="pv.nav.contact">Contact</a>
                     </nav>
-                    <button type="button" data-tp-target="tp-contact" class="px-3.5 py-1.5 text-xs font-semibold rounded-md ag-bg-primary">Đăng nhập</button>
+                    <button type="button" data-tp-target="tp-contact" class="px-3.5 py-1.5 text-xs font-semibold rounded-md ag-bg-primary" data-i18n="pv.login">Log in</button>
                 </header>
 
                 <div id="tp-home" class="p-6 rounded-xl text-center space-y-3 border ag-border ag-card">
                     <span class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ag-bg-secondary">System Design 2026</span>
-                    <h3 class="text-2xl font-extrabold tracking-tight">Xây Dựng System Design Chuẩn SEO &amp; UI/UX</h3>
-                    <p class="text-xs max-w-md mx-auto ag-text-muted">Tự động trích xuất bảng màu, phông chữ và định nghĩa cấu trúc kiến trúc hệ thống trực quan.</p>
+                    <h3 class="text-2xl font-extrabold tracking-tight" data-i18n="pv.hero.title">Build a System Design That's SEO &amp; UI/UX Ready</h3>
+                    <p class="text-xs max-w-md mx-auto ag-text-muted" data-i18n="pv.hero.desc">Automatically extract color palettes, fonts and a visual system architecture definition.</p>
                     <div class="pt-2 flex justify-center gap-3">
-                        <button type="button" class="px-4 py-2 text-xs font-semibold rounded-lg shadow-sm ag-bg-primary ag-hover-bg-primary">Bắt đầu ngay</button>
-                        <button type="button" class="px-4 py-2 text-xs font-semibold rounded-lg ag-outline-primary">Khám phá thêm</button>
+                        <button type="button" class="px-4 py-2 text-xs font-semibold rounded-lg shadow-sm ag-bg-primary ag-hover-bg-primary" data-i18n="pv.hero.cta1">Get started</button>
+                        <button type="button" class="px-4 py-2 text-xs font-semibold rounded-lg ag-outline-primary" data-i18n="pv.hero.cta2">Learn more</button>
                     </div>
                 </div>
 
@@ -340,12 +397,12 @@
                     <div class="p-4 rounded-xl border ag-border ag-card shadow-sm space-y-2">
                         <div class="w-7 h-7 rounded-md flex items-center justify-center text-xs ag-bg-primary"><i class="fa-solid fa-cubes"></i></div>
                         <h4 class="font-bold text-sm">UI Components</h4>
-                        <p class="text-xs ag-text-muted">Thành phần giao diện tuân thủ bảng màu theme đã chọn.</p>
+                        <p class="text-xs ag-text-muted" data-i18n="pv.feat1">UI components that follow the selected theme palette.</p>
                     </div>
                     <div class="p-4 rounded-xl border ag-border ag-card shadow-sm space-y-2">
                         <div class="w-7 h-7 rounded-md flex items-center justify-center text-xs ag-bg-secondary"><i class="fa-solid fa-code"></i></div>
                         <h4 class="font-bold text-sm">Clean CSS Outputs</h4>
-                        <p class="text-xs ag-text-muted">Xuất mã CSS Custom Properties chuẩn hóa để dán thẳng vào dự án.</p>
+                        <p class="text-xs ag-text-muted" data-i18n="pv.feat2">Export standardized CSS custom properties ready to paste into your project.</p>
                     </div>
                 </div>
 
@@ -354,7 +411,7 @@
                 <div class="grid grid-cols-3 gap-3 text-center">
                     <div class="p-3 rounded-xl ag-bg-muted border ag-border">
                         <div class="text-xl font-extrabold ag-text-primary">12K+</div>
-                        <div class="text-[11px] ag-text-muted">Người dùng</div>
+                        <div class="text-[11px] ag-text-muted" data-i18n="pv.stat.users">Users</div>
                     </div>
                     <div class="p-3 rounded-xl ag-bg-muted border ag-border">
                         <div class="text-xl font-extrabold ag-text-primary">99.9%</div>
@@ -362,7 +419,7 @@
                     </div>
                     <div class="p-3 rounded-xl ag-bg-muted border ag-border">
                         <div class="text-xl font-extrabold ag-text-primary">4.9/5</div>
-                        <div class="text-[11px] ag-text-muted">Đánh giá</div>
+                        <div class="text-[11px] ag-text-muted" data-i18n="pv.stat.rating">Rating</div>
                     </div>
                 </div>
 
@@ -371,8 +428,8 @@
                     <div class="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-sm font-bold ag-bg-accent">NA</div>
                     <div class="space-y-1">
                         <div class="ag-text-accent text-xs"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
-                        <p class="text-sm">“Bộ màu đồng bộ với logo giúp sản phẩm của chúng tôi trông chuyên nghiệp hơn hẳn.”</p>
-                        <p class="text-[11px] ag-text-muted">Nguyễn Anh · Founder, <span class="tp-app-name">My App</span></p>
+                        <p class="text-sm" data-i18n="pv.quote">“The color set synced with our logo makes our product look far more professional.”</p>
+                        <p class="text-[11px] ag-text-muted"><span data-i18n="pv.author">Alex Morgan · Founder,</span> <span class="tp-app-name">My App</span></p>
                     </div>
                 </div>
                 </div>
@@ -380,42 +437,42 @@
                 <!-- CTA banner -->
                 <div class="p-5 rounded-xl ag-bg-primary flex items-center justify-between gap-3 flex-wrap">
                     <div>
-                        <h4 class="font-bold text-base">Sẵn sàng bắt đầu?</h4>
-                        <p class="text-xs opacity-80">Dùng thử miễn phí 14 ngày, không cần thẻ tín dụng.</p>
+                        <h4 class="font-bold text-base" data-i18n="pv.cta.title">Ready to get started?</h4>
+                        <p class="text-xs opacity-80" data-i18n="pv.cta.desc">Try it free for 14 days, no credit card required.</p>
                     </div>
-                    <button type="button" data-tp-target="tp-contact" class="px-4 py-2 text-xs font-semibold rounded-lg shadow-sm ag-card ag-text-primary">Đăng ký ngay</button>
+                    <button type="button" data-tp-target="tp-contact" class="px-4 py-2 text-xs font-semibold rounded-lg shadow-sm ag-card ag-text-primary" data-i18n="pv.cta.btn">Sign up now</button>
                 </div>
 
                 <!-- Contact form -->
                 <div id="tp-contact" class="p-5 rounded-xl border ag-border ag-card shadow-sm space-y-3">
                     <div>
-                        <h4 class="font-bold text-base">Liên hệ với chúng tôi</h4>
-                        <p class="text-xs ag-text-muted">Điền thông tin bên dưới, chúng tôi sẽ phản hồi trong 24 giờ.</p>
+                        <h4 class="font-bold text-base" data-i18n="pv.contact.title">Contact us</h4>
+                        <p class="text-xs ag-text-muted" data-i18n="pv.contact.desc">Fill in the form below and we'll reply within 24 hours.</p>
                     </div>
                     <form class="space-y-3" onsubmit="return false">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <label class="block text-xs font-medium">Họ và tên
-                                <input type="text" placeholder="Nguyễn Văn A" class="mt-1 w-full px-3 py-2 text-xs rounded-lg border ag-border-input ag-card tp-field">
+                            <label class="block text-xs font-medium"><span data-i18n="pv.f.name">Full name</span>
+                                <input type="text" placeholder="Jane Doe" data-i18n-placeholder="pv.f.name_ph" class="mt-1 w-full px-3 py-2 text-xs rounded-lg border ag-border-input ag-card tp-field">
                             </label>
                             <label class="block text-xs font-medium">Email
-                                <input type="email" placeholder="ban@example.com" class="mt-1 w-full px-3 py-2 text-xs rounded-lg border ag-border-input ag-card tp-field">
+                                <input type="email" placeholder="you@example.com" data-i18n-placeholder="pv.f.email_ph" class="mt-1 w-full px-3 py-2 text-xs rounded-lg border ag-border-input ag-card tp-field">
                             </label>
                         </div>
-                        <label class="block text-xs font-medium">Chủ đề
+                        <label class="block text-xs font-medium"><span data-i18n="pv.f.subject">Subject</span>
                             <select class="mt-1 w-full px-3 py-2 text-xs rounded-lg border ag-border-input ag-card tp-field">
-                                <option>Tư vấn sản phẩm</option>
-                                <option>Hỗ trợ kỹ thuật</option>
-                                <option>Hợp tác</option>
+                                <option data-i18n="pv.opt1">Product consultation</option>
+                                <option data-i18n="pv.opt2">Technical support</option>
+                                <option data-i18n="pv.opt3">Partnership</option>
                             </select>
                         </label>
-                        <label class="block text-xs font-medium">Nội dung
-                            <textarea rows="3" placeholder="Bạn cần chúng tôi hỗ trợ điều gì?" class="mt-1 w-full px-3 py-2 text-xs rounded-lg border ag-border-input ag-card tp-field"></textarea>
+                        <label class="block text-xs font-medium"><span data-i18n="pv.f.message">Message</span>
+                            <textarea rows="3" placeholder="How can we help you?" data-i18n-placeholder="pv.f.message_ph" class="mt-1 w-full px-3 py-2 text-xs rounded-lg border ag-border-input ag-card tp-field"></textarea>
                         </label>
                         <label class="inline-flex items-center gap-2 text-xs ag-text-muted">
-                            <input type="checkbox" checked class="ag-accent-primary"> Tôi đồng ý nhận email cập nhật
+                            <input type="checkbox" checked class="ag-accent-primary"> <span data-i18n="pv.f.consent">I agree to receive update emails</span>
                         </label>
                         <div>
-                            <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg shadow-sm ag-bg-primary ag-hover-bg-primary"><i class="fa-solid fa-paper-plane mr-1"></i> Gửi liên hệ</button>
+                            <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg shadow-sm ag-bg-primary ag-hover-bg-primary"><i class="fa-solid fa-paper-plane mr-1"></i> <span data-i18n="pv.f.send">Send message</span></button>
                         </div>
                     </form>
                 </div>
@@ -427,7 +484,7 @@
                             <div class="flex items-center gap-2">
                                 <div class="tp-logo tp-logo-lg rounded-lg flex items-center justify-center font-bold text-sm overflow-hidden ag-bg-primary">W</div>
                             </div>
-                            <p class="text-xs ag-text-muted max-w-xs">Giải pháp giúp bạn xây dựng thương hiệu nhất quán trên mọi nền tảng, từ logo tới giao diện.</p>
+                            <p class="text-xs ag-text-muted max-w-xs" data-i18n="pv.foot.desc">A solution that helps you build a consistent brand across every platform, from logo to interface.</p>
                             <div class="flex gap-2 pt-1">
                                 <a href="#" title="Facebook" class="w-8 h-8 rounded-full flex items-center justify-center text-xs ag-bg-primary ag-hover-bg-primary"><i class="fa-brands fa-facebook-f"></i></a>
                                 <a href="#" title="X / Twitter" class="w-8 h-8 rounded-full flex items-center justify-center text-xs ag-bg-primary ag-hover-bg-primary"><i class="fa-brands fa-twitter"></i></a>
@@ -436,21 +493,21 @@
                             </div>
                         </div>
                         <div class="space-y-1.5 text-xs">
-                            <div class="font-bold ag-text-primary uppercase tracking-wider text-[11px]">Sản phẩm</div>
-                            <a href="#tp-features" data-tp-target="tp-features" class="block ag-text-muted">Tính năng</a>
-                            <a href="#" class="block ag-text-muted">Bảng giá</a>
-                            <a href="#" class="block ag-text-muted">Tích hợp</a>
+                            <div class="font-bold ag-text-primary uppercase tracking-wider text-[11px]" data-i18n="pv.foot.products">Products</div>
+                            <a href="#tp-features" data-tp-target="tp-features" class="block ag-text-muted" data-i18n="pv.nav.features">Features</a>
+                            <a href="#" class="block ag-text-muted" data-i18n="pv.foot.pricing">Pricing</a>
+                            <a href="#" class="block ag-text-muted" data-i18n="pv.foot.integrations">Integrations</a>
                         </div>
                         <div class="space-y-1.5 text-xs">
-                            <div class="font-bold ag-text-primary uppercase tracking-wider text-[11px]">Công ty</div>
-                            <a href="#" class="block ag-text-muted">Giới thiệu</a>
+                            <div class="font-bold ag-text-primary uppercase tracking-wider text-[11px]" data-i18n="pv.foot.company">Company</div>
+                            <a href="#" class="block ag-text-muted" data-i18n="pv.foot.about">About</a>
                             <a href="#" class="block ag-text-muted">Blog</a>
-                            <a href="#tp-contact" data-tp-target="tp-contact" class="block ag-text-muted">Liên hệ</a>
+                            <a href="#tp-contact" data-tp-target="tp-contact" class="block ag-text-muted" data-i18n="pv.nav.contact">Contact</a>
                         </div>
                     </div>
                     <div class="pt-3 border-t ag-border flex items-center justify-between flex-wrap gap-2 text-[11px] ag-text-muted">
                         <span>© 2026 <span class="tp-app-name">My App</span>. All rights reserved.</span>
-                        <span class="flex gap-3"><a href="#">Điều khoản</a><a href="#">Bảo mật</a></span>
+                        <span class="flex gap-3"><a href="#" data-i18n="pv.foot.terms">Terms</a><a href="#" data-i18n="pv.foot.privacy">Privacy</a></span>
                     </div>
                 </footer>
             </div>
@@ -458,6 +515,7 @@
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.0/color-thief.umd.js"></script>
+    <script src="https://tools.shplinks.com/assets/js/common-tool.js"></script>
     <script src="processor.min.js"></script>
 </body>
 </html>
