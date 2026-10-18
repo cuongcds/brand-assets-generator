@@ -1,0 +1,29 @@
+// Bundles the tool's source scripts into processor.js and processor.min.js.
+// Usage: npm install && npm run build
+
+const fs = require('fs');
+const path = require('path');
+const { minify } = require('terser');
+
+// Order matters: later files rely on globals declared by earlier ones at load time
+const SOURCES = ['main.js', 'theme-picker.js', 'preview-export.js', 'brand-pages.js'];
+
+async function build() {
+    const parts = SOURCES.map(file => {
+        const code = fs.readFileSync(path.join(__dirname, file), 'utf8').trimEnd();
+        return `// ---- ${file} ----\n${code}\n`;
+    });
+    const bundle = parts.join('\n');
+    fs.writeFileSync(path.join(__dirname, 'processor.js'), bundle);
+
+    const result = await minify(bundle, { compress: true, mangle: true });
+    fs.writeFileSync(path.join(__dirname, 'processor.min.js'), result.code);
+
+    console.log(`processor.js      ${bundle.length} bytes`);
+    console.log(`processor.min.js  ${result.code.length} bytes`);
+}
+
+build().catch(err => {
+    console.error(err);
+    process.exit(1);
+});
