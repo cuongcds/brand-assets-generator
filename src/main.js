@@ -680,6 +680,9 @@ async function generateAndDownloadZip() {
     zip.file("preview.html", buildLogoTestHTML(appName, logoCanvas.width / logoCanvas.height));
     zip.file("presentation.html", buildPresentationHTML(appName, new Date().toISOString().slice(0, 10)));
 
+    // icons/android, icons/ios, icons/web (optional extra sets)
+    await addPlatformIcons(zip, iconCanvas, selectedPlatformSets());
+
     // Generate ZIP and trigger save
     zip.generateAsync({ type: "blob" }).then((content) => {
         const slug = appName

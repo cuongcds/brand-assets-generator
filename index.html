@@ -340,6 +340,17 @@
 
                 </div>
 
+                    <!-- Extra icon sets -->
+                    <div class="border ag-border rounded-lg p-2 ag-bg-muted-faint mt-2">
+                        <div class="text-xs font-bold ag-text-muted uppercase tracking-wider mb-1" data-i18n="s4.extra">Additional icon sets</div>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer"><input type="checkbox" id="platform-android" checked class="ag-accent-primary"> <i class="fa-brands fa-android"></i> Android</label>
+                            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer"><input type="checkbox" id="platform-ios" checked class="ag-accent-primary"> <i class="fa-brands fa-apple"></i> iOS</label>
+                            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer"><input type="checkbox" id="platform-web" checked class="ag-accent-primary"> <i class="fa-solid fa-globe"></i> Web / PWA</label>
+                        </div>
+                        <p class="text-[11px] ag-text-muted mt-1" data-i18n="s4.extra_hint">Rendered from the App Icon crop and added to the ZIP under icons/.</p>
+                    </div>
+
                     <div class="flex justify-end mt-2">
                         <button onclick="generateAndDownloadZip()" disabled class="js-download-zip py-1.5 px-3 ag-bg-accent ag-hover-bg-accent disabled:cursor-not-allowed text-sm font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-2">
                             <i class="fa-solid fa-file-zipper"></i> <span data-i18n="s4.download">Download (.ZIP)</span>

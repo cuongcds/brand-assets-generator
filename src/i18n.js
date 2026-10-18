@@ -35,6 +35,8 @@ const MESSAGES = {
         's4.download': 'Download (.ZIP)',
         's4.logo': '1. Logo (Free crop)',
         's4.icon': '2. App Icon (1:1 ratio)',
+        's4.extra': 'Additional icon sets',
+        's4.extra_hint': 'Rendered from the App Icon crop and added to the ZIP under icons/.',
 
         'token.primary': 'Primary',
         'token.secondary': 'Secondary',
@@ -159,6 +161,8 @@ const MESSAGES = {
         's4.download': 'Tải Về (.ZIP)',
         's4.logo': '1. Logo (Cắt tự do)',
         's4.icon': '2. App Icon (Tỷ lệ 1:1)',
+        's4.extra': 'Bộ icon bổ sung',
+        's4.extra_hint': 'Tạo từ vùng cắt App Icon và thêm vào file ZIP trong thư mục icons/.',
 
         'token.primary': 'Primary (Chính)',
         'token.secondary': 'Secondary (Phụ)',
