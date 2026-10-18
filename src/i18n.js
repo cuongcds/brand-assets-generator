@@ -1,5 +1,4 @@
-// UI texts: English is the default/fallback; other languages apply when the browser matches.
-// Test a language with ?lang=vi
+// UI texts: English is always the default; another language only applies when requested with ?lang=vi.
 const MESSAGES = {
     en: {
         'title': 'Brand Assets Generator – Logo, Icon & Favicon Maker',
@@ -133,8 +132,8 @@ const MESSAGES = {
         'reset': 'Đặt lại',
 
         's1.title': 'Thông Tin & Ảnh Gốc',
-        's1.app_name': 'Tên ứng dụng (App Name)',
-        's1.short_name': 'Tên viết tắt (Short Name)',
+        's1.app_name': 'Tên ứng dụng',
+        's1.short_name': 'Tên viết tắt',
         's1.choose': 'Chọn ảnh gốc',
         's1.change': 'Tải ảnh khác',
         's1.drop': 'Bấm để chọn ảnh hoặc kéo thả vào đây',
@@ -251,4 +250,6 @@ const MESSAGES = {
     }
 };
 
-ToolUI.i18n.init(MESSAGES);
+// Without ?lang the browser language is ignored and English is used
+const requestedLang = new URLSearchParams(location.search).get('lang');
+ToolUI.i18n.init(requestedLang ? MESSAGES : { en: MESSAGES.en });

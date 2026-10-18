@@ -39,7 +39,7 @@ const cropperImage = document.getElementById('cropperImage');
 const cropCard = document.getElementById('cropCard');
 const dropZone = document.getElementById('dropZone');
 const changeImageBtn = document.getElementById('changeImageBtn');
-const downloadBtn = document.getElementById('downloadBtn');
+const downloadBtns = document.querySelectorAll('.js-download-zip');
 const squareOptionsPanel = document.getElementById('squareOptions');
 const aspectFreeBtn = document.getElementById('aspectFreeBtn');
 const aspectSquareBtn = document.getElementById('aspectSquareBtn');
@@ -605,7 +605,7 @@ function resizeCanvasToBlob(srcCanvas, width, height, fillWhite = false) {
 
 function checkStatusAndUpdateDownload() {
     if (croppedData.logoCanvas || croppedData.iconCanvas || croppedData.faviconCanvas) {
-        downloadBtn.disabled = false;
+        downloadBtns.forEach(btn => { btn.disabled = false; });
     }
 }
 

@@ -229,7 +229,7 @@
                         <span class="ag-bg-primary-soft ag-text-primary w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">4</span>
                         <span data-i18n="s4.title">Result Preview</span>
                     </h2>
-                    <button id="downloadBtn" onclick="generateAndDownloadZip()" disabled class="ml-auto py-1.5 px-3 ag-bg-accent ag-hover-bg-accent disabled:cursor-not-allowed text-sm font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-2">
+                    <button id="downloadBtn" onclick="generateAndDownloadZip()" disabled class="js-download-zip ml-auto py-1.5 px-3 ag-bg-accent ag-hover-bg-accent disabled:cursor-not-allowed text-sm font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-file-zipper"></i> <span data-i18n="s4.download">Download (.ZIP)</span>
                     </button>
                 </div>
@@ -339,6 +339,12 @@
                     </div>
 
                 </div>
+
+                    <div class="flex justify-end mt-2">
+                        <button onclick="generateAndDownloadZip()" disabled class="js-download-zip py-1.5 px-3 ag-bg-accent ag-hover-bg-accent disabled:cursor-not-allowed text-sm font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-file-zipper"></i> <span data-i18n="s4.download">Download (.ZIP)</span>
+                        </button>
+                    </div>
             </div>
 
         </section>
