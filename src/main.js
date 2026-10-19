@@ -74,6 +74,22 @@ dropZone.addEventListener('drop', (e) => {
     }
 });
 
+// Paste an image from the clipboard (Ctrl+V)
+document.addEventListener('paste', (e) => {
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (const item of items) {
+        if (item.kind === 'file' && item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) {
+                e.preventDefault();
+                handleFileSelect(file);
+                return;
+            }
+        }
+    }
+});
+
 imageInput.addEventListener('change', (e) => {
     if (e.target.files && e.target.files[0]) {
         handleFileSelect(e.target.files[0]);

@@ -13,7 +13,7 @@ const MESSAGES = {
         's1.short_name': 'Short Name',
         's1.choose': 'Choose source image',
         's1.change': 'Upload another image',
-        's1.drop': 'Click to choose an image or drag and drop it here',
+        's1.drop': 'Click to choose, drag and drop, or paste (Ctrl+V) an image here',
         's1.formats': 'Supports PNG, JPG, WEBP, SVG',
 
         's2.title': 'Crop & Adjust Image',
@@ -140,7 +140,7 @@ const MESSAGES = {
         's1.short_name': 'Tên viết tắt',
         's1.choose': 'Chọn ảnh gốc',
         's1.change': 'Tải ảnh khác',
-        's1.drop': 'Bấm để chọn ảnh hoặc kéo thả vào đây',
+        's1.drop': 'Bấm để chọn ảnh, kéo thả hoặc dán (Ctrl+V) ảnh vào đây',
         's1.formats': 'Hỗ trợ PNG, JPG, WEBP, SVG',
 
         's2.title': 'Cắt & Tùy Chỉnh Ảnh',
