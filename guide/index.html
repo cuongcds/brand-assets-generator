@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Use Brand Assets Generator - Step-by-Step Guide</title>
+<meta name="description" content="Step-by-step guide to Brand Assets Generator: upload one image, crop logo, app icon and favicon, pick a color theme and download everything as a ZIP. Free, runs in your browser.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://brand-assets-generator.web.app/guide/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#dd4814">
+<meta property="og:site_name" content="Brand Assets Generator">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to Use Brand Assets Generator - Step-by-Step Guide">
+<meta property="og:description" content="Upload one image, crop logo, app icon and favicon, pick a color theme and download everything as a ZIP.">
+<meta property="og:url" content="https://brand-assets-generator.web.app/guide/">
+<meta property="og:image" content="https://brand-assets-generator.web.app/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"How to create logo, app icon, favicon and color theme from one image","description":"Use Brand Assets Generator to turn one image into a complete brand asset kit.","tool":{"@type":"HowToTool","name":"Brand Assets Generator"},"step":[{"@type":"HowToStep","name":"Enter info and choose a source image","url":"https://brand-assets-generator.web.app/guide/#step-1"},{"@type":"HowToStep","name":"Crop the logo","url":"https://brand-assets-generator.web.app/guide/#step-2"},{"@type":"HowToStep","name":"Pick a color theme","url":"https://brand-assets-generator.web.app/guide/#step-3"},{"@type":"HowToStep","name":"Crop the app icon","url":"https://brand-assets-generator.web.app/guide/#step-4"},{"@type":"HowToStep","name":"Crop the favicon","url":"https://brand-assets-generator.web.app/guide/#step-5"},{"@type":"HowToStep","name":"Preview the theme","url":"https://brand-assets-generator.web.app/guide/#step-6"},{"@type":"HowToStep","name":"Check the results","url":"https://brand-assets-generator.web.app/guide/#step-7"},{"@type":"HowToStep","name":"Download the ZIP","url":"https://brand-assets-generator.web.app/guide/#step-8"}]}</script>
+<style>
+:root{--bg:#fff;--fg:#0f172a;--muted:#475569;--line:#e2e8f0;--accent:#dd4814;--hover:#f1f5f9;--code:#f8fafc}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--fg:#e5e7eb;--muted:#9aa4b2;--line:#1f2937;--accent:#ff7a45;--hover:#1a2336;--code:#111827}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+header{position:sticky;top:0;z-index:20;background:#dd4814;color:#fff;box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1)}
+.bar{max-width:80rem;margin:0 auto;padding:.5rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:.75rem;color:#fff;text-decoration:none}
+.brand img{width:32px;height:32px;border-radius:.5rem;display:block}
+.brand span{font-size:1.25rem;line-height:1.75rem;font-weight:700;letter-spacing:.025em}
+.right{display:flex;align-items:center;gap:.75rem}
+.open{display:inline-flex;align-items:center;height:32px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.7);padding:0 12px;border-radius:999px;font-size:14px;white-space:nowrap}
+.open:hover{background:rgba(255,255,255,.15)}
+.gh{display:inline-flex;color:#fff;opacity:.9}.gh:hover{opacity:.75}.gh svg{width:24px;height:24px;display:block}
+@media(max-width:560px){.brand span{font-size:1rem}.open{display:none}}
+.lang{position:relative}
+.lang-btn{display:inline-flex;align-items:center;height:32px;gap:6px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.6);color:#fff;padding:5px 9px;border-radius:8px;cursor:pointer;font:inherit}
+.lang-btn svg{width:14px;height:14px;transition:transform .15s}.lang-btn[aria-expanded=true] svg{transform:rotate(180deg)}
+.flag{width:24px;height:16px;display:block;flex:none;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.lang-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:180px;margin:0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.lang-menu[hidden]{display:none}
+.lang-menu button{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--fg);padding:8px 10px;border-radius:6px;cursor:pointer;font:inherit;font-size:14px;text-align:left}
+.lang-menu button:hover{background:var(--hover)}
+.lang-menu button[aria-checked=true]{color:var(--accent);font-weight:600}
+.lang-menu .check{margin-left:auto;visibility:hidden}.lang-menu button[aria-checked=true] .check{visibility:visible}
+main{max-width:80rem;margin:0 auto;padding:0 1rem}
+h1{font-size:2rem;line-height:1.25;margin:32px 0 8px}
+h2{font-size:1.4rem;margin:44px 0 8px;scroll-margin-top:72px}
+h2 .n{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin-right:10px;border-radius:50%;background:var(--accent);color:#fff;font-size:1rem;vertical-align:middle}
+.lead{color:var(--muted);font-size:1.05rem;margin:0 0 20px}
+nav.toc{border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:20px 0;background:var(--code)}
+nav.toc ol{margin:6px 0 0;padding-left:22px;columns:2;column-gap:32px}
+@media(max-width:640px){nav.toc ol{columns:1}}
+.note{border-left:4px solid var(--accent);background:var(--code);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0}
+ul,ol{padding-left:24px}li{margin:4px 0}
+figure{margin:16px 0}
+.shot{display:block;position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:zoom-in;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.shot img{display:block;width:100%;height:auto}
+.shot::after{content:"";position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(15,23,42,.78) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6'/%3E%3Cpath d='M20 20l-4-4M11 8v6M8 11h6'/%3E%3C/svg%3E") center/20px no-repeat}
+figcaption{color:var(--muted);font-size:14px;margin-top:6px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:var(--code);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+body{display:flex;flex-direction:column;min-height:100vh}main{flex:1;width:100%}
+footer{margin-top:48px;border-top:1px solid var(--line);color:#64748b;font-size:12px;line-height:16px}
+footer .in{max-width:80rem;margin:0 auto;padding:.5rem 1rem;text-align:center}
+footer a{color:#a60000;text-decoration:none}footer a:hover{text-decoration:underline}
+footer .sep{margin:0 .25rem}
+@media (prefers-color-scheme:dark){footer a{color:var(--accent)}}
+[data-l]{display:none}html[lang=en] [data-l=en],html[lang=vi] [data-l=vi]{display:block}
+html[lang=en] span[data-l=en],html[lang=vi] span[data-l=vi],html[lang=en] a[data-l=en],html[lang=vi] a[data-l=vi],html[lang=en] li[data-l=en],html[lang=vi] li[data-l=vi]{display:inline}
+html[lang=en] li[data-l=en],html[lang=vi] li[data-l=vi]{display:list-item}
+html[lang=en] ol[data-l=en],html[lang=vi] ol[data-l=vi],html[lang=en] ul[data-l=en],html[lang=vi] ul[data-l=vi]{display:block}
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:100;background:rgba(2,6,23,.92);display:flex;flex-direction:column}
+.lb[hidden]{display:none}
+.lb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;color:#e2e8f0;font-size:14px}
+.lb-top .tools{display:flex;gap:8px}
+.lb-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:14px}
+.lb-btn:hover{background:rgba(255,255,255,.22)}
+.lb-stage{flex:1;overflow:auto;display:flex;padding:8px;cursor:zoom-in}
+.lb-stage img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;background:#fff}
+.lb-stage.zoomed{cursor:zoom-out}
+.lb-stage.zoomed img{max-width:none;max-height:none;width:auto}
+.lb-cap{color:#cbd5e1;text-align:center;padding:8px 14px 14px;font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="/" id="brandLink"><img src="/assets/icons/apple-touch-icon.png" alt="" width="32" height="32"><span>Brand Assets Generator</span></a>
+<div class="right">
+<a class="open" id="openTool" href="/"><span data-l="en">Open the tool</span><span data-l="vi">Mở công cụ</span></a>
+<div class="lang">
+<button type="button" class="lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="langMenu" aria-label="Language"><img class="flag" id="langFlag" src="/assets/flags/flag-us.svg" alt="" width="24" height="16"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button>
+<ul class="lang-menu" id="langMenu" role="listbox" hidden>
+<li role="none"><button type="button" role="option" data-set="en" aria-checked="false"><img class="flag" src="/assets/flags/flag-us.svg" alt="" width="24" height="16"><span>English</span><svg class="check" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></li>
+<li role="none"><button type="button" role="option" data-set="vi" aria-checked="false"><img class="flag" src="/assets/flags/flag-vn.svg" alt="" width="24" height="16"><span>Tiếng Việt</span><svg class="check" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></li>
+</ul></div>
+<a class="gh" href="https://github.com/cuongcds/brand-assets-generator" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub repository"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+</div></div></header>
+
+<main>
+<h1><span data-l="en">How to use Brand Assets Generator</span><span data-l="vi">Hướng dẫn sử dụng Brand Assets Generator</span></h1>
+<p class="lead" data-l="en">Turn <strong>one image</strong> into a logo, app icon, favicon and a matching color theme, then download everything as <strong>one ZIP</strong>. Your images are processed in your browser and never uploaded.</p>
+<p class="lead" data-l="vi">Từ <strong>một ảnh gốc</strong>, tạo logo, app icon, favicon và bộ màu theme phù hợp, rồi tải về trọn bộ trong <strong>một file ZIP</strong>. Ảnh được xử lý ngay trong trình duyệt, không tải lên máy chủ.</p>
+<p class="note" data-l="en">Click any screenshot to zoom in. The blue numbered circles match the step numbers.</p>
+<p class="note" data-l="vi">Bấm vào ảnh chụp màn hình để phóng to. Số trong vòng tròn xanh khớp với số bước.</p>
+
+<nav class="toc" aria-label="Contents">
+<strong><span data-l="en">Contents</span><span data-l="vi">Mục lục</span></strong>
+<ol data-l="en"><li><a href="#step-1">Enter info and choose an image</a></li><li><a href="#step-2">Crop the logo</a></li><li><a href="#step-3">Pick a color theme</a></li><li><a href="#step-4">Crop the app icon</a></li><li><a href="#step-5">Crop the favicon</a></li><li><a href="#step-6">Preview the theme</a></li><li><a href="#step-7">Check the results</a></li><li><a href="#step-8">Download the ZIP</a></li><li><a href="#use">Use the ZIP in your project</a></li><li><a href="#faq">Tips and FAQ</a></li></ol>
+<ol data-l="vi"><li><a href="#step-1">Nhập thông tin và chọn ảnh</a></li><li><a href="#step-2">Cắt Logo</a></li><li><a href="#step-3">Chọn bộ màu theme</a></li><li><a href="#step-4">Cắt App Icon</a></li><li><a href="#step-5">Cắt Favicon</a></li><li><a href="#step-6">Xem trước theme</a></li><li><a href="#step-7">Kiểm tra kết quả</a></li><li><a href="#step-8">Tải về file ZIP</a></li><li><a href="#use">Dùng file ZIP trong dự án</a></li><li><a href="#faq">Mẹo và câu hỏi thường gặp</a></li></ol>
+</nav>
+
+<section>
+<h2 id="step-1"><span class="n">1</span><span data-l="en">Enter info and choose an image</span><span data-l="vi">Nhập thông tin và chọn ảnh gốc</span></h2>
+<figure><a class="shot" href="images/01-home.png" data-zoom><img src="images/01-home.png" alt="Brand Assets Generator home page" width="1600" height="900" loading="lazy"></a>
+<figcaption data-l="en">Left: the working steps. Right: the live Result Preview.</figcaption><figcaption data-l="vi">Bên trái: các bước làm việc. Bên phải: Result Preview cập nhật theo từng thao tác.</figcaption></figure>
+<ol data-l="en"><li><strong>App Name</strong>: the full app name, used in <code>site.webmanifest</code> and the ZIP file name.</li><li><strong>Short Name</strong>: the short label shown under the icon on a phone.</li><li><strong>Source image</strong>: click the box, drag and drop a file, or paste with <code>Ctrl+V</code>. PNG, JPG, WEBP and SVG are supported.</li></ol>
+<ol data-l="vi"><li><strong>App Name</strong>: tên đầy đủ của ứng dụng, dùng cho <code>site.webmanifest</code> và tên file ZIP.</li><li><strong>Short Name</strong>: tên viết tắt, hiển thị dưới icon trên điện thoại.</li><li><strong>Ảnh gốc</strong>: bấm vào khung, kéo thả file hoặc dán bằng <code>Ctrl+V</code>. Hỗ trợ PNG, JPG, WEBP và SVG.</li></ol>
+<figure><a class="shot" href="images/02-upload.png" data-zoom><img src="images/02-upload.png" alt="Name entered and image uploaded" width="1600" height="900" loading="lazy"></a>
+<figcaption data-l="en">After uploading, the image appears in the crop box. Use “Upload another image” to replace it.</figcaption><figcaption data-l="vi">Sau khi tải lên, ảnh xuất hiện trong khung cắt. Bấm “Upload another image” để đổi ảnh.</figcaption></figure>
+<p class="note" data-l="en">Opaque images get their white background removed automatically. <strong>Remove all white areas</strong> also clears enclosed white areas inside the shape; turn it off to keep white parts of your logo.</p>
+<p class="note" data-l="vi">Ảnh không trong suốt được tự động xóa nền trắng. Hộp <strong>Remove all white areas</strong> xóa cả vùng trắng khép kín bên trong hình; tắt hộp này nếu muốn giữ các mảng trắng trong logo.</p>
+</section>
+
+<section>
+<h2 id="step-2"><span class="n">2</span><span data-l="en">Crop the logo</span><span data-l="vi">Cắt Logo</span></h2>
+<figure><a class="shot" href="images/03-crop-logo.png" data-zoom><img src="images/03-crop-logo.png" alt="Cropping the logo" width="1600" height="900" loading="lazy"></a></figure>
+<ol data-l="en"><li>Choose the <strong>Logo</strong> tab: free crop, automatically scaled down to at most 480×480.</li><li>Drag the frame edges to select the area. Scroll to zoom around the pointer; use rotate left/right and <strong>Reset</strong> when needed.</li><li>Click <strong>Apply this crop</strong>.</li></ol>
+<ol data-l="vi"><li>Chọn tab <strong>Logo</strong>: cắt tự do, tự thu nhỏ để tối đa 480×480.</li><li>Kéo các cạnh khung để chọn vùng. Cuộn chuột để zoom quanh điểm đang trỏ; dùng nút xoay trái/phải và <strong>Reset</strong> khi cần.</li><li>Bấm <strong>Apply this crop</strong>.</li></ol>
+<p data-l="en">The Result Preview now shows the logo on transparent, dark and white backgrounds.</p><p data-l="vi">Phần Result Preview bên phải hiển thị logo trên nền trong suốt, nền tối và nền trắng.</p>
+</section>
+
+<section>
+<h2 id="step-3"><span class="n">3</span><span data-l="en">Pick a color theme</span><span data-l="vi">Chọn bộ màu theme</span></h2>
+<figure><a class="shot" href="images/04-theme-picker.png" data-zoom><img src="images/04-theme-picker.png" alt="Theme Variable Picker" width="1600" height="900" loading="lazy"></a></figure>
+<p data-l="en">When you apply a crop in the Logo tab, colors are extracted from the logo automatically.</p><p data-l="vi">Khi áp dụng vùng cắt ở tab Logo, công cụ tự trích màu từ logo.</p>
+<ol data-l="en"><li><strong>Colors from logo</strong>: click a swatch to set it as <strong>Primary</strong>.</li><li>Token table (<code>--color-primary</code>, <code>--color-bg</code>, <code>--color-text</code>…): edit with the color picker or type a hex value.</li><li><strong>Change style</strong> cycles through 8 palettes for background, text and border. <strong>Reset</strong> extracts the palette again.</li></ol>
+<ol data-l="vi"><li><strong>Colors from logo</strong>: bấm một ô màu để đặt làm <strong>Primary</strong>.</li><li>Bảng token (<code>--color-primary</code>, <code>--color-bg</code>, <code>--color-text</code>…): sửa bằng ô chọn màu hoặc nhập mã hex.</li><li><strong>Change style</strong> đổi lần lượt qua 8 cách phối nền, chữ và viền. <strong>Reset</strong> trích lại bảng màu.</li></ol>
+<p data-l="en">Below the table: <strong>Preview</strong>, <strong>Copy CSS</strong> and <strong>Download theme-variables.css</strong>.</p><p data-l="vi">Cuối khối có ba nút: <strong>Preview</strong>, <strong>Copy CSS</strong> và <strong>Download theme-variables.css</strong>.</p>
+<p class="note" data-l="en">The palette is re-extracted only when you apply a crop in the Logo tab or click Reset. Manual edits will be overwritten.</p>
+<p class="note" data-l="vi">Bảng màu chỉ được trích lại khi áp dụng vùng cắt ở tab Logo hoặc bấm Reset. Phần đã chỉnh tay sẽ bị ghi đè.</p>
+</section>
+
+<section>
+<h2 id="step-4"><span class="n">4</span><span data-l="en">Crop the app icon</span><span data-l="vi">Cắt App Icon</span></h2>
+<figure><a class="shot" href="images/05-crop-icon.png" data-zoom><img src="images/05-crop-icon.png" alt="Cropping the app icon" width="1600" height="900" loading="lazy"></a></figure>
+<p data-l="en">App Icon and Favicon always export a <strong>square</strong> image.</p><p data-l="vi">App Icon và Favicon luôn xuất ảnh <strong>vuông</strong>.</p>
+<ol data-l="en"><li>Choose the <strong>App Icon</strong> tab.</li><li><strong>Crop ratio</strong>: <strong>Free</strong> or <strong>1:1</strong>. Switching from Free to 1:1 keeps the center of the old frame.</li><li><strong>Padding</strong>: space around the artwork, 0–40%.</li></ol>
+<ol data-l="vi"><li>Chọn tab <strong>App Icon</strong>.</li><li><strong>Crop ratio</strong>: <strong>Free</strong> hoặc <strong>1:1</strong>. Khi đổi từ Free sang 1:1, khung vuông giữ nguyên tâm của khung cũ.</li><li><strong>Padding</strong>: khoảng cách viền quanh hình, từ 0 đến 40%.</li></ol>
+<p data-l="en">Click <strong>Apply this crop</strong> to apply.</p><p data-l="vi">Bấm <strong>Apply this crop</strong> để áp dụng.</p>
+</section>
+
+<section>
+<h2 id="step-5"><span class="n">5</span><span data-l="en">Crop the favicon</span><span data-l="vi">Cắt Favicon</span></h2>
+<figure><a class="shot" href="images/06-crop-favicon.png" data-zoom><img src="images/06-crop-favicon.png" alt="Cropping the favicon" width="1600" height="900" loading="lazy"></a></figure>
+<p data-l="en">Choose the <strong>Favicon</strong> tab, adjust the frame and click <strong>Apply this crop</strong>. If you skip it, the App Icon (or Logo) image is used instead.</p>
+<p data-l="vi">Chọn tab <strong>Favicon</strong>, chỉnh khung rồi bấm <strong>Apply this crop</strong>. Nếu bỏ qua, công cụ dùng ảnh của tab App Icon (hoặc Logo).</p>
+</section>
+
+<section>
+<h2 id="step-6"><span class="n">6</span><span data-l="en">Preview the theme</span><span data-l="vi">Xem trước theme</span></h2>
+<figure><a class="shot" href="images/07-theme-preview.png" data-zoom><img src="images/07-theme-preview.png" alt="Live web preview of the theme" width="1600" height="900" loading="lazy"></a></figure>
+<p data-l="en">In the Theme Variable Picker, click <strong>Preview</strong> to see your palette on a sample web page (header, buttons, cards, stats, testimonial). Check the contrast, then close it and adjust colors if needed.</p>
+<p data-l="vi">Trong khối Theme Variable Picker, bấm <strong>Preview</strong> để xem bảng màu trên một trang web mẫu (header, nút, thẻ, thống kê, nhận xét). Kiểm tra độ tương phản rồi đóng lại và chỉnh màu nếu chưa ưng.</p>
+</section>
+
+<section>
+<h2 id="step-7"><span class="n">7</span><span data-l="en">Check the results</span><span data-l="vi">Kiểm tra kết quả</span></h2>
+<figure><a class="shot" href="images/08-result-preview.png" data-zoom><img src="images/08-result-preview.png" alt="Result preview of all assets" width="1600" height="900" loading="lazy"></a></figure>
+<ol data-l="en"><li><strong>Logo</strong>: transparent, white (<code>logo_white.png</code>), white background (<code>logo_white_bg.png</code>) and grayscale.</li><li><strong>App Icon</strong>: 320×320 and the matching variants.</li><li><strong>Favicon &amp; mobile icons</strong>: 16×16, 32×32, Apple Touch, Android 512 and App Store 1024.</li></ol>
+<ol data-l="vi"><li><strong>Logo</strong>: bản trong suốt, trắng (<code>logo_white.png</code>), nền trắng (<code>logo_white_bg.png</code>) và thang xám.</li><li><strong>App Icon</strong>: 320×320 cùng các biến thể tương ứng.</li><li><strong>Favicon và icon di động</strong>: 16×16, 32×32, Apple Touch, Android 512 và App Store 1024.</li></ol>
+</section>
+
+<section>
+<h2 id="step-8"><span class="n">8</span><span data-l="en">Download the ZIP</span><span data-l="vi">Tải về file ZIP</span></h2>
+<figure><a class="shot" href="images/09-download.png" data-zoom><img src="images/09-download.png" alt="Download button and additional icon sets" width="1600" height="900" loading="lazy"></a></figure>
+<ol data-l="en"><li>Click <strong>Download (.ZIP)</strong>. It is enabled after you apply at least one crop.</li><li><strong>Additional icon sets</strong>: toggle extra icons for <strong>Android</strong>, <strong>iOS</strong> and <strong>Web / PWA</strong> (the <code>icons/</code> folder in the ZIP).</li></ol>
+<ol data-l="vi"><li>Bấm <strong>Download (.ZIP)</strong>. Nút chỉ bật sau khi bạn đã áp dụng ít nhất một vùng cắt.</li><li><strong>Additional icon sets</strong>: bật hoặc tắt bộ icon thêm cho <strong>Android</strong>, <strong>iOS</strong>, <strong>Web / PWA</strong> (thư mục <code>icons/</code> trong ZIP).</li></ol>
+<p data-l="en">The file is named after your App Name, for example <code>pixel_studio_assets.zip</code>.</p><p data-l="vi">File tải về có tên theo App Name, ví dụ <code>pixel_studio_assets.zip</code>.</p>
+</section>
+
+<section>
+<h2 id="use"><span data-l="en">Use the ZIP in your project</span><span data-l="vi">Dùng file ZIP trong dự án</span></h2>
+<pre><code>pixel_studio_assets.zip
+├── favicon.ico            # 32×32 PNG with an .ico extension
+├── site.webmanifest       # app name, short name and icon list
+├── css/theme-variables.css
+├── images/                # logo/icon variants, favicons 16/32,
+│                          # android-chrome 192/512, apple-touch-icon, appstore-1024x1024
+├── icons/                 # optional: android/, ios/, web/
+├── index.html  preview.html  presentation.html   # sample pages</code></pre>
+<p data-l="en">Copy <code>favicon.ico</code>, <code>site.webmanifest</code> and <code>images/</code> to your site root, then add this to your <code>&lt;head&gt;</code>:</p>
+<p data-l="vi">Sao chép <code>favicon.ico</code>, <code>site.webmanifest</code> và thư mục <code>images/</code> vào thư mục gốc của site, rồi thêm vào <code>&lt;head&gt;</code>:</p>
+<pre><code>&lt;link rel="icon" href="/favicon.ico" sizes="any"&gt;
+&lt;link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png"&gt;
+&lt;link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png"&gt;
+&lt;link rel="apple-touch-icon" href="/images/apple-touch-icon.png"&gt;
+&lt;link rel="manifest" href="/site.webmanifest"&gt;
+&lt;link rel="stylesheet" href="/css/theme-variables.css"&gt;</code></pre>
+<p data-l="en">Then use the colors in CSS: <code>color: var(--color-primary);</code></p><p data-l="vi">Sau đó dùng biến màu trong CSS: <code>color: var(--color-primary);</code></p>
+</section>
+
+<section>
+<h2 id="faq"><span data-l="en">Tips and FAQ</span><span data-l="vi">Mẹo và câu hỏi thường gặp</span></h2>
+<ul data-l="en">
+<li><strong>Best source image?</strong> A square image with a white or transparent background, 1024 px or larger, for a sharp App Icon.</li>
+<li><strong>Why does the App Store icon have a white background?</strong> The App Store does not accept transparent images.</li>
+<li><strong>Is my image uploaded anywhere?</strong> No. Everything is processed in your browser.</li>
+<li><strong>Can I download without cropping the logo?</strong> Yes, as long as you applied at least one crop. Tabs you skipped reuse another tab's image.</li>
+<li><strong>Vietnamese interface?</strong> Add <code>?lang=vi</code> to the tool URL.</li></ul>
+<ul data-l="vi">
+<li><strong>Ảnh gốc nên thế nào?</strong> Ảnh vuông, nền trắng hoặc trong suốt, từ 1024 px trở lên để App Icon sắc nét.</li>
+<li><strong>Vì sao icon App Store có nền trắng?</strong> App Store không nhận ảnh trong suốt.</li>
+<li><strong>Ảnh của tôi có bị gửi đi đâu không?</strong> Không. Mọi xử lý diễn ra trong trình duyệt của bạn.</li>
+<li><strong>Chưa cắt Logo thì có tải được không?</strong> Có, miễn là đã áp dụng ít nhất một vùng cắt. Tab nào chưa cắt sẽ dùng ảnh của tab khác.</li>
+<li><strong>Giao diện tiếng Việt?</strong> Thêm <code>?lang=vi</code> vào URL của công cụ.</li></ul>
+<figure><a class="shot" href="images/10-vietnamese.png" data-zoom><img src="images/10-vietnamese.png" alt="Vietnamese interface" width="1600" height="900" loading="lazy"></a>
+<figcaption data-l="en">Vietnamese interface (<code>?lang=vi</code>).</figcaption><figcaption data-l="vi">Giao diện tiếng Việt (<code>?lang=vi</code>).</figcaption></figure>
+</section>
+</main>
+
+<footer><div class="in">© 2025-2026 <a href="https://opentools.web.app" target="_blank" rel="noopener">Open Tools</a>. <span data-l="en">All rights reserved.</span><span data-l="vi">Bảo lưu mọi quyền.</span>
+<span class="sep" aria-hidden="true">·</span><a href="https://opentools.web.app/terms" target="_blank" rel="noopener"><span data-l="en">Terms of Use</span><span data-l="vi">Điều khoản sử dụng</span></a>
+<span class="sep" aria-hidden="true">·</span><a href="https://opentools.web.app/privacy" target="_blank" rel="noopener"><span data-l="en">Privacy Policy</span><span data-l="vi">Chính sách quyền riêng tư</span></a></div></footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
+<div class="lb-top"><span id="lbCount"></span><div class="tools">
+<button type="button" class="lb-btn" id="lbPrev" aria-label="Previous">&#8249;</button>
+<button type="button" class="lb-btn" id="lbNext" aria-label="Next">&#8250;</button>
+<button type="button" class="lb-btn" id="lbZoom"><span data-l="en">Zoom</span><span data-l="vi">Phóng to</span></button>
+<button type="button" class="lb-btn" id="lbClose" aria-label="Close">&#10005;</button></div></div>
+<div class="lb-stage" id="lbStage"><img id="lbImg" alt=""></div>
+<div class="lb-cap" id="lbCap"></div>
+</div>
+
+<script>
+(function(){
+var h=document.documentElement,btn=document.getElementById('langBtn'),menu=document.getElementById('langMenu'),flag=document.getElementById('langFlag'),
+opts=menu.querySelectorAll('button[data-set]'),K='ba_lang',F={en:'/assets/flags/flag-us.svg',vi:'/assets/flags/flag-vn.svg'},
+T={en:'How to Use Brand Assets Generator - Step-by-Step Guide',vi:'Hướng dẫn sử dụng Brand Assets Generator'};
+function openMenu(v){menu.hidden=!v;btn.setAttribute('aria-expanded',v)}
+function setLang(l){h.lang=l;flag.src=F[l];document.title=T[l];
+ opts.forEach(function(x){x.setAttribute('aria-checked',x.dataset.set===l)});
+ var q=l==='vi'?'?lang=vi':'';document.getElementById('openTool').href='/'+q;
+ try{localStorage.setItem(K,l)}catch(e){}}
+var l=new URLSearchParams(location.search).get('lang');if(l!=='vi'&&l!=='en')l='';
+if(!l){try{l=localStorage.getItem(K)||''}catch(e){}}
+if(!l)l=/^vi/i.test(navigator.language||'')?'vi':'en';setLang(l);
+btn.addEventListener('click',function(e){e.stopPropagation();openMenu(menu.hidden)});
+opts.forEach(function(x){x.addEventListener('click',function(){setLang(x.dataset.set);openMenu(false);btn.focus()})});
+document.addEventListener('click',function(e){if(!menu.contains(e.target))openMenu(false)});
+
+/* lightbox */
+var links=[].slice.call(document.querySelectorAll('a[data-zoom]')),lb=document.getElementById('lb'),img=document.getElementById('lbImg'),
+stage=document.getElementById('lbStage'),cap=document.getElementById('lbCap'),count=document.getElementById('lbCount'),idx=0,lastFocus=null;
+function show(i){idx=(i+links.length)%links.length;var a=links[idx],im=a.querySelector('img');img.src=a.getAttribute('href');img.alt=im.alt;
+ cap.textContent=im.alt;count.textContent=(idx+1)+' / '+links.length;stage.classList.remove('zoomed');stage.scrollTo(0,0)}
+function open(i){lastFocus=document.activeElement;show(i);lb.hidden=false;document.body.style.overflow='hidden';document.getElementById('lbClose').focus()}
+function close(){lb.hidden=true;document.body.style.overflow='';if(lastFocus)lastFocus.focus()}
+function toggle(){stage.classList.toggle('zoomed')}
+links.forEach(function(a,i){a.addEventListener('click',function(e){e.preventDefault();open(i)})});
+document.getElementById('lbClose').addEventListener('click',close);
+document.getElementById('lbPrev').addEventListener('click',function(){show(idx-1)});
+document.getElementById('lbNext').addEventListener('click',function(){show(idx+1)});
+document.getElementById('lbZoom').addEventListener('click',toggle);
+img.addEventListener('click',toggle);
+stage.addEventListener('click',function(e){if(e.target===stage)close()});
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'){if(!menu.hidden){openMenu(false);btn.focus()}else if(!lb.hidden)close();return}
+ if(lb.hidden)return;
+ if(e.key==='ArrowLeft')show(idx-1);else if(e.key==='ArrowRight')show(idx+1);else if(e.key==='+'||e.key==='='||e.key==='z')toggle()});
+})();
+</script>
+</body>
+</html>

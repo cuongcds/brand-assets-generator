@@ -15,7 +15,7 @@ Live: <https://brand-assets-generator.web.app> · Part of [Open Tools](https://o
 - One-click **ZIP**: `images/`, `favicon.ico`, `site.webmanifest`, `css/theme-variables.css`, sample pages, and optional Android / iOS / Web icon sets.
 - English and Vietnamese UI (`?lang=vi`).
 
-See [GUIDE.md](GUIDE.md) for the step-by-step user guide (Vietnamese).
+See the [online guide](https://brand-assets-generator.web.app/guide/) (EN/VI, source in [guide/](guide/)) or [guide/HUONG-DAN.md](guide/HUONG-DAN.md) (Vietnamese, Markdown), and [GUIDE.md](GUIDE.md) for the short usage notes.
 
 ## Project structure
 
@@ -27,6 +27,8 @@ src/                  Source modules (main, i18n, theme-picker, platform-icons, 
 scripts/build.js      Concatenates and minifies src/ into processor*.js
 css/                  Styles and theme variables
 assets/               Media: og-image.png, app_icon.png, icons/ (favicons, manifest)
+guide/                Illustrated EN/VI guide page (served at /guide/) with screenshots
+docs/promo/           Intro video and YouTube upload info (not deployed)
 banner.png            Tool banner (referenced by info.json for Open Tools import)
 favicon.ico           Served from the site root
 firebase.json         Firebase Hosting config

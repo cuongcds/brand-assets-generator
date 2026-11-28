@@ -11,11 +11,12 @@
       "package.json",
       "package-lock.json",
       "processor.js",
-      "*.md",
+      "**/*.md",
       "*.zip",
       "info.json",
       "banner.png",
       "assets/app_icon.png",
+      "docs/**",
       ".git/**",
       "**/.*/**"
     ]
