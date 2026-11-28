@@ -79,11 +79,21 @@
     <header class="ag-bg-primary shadow-md">
         <div class="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <i class="fa-solid fa-shapes text-2xl ag-text-on-primary-muted"></i>
+                <a href="/" aria-label="Brand Assets Generator"><img src="/assets/icons/apple-touch-icon.png" alt="" width="32" height="32" class="h-8 w-8 shrink-0 rounded-lg"></a>
                 <h1 class="text-xl font-bold tracking-wide" data-i18n="header.h1">Brand Assets Generator</h1>
             </div>
             <div class="flex items-center gap-3">
-                <span class="text-xs ag-bg-secondary px-2.5 py-1 rounded-full font-medium" data-i18n="header.badge">Web Utility Tool</span>
+                <div class="ag-lang">
+                    <button type="button" id="agLangBtn" class="ag-lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="agLangMenu" aria-label="Language">
+                        <img id="agLangFlag" class="ag-flag" src="/assets/flags/flag-us.svg" alt="" width="24" height="16">
+                        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
+                    </button>
+                    <ul id="agLangMenu" class="ag-lang-menu" role="listbox" hidden>
+                        <li role="none"><button type="button" role="option" data-lang="en" aria-checked="false"><img class="ag-flag" src="/assets/flags/flag-us.svg" alt="" width="24" height="16"><span>English</span><svg class="ag-check" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></li>
+                        <li role="none"><button type="button" role="option" data-lang="vi" aria-checked="false"><img class="ag-flag" src="/assets/flags/flag-vn.svg" alt="" width="24" height="16"><span>Tiếng Việt</span><svg class="ag-check" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></li>
+                    </ul>
+                </div>
+                <span class="hidden sm:inline-block text-xs ag-bg-secondary px-2.5 py-1 rounded-full font-medium" data-i18n="header.badge">Web Utility Tool</span>
                 <a href="https://github.com/cuongcds/brand-assets-generator" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub repository" class="ag-text-on-primary-muted hover:opacity-80 transition"><i class="fa-brands fa-github text-2xl" aria-hidden="true"></i></a>
             </div>
         </div>
@@ -384,6 +394,7 @@
     <footer class="mt-auto border-t ag-border">
         <div class="max-w-7xl mx-auto px-4 py-2 text-center text-xs ag-text-muted">
             © 2025-2026 <a href="https://opentools.web.app" target="_blank" rel="noopener" class="ag-text-primary hover:underline">Open Tools</a>. <span data-i18n="footer.rights">All rights reserved.</span>
+            <span class="mx-1" aria-hidden="true">·</span><a id="guideLink" href="/guide/" class="ag-text-primary hover:underline" data-i18n="footer.guide">Guide</a>
             <span class="mx-1" aria-hidden="true">·</span><a href="https://opentools.web.app/terms" target="_blank" rel="noopener" class="ag-text-primary hover:underline" data-i18n="footer.terms">Terms of Use</a>
             <span class="mx-1" aria-hidden="true">·</span><a href="https://opentools.web.app/privacy" target="_blank" rel="noopener" class="ag-text-primary hover:underline" data-i18n="footer.privacy">Privacy Policy</a>
         </div>

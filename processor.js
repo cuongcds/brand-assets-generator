@@ -6,6 +6,7 @@ const MESSAGES = {
         'header.h1': 'Brand Assets Generator',
         'header.badge': 'Web Utility Tool',
         'footer.rights': 'All rights reserved.',
+        'footer.guide': 'Guide',
         'footer.terms': 'Terms of Use',
         'footer.privacy': 'Privacy Policy',
         'close': 'Close',
@@ -135,6 +136,7 @@ const MESSAGES = {
         'header.h1': 'Brand Assets Generator',
         'header.badge': 'Công cụ web',
         'footer.rights': 'Bảo lưu mọi quyền.',
+        'footer.guide': 'Hướng dẫn',
         'footer.terms': 'Điều khoản sử dụng',
         'footer.privacy': 'Chính sách quyền riêng tư',
         'close': 'Đóng',
@@ -261,9 +263,39 @@ const MESSAGES = {
     }
 };
 
-// Without ?lang the browser language is ignored and English is used
-const requestedLang = new URLSearchParams(location.search).get('lang');
-ToolUI.i18n.init(requestedLang ? MESSAGES : { en: MESSAGES.en });
+// Language switcher. Initial language: ?lang= > saved choice > browser language (English fallback).
+ToolUI.i18n.init(MESSAGES);
+(function () {
+    const KEY = 'ba_lang';
+    const btn = document.getElementById('agLangBtn');
+    const menu = document.getElementById('agLangMenu');
+    const flag = document.getElementById('agLangFlag');
+    const guide = document.getElementById('guideLink');
+    const FLAGS = { en: '/assets/flags/flag-us.svg', vi: '/assets/flags/flag-vn.svg' };
+    const valid = (l) => (l === 'en' || l === 'vi' ? l : '');
+
+    function setLang(lang, persist) {
+        ToolUI.i18n.lang = lang;
+        ToolUI.i18n.apply();
+        if (flag) flag.src = FLAGS[lang];
+        if (menu) menu.querySelectorAll('button[data-lang]').forEach((b) => b.setAttribute('aria-checked', b.dataset.lang === lang));
+        if (guide) guide.href = '/guide/' + (lang === 'vi' ? '?lang=vi' : '');
+        const url = new URL(location.href);
+        if (url.searchParams.has('lang')) { url.searchParams.set('lang', lang); history.replaceState(null, '', url); }
+        if (persist) { try { localStorage.setItem(KEY, lang); } catch (e) { /* storage unavailable */ } }
+    }
+    function toggle(open) { if (menu) { menu.hidden = !open; btn.setAttribute('aria-expanded', open); } }
+
+    let saved = '';
+    try { saved = valid(localStorage.getItem(KEY)); } catch (e) { /* storage unavailable */ }
+    setLang(valid(new URLSearchParams(location.search).get('lang')) || saved || (/^vi/i.test(navigator.language || '') ? 'vi' : 'en'), false);
+
+    if (!btn || !menu) return;
+    btn.addEventListener('click', (e) => { e.stopPropagation(); toggle(menu.hidden); });
+    menu.querySelectorAll('button[data-lang]').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang, true); toggle(false); btn.focus(); }));
+    document.addEventListener('click', (e) => { if (!menu.contains(e.target)) toggle(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { toggle(false); btn.focus(); } });
+})();
 
 // ---- main.js ----
 // Global Variables
