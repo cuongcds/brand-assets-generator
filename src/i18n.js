@@ -5,6 +5,8 @@ const MESSAGES = {
         'header.h1': 'Brand Assets Generator',
         'header.badge': 'Web Utility Tool',
         'footer.rights': 'All rights reserved.',
+        'footer.terms': 'Terms of Use',
+        'footer.privacy': 'Privacy Policy',
         'close': 'Close',
         'reset': 'Reset',
 
@@ -132,6 +134,8 @@ const MESSAGES = {
         'header.h1': 'Brand Assets Generator',
         'header.badge': 'Công cụ web',
         'footer.rights': 'Bảo lưu mọi quyền.',
+        'footer.terms': 'Điều khoản sử dụng',
+        'footer.privacy': 'Chính sách quyền riêng tư',
         'close': 'Đóng',
         'reset': 'Đặt lại',
 
