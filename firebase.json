@@ -15,6 +15,7 @@
       "*.zip",
       "info.json",
       "banner.png",
+      "app_icon.png",
       ".git/**",
       "**/.*/**"
     ]
