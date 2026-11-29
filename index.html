@@ -81,7 +81,7 @@
         <div class="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between">
             <div class="flex items-center space-x-3">
                 <a href="/" aria-label="Brand Assets Generator"><img src="/assets/icons/apple-touch-icon.png" alt="" width="32" height="32" class="h-8 w-8 shrink-0 rounded-lg"></a>
-                <h1 class="text-xl font-bold tracking-wide"><span id="appName_h1" data-i18n="header.h1">Brand Assets Generator</span> <span id="appVersion" class="ml-1 px-2 py-0.5 text-xs font-semibold tracking-normal rounded-full border border-white/50 bg-white/15 align-middle whitespace-nowrap">v1.1.2</span></h1>
+                <h1 class="text-xl font-bold tracking-wide"><span id="appName_h1" data-i18n="header.h1">Brand Assets Generator</span> <span id="appVersion" class="ag-version ml-1 px-2 py-0.5 text-xs font-semibold tracking-normal rounded-full align-middle whitespace-nowrap">v1.1.2</span></h1>
             </div>
             <div class="flex items-center gap-3">
                 <div class="ag-lang">
@@ -104,22 +104,22 @@
     <nav id="stepper" aria-label="Progress" data-i18n-aria-label="b1.nav" class="max-w-7xl mx-auto px-4 pt-3 w-full">
         <ol class="flex items-center">
             <li data-step="image" data-state="todo" class="step-item">
-                <button type="button" data-target="step1Card" class="step-btn" title="Image" aria-label="Image" data-i18n-title="b1.image" data-i18n-aria-label="b1.image">
+                <button type="button" data-target="step1Card" class="step-btn" title="Image" data-i18n-title="b1.image">
                     <span class="step-dot" aria-hidden="true">1</span><span class="step-label" data-i18n="b1.image">Image</span>
                 </button><span class="step-line" aria-hidden="true"></span>
             </li>
             <li data-step="crop" data-state="todo" class="step-item">
-                <button type="button" data-target="crop" class="step-btn" title="Crop" aria-label="Crop" data-i18n-title="b1.crop" data-i18n-aria-label="b1.crop">
+                <button type="button" data-target="crop" class="step-btn" title="Crop" data-i18n-title="b1.crop">
                     <span class="step-dot" aria-hidden="true">2</span><span class="step-label" data-i18n="b1.crop">Crop</span>
                 </button><span class="step-line" aria-hidden="true"></span>
             </li>
             <li data-step="theme" data-state="todo" class="step-item">
-                <button type="button" data-target="themeCard" class="step-btn" title="Theme" aria-label="Theme" data-i18n-title="b1.theme" data-i18n-aria-label="b1.theme">
+                <button type="button" data-target="themeCard" class="step-btn" title="Theme" data-i18n-title="b1.theme">
                     <span class="step-dot" aria-hidden="true">3</span><span class="step-label" data-i18n="b1.theme">Theme</span>
                 </button><span class="step-line" aria-hidden="true"></span>
             </li>
             <li data-step="download" data-state="todo" class="step-item">
-                <button type="button" data-target="resultCard" class="step-btn" title="Download" aria-label="Download" data-i18n-title="b1.download" data-i18n-aria-label="b1.download">
+                <button type="button" data-target="resultCard" class="step-btn" title="Download" data-i18n-title="b1.download">
                     <span class="step-dot" aria-hidden="true">4</span><span class="step-label" data-i18n="b1.download">Download</span>
                 </button>
             </li>
@@ -161,11 +161,11 @@
                         </button>
                     </div>
                     <div id="srcImagePane" role="tabpanel" aria-labelledby="srcTabImage">
-                    <label id="dropZone" tabindex="0" role="button" class="flex flex-col items-center justify-center border-2 border-dashed ag-border-input ag-hover-border-primary ag-bg-muted-soft hover:bg-slate-100/50 rounded-lg p-3 cursor-pointer transition">
+                    <label id="dropZone" class="flex flex-col items-center justify-center border-2 border-dashed ag-border-input ag-hover-border-primary ag-bg-muted-soft hover:bg-slate-100/50 rounded-lg p-3 cursor-pointer transition">
                         <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 mb-1"></i>
                         <span class="text-sm font-medium text-slate-600" data-i18n="s1.drop">Click to choose, drag and drop, or paste (Ctrl+V) an image here</span>
-                        <span class="text-xs text-slate-400 mt-1" data-i18n="s1.formats">Supports PNG, JPG, WEBP, SVG</span>
-                        <input type="file" id="imageInput" accept="image/*" class="hidden">
+                        <span class="text-xs ag-text-muted mt-1" data-i18n="s1.formats">Supports PNG, JPG, WEBP, SVG</span>
+                        <input type="file" id="imageInput" accept="image/*" class="sr-only">
                     </label>
                     <div id="sampleRow" class="mt-2 text-center">
                         <p id="privacyNote" class="text-xs ag-text-muted mb-1"><i class="fa-solid fa-lock mr-1" aria-hidden="true"></i><span data-i18n="e4.privacy">Images are processed in your browser and never uploaded.</span></p>
@@ -409,7 +409,7 @@
                                 <i class="fa-solid fa-xmark text-xs text-slate-400 ml-1" aria-hidden="true"></i>
                             </div>
                         </div>
-                        <div class="bg-white px-3 py-1.5 text-xs text-slate-400 border-t border-slate-200"><i class="fa-solid fa-lock mr-1.5" aria-hidden="true"></i>example.com</div>
+                        <div class="bg-white px-3 py-1.5 text-xs ag-text-muted border-t border-slate-200"><i class="fa-solid fa-lock mr-1.5" aria-hidden="true"></i>example.com</div>
                     </div>
 
                     <div id="ctxDevices" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -458,19 +458,19 @@
                     <div class="border ag-border rounded-lg p-2 ag-bg-muted-faint">
                         <div class="text-xs font-bold ag-text-muted uppercase tracking-wider mb-1 flex justify-between">
                             <span data-i18n="s4.logo">1. Logo (Free crop)</span>
-                            <span class="text-slate-400 font-normal" data-i18n="e1.variants">Transparent / White / White BG</span>
+                            <span class="ag-text-muted font-normal" data-i18n="e1.variants">Transparent / White / White BG</span>
                         </div>
                         <div class="grid grid-cols-3 gap-2">
                             <div class="checkerboard border rounded p-2 flex flex-col items-center justify-center h-[86px] relative overflow-hidden">
-                                <img id="preview_logo" class="max-h-full max-w-full object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100' rx='8'/></svg>">
+                                <img id="preview_logo" alt="" class="max-h-full max-w-full object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100' rx='8'/></svg>">
                                 <span class="absolute bottom-1 right-1 max-w-[calc(100%-0.5rem)] text-right leading-tight break-all text-[9px] bg-slate-800/70 text-white px-1 rounded">logo.png</span>
                             </div>
                             <div class="bg-slate-700 border rounded p-2 flex flex-col items-center justify-center h-[86px] relative overflow-hidden">
-                                <img id="preview_logo_whitescale" class="max-h-full max-w-full object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100' rx='8'/></svg>">
+                                <img id="preview_logo_whitescale" alt="" class="max-h-full max-w-full object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100' rx='8'/></svg>">
                                 <span class="absolute bottom-1 right-1 max-w-[calc(100%-0.5rem)] text-right leading-tight break-all text-[9px] bg-slate-800/70 text-white px-1 rounded">logo_white.png</span>
                             </div>
                             <div class="bg-white border rounded p-2 flex flex-col items-center justify-center h-[86px] relative overflow-hidden">
-                                <img id="preview_logo_white" class="max-h-full max-w-full object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100' rx='8'/></svg>">
+                                <img id="preview_logo_white" alt="" class="max-h-full max-w-full object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100' rx='8'/></svg>">
                                 <span class="absolute bottom-1 right-1 max-w-[calc(100%-0.5rem)] text-right leading-tight break-all text-[9px] bg-slate-800/70 text-white px-1 rounded">logo_white_bg.png</span>
                             </div>
                         </div>
@@ -480,19 +480,19 @@
                     <div class="border ag-border rounded-lg p-2 ag-bg-muted-faint">
                         <div class="text-xs font-bold ag-text-muted uppercase tracking-wider mb-1 flex justify-between">
                             <span data-i18n="s4.icon">2. App Icon (1:1 ratio)</span>
-                            <span class="text-slate-400 font-normal" data-i18n="e1.variants">Transparent / White / White BG</span>
+                            <span class="ag-text-muted font-normal" data-i18n="e1.variants">Transparent / White / White BG</span>
                         </div>
                         <div class="grid grid-cols-3 gap-2">
                             <div class="checkerboard border rounded p-2 flex flex-col items-center justify-center h-[86px] relative overflow-hidden">
-                                <img id="preview_icon" class="h-[58px] w-[58px] object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
+                                <img id="preview_icon" alt="" class="h-[58px] w-[58px] object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
                                 <span class="absolute bottom-1 right-1 max-w-[calc(100%-0.5rem)] text-right leading-tight break-all text-[9px] bg-slate-800/70 text-white px-1 rounded">icon.png</span>
                             </div>
                             <div class="bg-slate-700 border rounded p-2 flex flex-col items-center justify-center h-[86px] relative overflow-hidden">
-                                <img id="preview_icon_whitescale" class="h-[58px] w-[58px] object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
+                                <img id="preview_icon_whitescale" alt="" class="h-[58px] w-[58px] object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
                                 <span class="absolute bottom-1 right-1 max-w-[calc(100%-0.5rem)] text-right leading-tight break-all text-[9px] bg-slate-800/70 text-white px-1 rounded">icon_white.png</span>
                             </div>
                             <div class="bg-white border rounded p-2 flex flex-col items-center justify-center h-[86px] relative overflow-hidden">
-                                <img id="preview_icon_white" class="h-[58px] w-[58px] object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
+                                <img id="preview_icon_white" alt="" class="h-[58px] w-[58px] object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
                                 <span class="absolute bottom-1 right-1 max-w-[calc(100%-0.5rem)] text-right leading-tight break-all text-[9px] bg-slate-800/70 text-white px-1 rounded">icon_white_bg.png</span>
                             </div>
                         </div>
@@ -505,23 +505,23 @@
                         </div>
                         <div class="flex items-center gap-4 bg-white border rounded p-3">
                             <div class="flex flex-col items-center">
-                                <img id="preview_favicon16" class="w-4 h-4 object-contain mb-1" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23cbd5e1'><rect width='16' height='16'/></svg>">
+                                <img id="preview_favicon16" alt="" class="w-4 h-4 object-contain mb-1" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23cbd5e1'><rect width='16' height='16'/></svg>">
                                 <span class="text-[10px] ag-text-muted">16x16</span>
                             </div>
                             <div class="flex flex-col items-center">
-                                <img id="preview_favicon" class="w-8 h-8 object-contain mb-1" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='%23cbd5e1'><rect width='32' height='32'/></svg>">
+                                <img id="preview_favicon" alt="" class="w-8 h-8 object-contain mb-1" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='%23cbd5e1'><rect width='32' height='32'/></svg>">
                                 <span class="text-[10px] ag-text-muted">32x32</span>
                             </div>
                             <div class="flex flex-col items-center">
-                                <img id="preview_apple" class="w-12 h-12 rounded-lg object-contain mb-1 border" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%23cbd5e1'><rect width='180' height='180'/></svg>">
+                                <img id="preview_apple" alt="" class="w-12 h-12 rounded-lg object-contain mb-1 border" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%23cbd5e1'><rect width='180' height='180'/></svg>">
                                 <span class="text-[10px] ag-text-muted">Apple Touch</span>
                             </div>
                             <div class="flex flex-col items-center">
-                                <img id="preview_android" class="w-14 h-14 rounded-lg object-contain mb-1 border" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='512' height='512' fill='%23cbd5e1'><rect width='512' height='512'/></svg>">
+                                <img id="preview_android" alt="" class="w-14 h-14 rounded-lg object-contain mb-1 border" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='512' height='512' fill='%23cbd5e1'><rect width='512' height='512'/></svg>">
                                 <span class="text-[10px] ag-text-muted">Android 512</span>
                             </div>
                             <div class="flex flex-col items-center">
-                                <img id="preview_appstore" class="w-14 h-14 rounded-lg object-contain mb-1 border" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1024' height='1024' fill='%23cbd5e1'><rect width='1024' height='1024'/></svg>">
+                                <img id="preview_appstore" alt="" class="w-14 h-14 rounded-lg object-contain mb-1 border" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1024' height='1024' fill='%23cbd5e1'><rect width='1024' height='1024'/></svg>">
                                 <span class="text-[10px] ag-text-muted">App Store 1024</span>
                             </div>
                         </div>
@@ -531,15 +531,15 @@
                     <div class="border ag-border rounded-lg p-2 ag-bg-muted-faint">
                         <div class="text-xs font-bold ag-text-muted uppercase tracking-wider mb-1 flex justify-between">
                             <span data-i18n="e1.gray">4. Grayscale</span>
-                            <span class="text-slate-400 font-normal" data-i18n="e1.gray_sub">Logo + Icon</span>
+                            <span class="ag-text-muted font-normal" data-i18n="e1.gray_sub">Logo + Icon</span>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div class="checkerboard border rounded p-2 flex flex-col items-center justify-center h-[86px] relative overflow-hidden">
-                                <img id="preview_logo_gray" class="max-h-full max-w-full object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100' rx='8'/></svg>">
+                                <img id="preview_logo_gray" alt="" class="max-h-full max-w-full object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100' rx='8'/></svg>">
                                 <span class="absolute bottom-1 right-1 max-w-[calc(100%-0.5rem)] text-right leading-tight break-all text-[9px] bg-slate-800/70 text-white px-1 rounded">logo_grayscale.png</span>
                             </div>
                             <div class="checkerboard border rounded p-2 flex flex-col items-center justify-center h-[86px] relative overflow-hidden">
-                                <img id="preview_icon_gray" class="h-[58px] w-[58px] object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
+                                <img id="preview_icon_gray" alt="" class="h-[58px] w-[58px] object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>">
                                 <span class="absolute bottom-1 right-1 max-w-[calc(100%-0.5rem)] text-right leading-tight break-all text-[9px] bg-slate-800/70 text-white px-1 rounded">icon_grayscale.png</span>
                             </div>
                         </div>
@@ -624,7 +624,7 @@
                 </div>
             </div>
             <div class="p-5 space-y-5" style="background-color: var(--color-bg); color: var(--color-text);">
-                <header id="tpHeader" class="sticky top-0 z-10 p-4 rounded-lg shadow-sm border ag-border ag-card flex items-center justify-between">
+                <div id="tpHeader" class="sticky top-0 z-10 p-4 rounded-lg shadow-sm border ag-border ag-card flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <div class="tp-logo tp-logo-sm rounded-lg flex items-center justify-center font-bold text-sm overflow-hidden ag-bg-primary">W</div>
                     </div>
@@ -632,7 +632,7 @@
                         <a href="#tp-home" data-tp-target="tp-home" class="active" aria-current="page" data-i18n="pv.nav.home">Home</a><a href="#tp-features" data-tp-target="tp-features" data-i18n="pv.nav.features">Features</a><a href="#tp-reviews" data-tp-target="tp-reviews" data-i18n="pv.nav.reviews">Reviews</a><a href="#tp-contact" data-tp-target="tp-contact" data-i18n="pv.nav.contact">Contact</a>
                     </nav>
                     <button type="button" data-tp-target="tp-contact" class="px-3.5 py-1.5 text-xs font-semibold rounded-md ag-bg-primary" data-i18n="pv.login">Log in</button>
-                </header>
+                </div>
 
                 <div id="tp-home" class="p-6 rounded-xl text-center space-y-3 border ag-border ag-card">
                     <span class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ag-bg-secondary" data-i18n="pv.badge">System Design 2026</span>
@@ -729,7 +729,7 @@
                 </div>
 
                 <!-- Footer -->
-                <footer class="p-5 rounded-xl ag-bg-muted border ag-border space-y-4">
+                <div class="p-5 rounded-xl ag-bg-muted border ag-border space-y-4">
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                         <div class="col-span-2 space-y-2">
                             <div class="flex items-center gap-2">
@@ -760,7 +760,7 @@
                         <span>© 2026 <span class="tp-app-name">My App</span>. <span data-i18n="footer.rights">All rights reserved.</span></span>
                         <span class="flex gap-3"><a href="#" data-i18n="pv.foot.terms">Terms</a><a href="#" data-i18n="pv.foot.privacy">Privacy</a></span>
                     </div>
-                </footer>
+                </div>
             </div>
         </div>
     </div>

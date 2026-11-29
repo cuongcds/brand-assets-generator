@@ -32,8 +32,13 @@ with open_page() as pg:
 
     # clicking a step scrolls to its section
     pg.evaluate("window.scrollTo(0, 0)")
-    pg.click("#stepper [data-step=theme] .step-btn"); pg.wait_for_timeout(900)
-    check(pg.evaluate("(() => { const t = document.getElementById('themeCard').getBoundingClientRect().top; const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2; return Math.abs(t) < 40 || (atEnd && t > 0 && t < innerHeight); })()"), "theme step scrolls to the theme card (or as far as the page allows)")
+    pg.click("#stepper [data-step=theme] .step-btn")
+    SCROLLED = "(() => { const t = document.getElementById('themeCard').getBoundingClientRect().top; const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2; return Math.abs(t) < 40 || (atEnd && t > 0 && t < innerHeight); })()"
+    try:
+        pg.wait_for_function(SCROLLED, timeout=5000)   # smooth scrolling can be slow on a busy machine
+    except Exception:
+        pass
+    check(pg.evaluate(SCROLLED), "theme step scrolls to the theme card (or as far as the page allows)")
     pg.click("#stepper [data-step=image] .step-btn"); pg.wait_for_timeout(900)
     check(pg.evaluate("document.getElementById('step1Card').getBoundingClientRect().top < 120"), "image step scrolls back up")
 
@@ -51,10 +56,12 @@ with open_page() as pg:
     check(states(pg)[2] == "done", "editing the theme marks it done")
 
 with open_page(lang="vi") as pg:
-    check(pg.inner_text("#stepper [data-step=image] .step-label").strip() == "Ảnh" and pg.get_attribute("#stepper [data-step=download] .step-btn", "aria-label") == "Tải về", "VI labels")
+    check(pg.inner_text("#stepper [data-step=image] .step-label").strip() == "Ảnh" and pg.text_content("#stepper [data-step=download] .step-label").strip() == "Tải về", "VI labels")
+    check(pg.get_attribute("#stepper [data-step=download] .step-btn", "aria-label") is None, "the button is named by its visible text")
 
 with open_page(viewport=(375, 800)) as pg:
     check(pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "stepper fits at 375px")
-    vis = pg.evaluate("[...document.querySelectorAll('#stepper .step-label')].map(e => getComputedStyle(e).display !== 'none')")
+    vis = pg.evaluate("[...document.querySelectorAll('#stepper .step-label')].map(e => e.getBoundingClientRect().width > 4)")
     check(vis == [True, False, False, False], f"only the current label shows on mobile {vis}")
+    check(pg.evaluate("[...document.querySelectorAll('#stepper .step-label')].every(e => e.textContent.trim().length > 0)"), "hidden labels stay in the DOM for screen readers")
     check(pg.evaluate("getComputedStyle(document.querySelector('main > section:last-child')).position") != "sticky", "result column is not sticky on mobile")

@@ -778,6 +778,7 @@ function refreshThemePreview() {
         if (dataUrl) {
             logo.innerHTML = '';
             const img = document.createElement('img');
+            img.alt = '';
             img.src = dataUrl;
             logo.appendChild(img);
             logo.classList.remove('ag-bg-primary', 'tp-fallback');

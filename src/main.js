@@ -374,14 +374,6 @@ document.getElementById('cropPanel').addEventListener('keydown', (e) => {
     }
 });
 
-// The drop zone behaves like a button for keyboard users
-dropZone.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        imageInput.click();
-    }
-});
-
 // The crop as a rectangle in source-image pixels (null while the cropper is not ready)
 function naturalCropData() {
     try { return cropper && cropper.ready ? cropper.getData(true) : null; } catch (e) { return null; }

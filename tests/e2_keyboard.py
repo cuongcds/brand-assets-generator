@@ -30,10 +30,11 @@ with open_page() as pg:
     # ---- drop zone with the keyboard
     chooser = []
     pg.on("filechooser", lambda fc: chooser.append(fc))
-    pg.focus("#dropZone"); pg.keyboard.press("Enter"); pg.wait_for_timeout(800)
-    check(len(chooser) == 1, "Enter on the drop zone opens the file chooser")
+    pg.focus("#imageInput"); pg.keyboard.press("Enter"); pg.wait_for_timeout(800)
+    check(len(chooser) == 1, "Enter on the focused file input opens the file chooser")
     pg.keyboard.press("Space"); pg.wait_for_timeout(800)
     check(len(chooser) == 2, "Space opens it too")
+    check(pg.evaluate("getComputedStyle(document.getElementById('dropZone')).outlineStyle") != "none" and pg.evaluate("document.getElementById('dropZone').matches(':focus-within')"), "the drop zone shows focus while its input has it")
 
     # ---- sample image via keyboard, then tabs
     pg.focus("#sampleBtn"); pg.keyboard.press("Enter")
