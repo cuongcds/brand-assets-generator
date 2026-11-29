@@ -51,6 +51,8 @@ const MESSAGES = {
         'a3.not_square': 'Not square ({ratio}). App Icon and Favicon are always exported square; use the 1:1 crop to avoid empty padding.',
         'a3.has_alpha': 'Has transparency. iOS and App Store icons get a white background because they must be opaque.',
         'a3.no_alpha': 'No transparency. The white background is removed automatically before cropping (see "Remove all white areas").',
+        'a4.label': 'Platform background:',
+        'a4.hint': 'Used where a platform needs an opaque icon: App Store, iOS, Apple Touch, Android round and Play Store, maskable.',
 
         's3.change_style': 'Change style',
         's3.swatches': 'Colors from logo (click to set as Primary):',
@@ -202,6 +204,8 @@ const MESSAGES = {
         'a3.not_square': 'Ảnh không vuông ({ratio}). App Icon và Favicon luôn xuất hình vuông; dùng tỷ lệ cắt 1:1 để tránh viền trống.',
         'a3.has_alpha': 'Ảnh có nền trong suốt. Icon iOS và App Store sẽ được thêm nền trắng vì bắt buộc không trong suốt.',
         'a3.no_alpha': 'Ảnh không trong suốt. Nền trắng được xóa tự động trước khi cắt (xem "Xóa mọi vùng trắng").',
+        'a4.label': 'Nền cho nền tảng:',
+        'a4.hint': 'Dùng ở nơi nền tảng yêu cầu icon không trong suốt: App Store, iOS, Apple Touch, Android tròn và Play Store, maskable.',
 
         's3.change_style': 'Đổi phong cách',
         's3.swatches': 'Màu trích từ logo (bấm để đặt làm Primary):',
@@ -390,6 +394,8 @@ const aspectSquareBtn = document.getElementById('aspectSquareBtn');
 const paddingSlider = document.getElementById('paddingSlider');
 const paddingValueLabel = document.getElementById('paddingValueLabel');
 const maskOptionsPanel = document.getElementById('maskOptions');
+const iconBgPanel = document.getElementById('iconBgOptions');
+const iconBgInput = document.getElementById('iconBg');
 
 // Inputs
 const appNameInput = document.getElementById('appName');
@@ -692,6 +698,8 @@ function switchCropMode(mode) {
     squareOptionsPanel.classList.toggle('flex', isSquareMode);
     maskOptionsPanel.classList.toggle('hidden', mode !== 'icon');
     maskOptionsPanel.classList.toggle('flex', mode === 'icon');
+    iconBgPanel.classList.toggle('hidden', mode !== 'icon');
+    iconBgPanel.classList.toggle('flex', mode === 'icon');
 
     // Set Aspect Ratio based on mode
     let aspectRatio = NaN; // Free ratio for Logo
@@ -716,6 +724,24 @@ function switchCropMode(mode) {
         }
     });
 }
+
+// Fill for every output that must be opaque: App Store, iOS set, Apple Touch, Android round / Play Store, maskable
+const DEFAULT_ICON_BG = '#ffffff';
+let iconBg = DEFAULT_ICON_BG;
+let iconBgFrame = 0;
+
+function setIconBg(hex) {
+    iconBg = hex;
+    iconBgInput.value = hex;
+    document.getElementById('iconBgHex').textContent = hex.toUpperCase();
+    cancelAnimationFrame(iconBgFrame);
+    iconBgFrame = requestAnimationFrame(() => {
+        if (croppedData.iconCanvas) updateIconPreviews(croppedData.iconCanvas);
+        updateContextPreviews();
+    });
+}
+iconBgInput.addEventListener('input', () => setIconBg(iconBgInput.value));
+document.getElementById('iconBgReset').addEventListener('click', () => setIconBg(DEFAULT_ICON_BG));
 
 // Platform mask preview: border-radius of each mask, relative to the icon canvas
 const MASK_RADIUS = { none: null, ios: '22.37%', circle: '50%', rounded: '30%' };
@@ -1029,7 +1055,7 @@ function updateIconPreviews(sourceCanvas) {
     canvas = sourceCanvas;
 
     // Also resize previews for mobile
-    document.getElementById('preview_apple').src = resizeCanvasToDataURL(canvas, 180, 180);
+    document.getElementById('preview_apple').src = resizeCanvasToDataURL(canvas, 180, 180, true);
     document.getElementById('preview_android').src = resizeCanvasToDataURL(canvas, 512, 512);
     document.getElementById('preview_appstore').src = resizeCanvasToDataURL(canvas, APPSTORE_SIZE, APPSTORE_SIZE, true);
 }
@@ -1052,7 +1078,7 @@ function updateContextPreviews() {
     document.getElementById('ctx_splash').src = resizeCanvasToDataURL(sq, 192, 192);
 }
 
-function resizeCanvasToDataURL(srcCanvas, width, height, fillWhite = false) {
+function resizeCanvasToDataURL(srcCanvas, width, height, opaque = false) {
     const destCanvas = document.createElement('canvas');
     destCanvas.width = width;
     destCanvas.height = height;
@@ -1060,8 +1086,8 @@ function resizeCanvasToDataURL(srcCanvas, width, height, fillWhite = false) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    if (fillWhite) {
-        ctx.fillStyle = '#FFFFFF';
+    if (opaque) {
+        ctx.fillStyle = iconBg;
         ctx.fillRect(0, 0, width, height);
     }
 
@@ -1069,7 +1095,7 @@ function resizeCanvasToDataURL(srcCanvas, width, height, fillWhite = false) {
     return destCanvas.toDataURL('image/png');
 }
 
-function resizeCanvasToBlob(srcCanvas, width, height, fillWhite = false) {
+function resizeCanvasToBlob(srcCanvas, width, height, opaque = false) {
     return new Promise((resolve) => {
         const destCanvas = document.createElement('canvas');
         destCanvas.width = width;
@@ -1078,8 +1104,8 @@ function resizeCanvasToBlob(srcCanvas, width, height, fillWhite = false) {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
 
-        if (fillWhite) {
-            ctx.fillStyle = '#FFFFFF';
+        if (opaque) {
+            ctx.fillStyle = iconBg;
             ctx.fillRect(0, 0, width, height);
         }
 
@@ -1137,8 +1163,8 @@ async function generateAndDownloadZip() {
     // Mobile / store icons (rendered from the full-size app icon)
     images.file("android-chrome-192x192.png", await resizeCanvasToBlob(iconCanvas, 192, 192));
     images.file("android-chrome-512x512.png", await resizeCanvasToBlob(iconCanvas, 512, 512));
-    images.file("apple-touch-icon.png", await resizeCanvasToBlob(iconCanvas, 180, 180));
-    // App Store icons must be opaque, so this one gets a white background
+    images.file("apple-touch-icon.png", await resizeCanvasToBlob(iconCanvas, 180, 180, true));
+    // App Store and Apple Touch icons must be opaque, so they get the platform background
     images.file("appstore-1024x1024.png", await resizeCanvasToBlob(iconCanvas, APPSTORE_SIZE, APPSTORE_SIZE, true));
 
     // site.webmanifest
@@ -1229,7 +1255,7 @@ async function addAndroidIcons(root, src) {
     for (const [name, px] of Object.entries(densities)) {
         const dir = res.folder('mipmap-' + name);
         dir.file('ic_launcher.png', await iconBlob(src, px));
-        dir.file('ic_launcher_round.png', await iconBlob(src, px, { circle: true, bg: '#FFFFFF' }));
+        dir.file('ic_launcher_round.png', await iconBlob(src, px, { circle: true, bg: iconBg }));
         // Adaptive icon layer: 108dp canvas, artwork kept inside the 66% safe zone
         dir.file('ic_launcher_foreground.png', await iconBlob(src, Math.round(px * 108 / 48), { scale: 0.66 }));
     }
@@ -1248,9 +1274,9 @@ async function addAndroidIcons(root, src) {
     res.file('values/ic_launcher_background.xml',
         '<?xml version="1.0" encoding="utf-8"?>\n' +
         '<resources>\n' +
-        '    <color name="ic_launcher_background">#FFFFFF</color>\n' +
+        '    <color name="ic_launcher_background">' + iconBg.toUpperCase() + '</color>\n' +
         '</resources>\n');
-    root.file('android/ic_launcher-playstore.png', await iconBlob(src, 512, { bg: '#FFFFFF' }));
+    root.file('android/ic_launcher-playstore.png', await iconBlob(src, 512, { bg: iconBg }));
 }
 
 async function addIosIcons(root, src) {
@@ -1266,7 +1292,7 @@ async function addIosIcons(root, src) {
     const images = [];
     for (const [pt, scale, idiom] of specs) {
         const filename = 'Icon-App-' + pt + 'x' + pt + '@' + scale + 'x.png';
-        dir.file(filename, await iconBlob(src, Math.round(pt * scale), { bg: '#FFFFFF' }));
+        dir.file(filename, await iconBlob(src, Math.round(pt * scale), { bg: iconBg }));
         images.push({ filename, idiom, scale: scale + 'x', size: pt + 'x' + pt });
     }
     dir.file('Contents.json', JSON.stringify({ images, info: { author: 'xcode', version: 1 } }, null, 2));
@@ -1280,10 +1306,10 @@ async function addWebIcons(root, src) {
         dir.file('icon-' + px + 'x' + px + '.png', await iconBlob(src, px));
         manifestIcons.push({ src: '/icons/icon-' + px + 'x' + px + '.png', sizes: px + 'x' + px, type: 'image/png', purpose: 'any' });
     }
-    dir.file('icon-maskable-512x512.png', await iconBlob(src, 512, { scale: 0.8, bg: '#FFFFFF' }));
+    dir.file('icon-maskable-512x512.png', await iconBlob(src, 512, { scale: 0.8, bg: iconBg }));
     manifestIcons.push({ src: '/icons/icon-maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' });
     for (const px of [16, 32, 48]) dir.file('favicon-' + px + 'x' + px + '.png', await iconBlob(src, px));
-    dir.file('apple-touch-icon-180x180.png', await iconBlob(src, 180, { bg: '#FFFFFF' }));
+    dir.file('apple-touch-icon-180x180.png', await iconBlob(src, 180, { bg: iconBg }));
     dir.file('mstile-150x150.png', await iconBlob(src, 150));
     dir.file('manifest-icons.json', JSON.stringify({ icons: manifestIcons }, null, 2));
 }

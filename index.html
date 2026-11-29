@@ -196,6 +196,14 @@
                         </div>
                         <span class="text-xs ag-text-muted" data-i18n="a1.hint">Dimmed areas are cut off by the mask.</span>
                     </div>
+                    <!-- App Icon only: fill for outputs that must be opaque -->
+                    <div id="iconBgOptions" class="hidden items-center gap-2 w-full flex-wrap">
+                        <label for="iconBg" class="text-xs font-medium text-slate-600" data-i18n="a4.label">Platform background:</label>
+                        <input type="color" id="iconBg" value="#ffffff" class="h-8 w-10 p-0.5 border ag-border-input rounded cursor-pointer bg-white">
+                        <span id="iconBgHex" class="text-xs ag-text-muted w-16">#FFFFFF</span>
+                        <button type="button" id="iconBgReset" class="px-2.5 py-1 text-xs font-semibold text-slate-600 border ag-border-input rounded-md hover:bg-slate-50 transition" data-i18n="reset">Reset</button>
+                        <span class="text-xs ag-text-muted" data-i18n="a4.hint">Used where a platform needs an opaque icon: App Store, iOS, Apple Touch, Android round and Play Store, maskable.</span>
+                    </div>
                 </div>
 
                 <!-- Canvas / Image Container for Cropper -->

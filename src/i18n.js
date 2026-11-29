@@ -50,6 +50,8 @@ const MESSAGES = {
         'a3.not_square': 'Not square ({ratio}). App Icon and Favicon are always exported square; use the 1:1 crop to avoid empty padding.',
         'a3.has_alpha': 'Has transparency. iOS and App Store icons get a white background because they must be opaque.',
         'a3.no_alpha': 'No transparency. The white background is removed automatically before cropping (see "Remove all white areas").',
+        'a4.label': 'Platform background:',
+        'a4.hint': 'Used where a platform needs an opaque icon: App Store, iOS, Apple Touch, Android round and Play Store, maskable.',
 
         's3.change_style': 'Change style',
         's3.swatches': 'Colors from logo (click to set as Primary):',
@@ -201,6 +203,8 @@ const MESSAGES = {
         'a3.not_square': 'Ảnh không vuông ({ratio}). App Icon và Favicon luôn xuất hình vuông; dùng tỷ lệ cắt 1:1 để tránh viền trống.',
         'a3.has_alpha': 'Ảnh có nền trong suốt. Icon iOS và App Store sẽ được thêm nền trắng vì bắt buộc không trong suốt.',
         'a3.no_alpha': 'Ảnh không trong suốt. Nền trắng được xóa tự động trước khi cắt (xem "Xóa mọi vùng trắng").',
+        'a4.label': 'Nền cho nền tảng:',
+        'a4.hint': 'Dùng ở nơi nền tảng yêu cầu icon không trong suốt: App Store, iOS, Apple Touch, Android tròn và Play Store, maskable.',
 
         's3.change_style': 'Đổi phong cách',
         's3.swatches': 'Màu trích từ logo (bấm để đặt làm Primary):',

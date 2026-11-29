@@ -43,7 +43,7 @@ async function addAndroidIcons(root, src) {
     for (const [name, px] of Object.entries(densities)) {
         const dir = res.folder('mipmap-' + name);
         dir.file('ic_launcher.png', await iconBlob(src, px));
-        dir.file('ic_launcher_round.png', await iconBlob(src, px, { circle: true, bg: '#FFFFFF' }));
+        dir.file('ic_launcher_round.png', await iconBlob(src, px, { circle: true, bg: iconBg }));
         // Adaptive icon layer: 108dp canvas, artwork kept inside the 66% safe zone
         dir.file('ic_launcher_foreground.png', await iconBlob(src, Math.round(px * 108 / 48), { scale: 0.66 }));
     }
@@ -62,9 +62,9 @@ async function addAndroidIcons(root, src) {
     res.file('values/ic_launcher_background.xml',
         '<?xml version="1.0" encoding="utf-8"?>\n' +
         '<resources>\n' +
-        '    <color name="ic_launcher_background">#FFFFFF</color>\n' +
+        '    <color name="ic_launcher_background">' + iconBg.toUpperCase() + '</color>\n' +
         '</resources>\n');
-    root.file('android/ic_launcher-playstore.png', await iconBlob(src, 512, { bg: '#FFFFFF' }));
+    root.file('android/ic_launcher-playstore.png', await iconBlob(src, 512, { bg: iconBg }));
 }
 
 async function addIosIcons(root, src) {
@@ -80,7 +80,7 @@ async function addIosIcons(root, src) {
     const images = [];
     for (const [pt, scale, idiom] of specs) {
         const filename = 'Icon-App-' + pt + 'x' + pt + '@' + scale + 'x.png';
-        dir.file(filename, await iconBlob(src, Math.round(pt * scale), { bg: '#FFFFFF' }));
+        dir.file(filename, await iconBlob(src, Math.round(pt * scale), { bg: iconBg }));
         images.push({ filename, idiom, scale: scale + 'x', size: pt + 'x' + pt });
     }
     dir.file('Contents.json', JSON.stringify({ images, info: { author: 'xcode', version: 1 } }, null, 2));
@@ -94,10 +94,10 @@ async function addWebIcons(root, src) {
         dir.file('icon-' + px + 'x' + px + '.png', await iconBlob(src, px));
         manifestIcons.push({ src: '/icons/icon-' + px + 'x' + px + '.png', sizes: px + 'x' + px, type: 'image/png', purpose: 'any' });
     }
-    dir.file('icon-maskable-512x512.png', await iconBlob(src, 512, { scale: 0.8, bg: '#FFFFFF' }));
+    dir.file('icon-maskable-512x512.png', await iconBlob(src, 512, { scale: 0.8, bg: iconBg }));
     manifestIcons.push({ src: '/icons/icon-maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' });
     for (const px of [16, 32, 48]) dir.file('favicon-' + px + 'x' + px + '.png', await iconBlob(src, px));
-    dir.file('apple-touch-icon-180x180.png', await iconBlob(src, 180, { bg: '#FFFFFF' }));
+    dir.file('apple-touch-icon-180x180.png', await iconBlob(src, 180, { bg: iconBg }));
     dir.file('mstile-150x150.png', await iconBlob(src, 150));
     dir.file('manifest-icons.json', JSON.stringify({ icons: manifestIcons }, null, 2));
 }
