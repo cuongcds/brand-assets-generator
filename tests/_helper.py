@@ -9,10 +9,13 @@ IMAGE = str(ROOT / "assets" / "app_icon.png")
 
 
 @contextmanager
-def open_page(lang=None, viewport=(1400, 900), init_script=None):
+def open_page(lang=None, viewport=(1400, 900), init_script=None, touch=False):
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_page(viewport={"width": viewport[0], "height": viewport[1]})
+        if touch:
+            page = browser.new_context(viewport={"width": viewport[0], "height": viewport[1]}, has_touch=True).new_page()
+        else:
+            page = browser.new_page(viewport={"width": viewport[0], "height": viewport[1]})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.route("**/*analytics*/**", lambda r: r.abort())

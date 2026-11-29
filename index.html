@@ -215,7 +215,7 @@
                 <div id="squareOptions" class="hidden flex-wrap items-center gap-3 mb-2 p-2 ag-bg-muted-soft border ag-border rounded-lg">
                     <div class="flex items-center gap-2">
                         <span class="text-xs font-medium text-slate-600" data-i18n="s2.ratio">Crop ratio:</span>
-                        <div class="flex bg-white p-0.5 rounded-md border ag-border-input">
+                        <div class="flex bg-white p-0.5 rounded-md border ag-border-input" role="group" aria-label="Ratio" data-i18n-aria-label="e3.ratio">
                             <button id="aspectFreeBtn" onclick="setAspectMode('free')" class="px-2.5 py-1 text-xs font-semibold rounded transition text-slate-600 hover:text-slate-900" data-i18n="s2.free">Free</button>
                             <button id="aspectSquareBtn" onclick="setAspectMode('square')" class="px-2.5 py-1 text-xs font-semibold rounded transition ag-bg-primary shadow-sm">1:1</button>
                         </div>
@@ -512,14 +512,14 @@
 
                     <!-- Extra icon sets -->
                     <div class="border ag-border rounded-lg p-2 ag-bg-muted-faint mt-2">
-                        <div class="flex items-center justify-between gap-2 flex-wrap mb-1">
+                        <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
                             <div class="text-xs font-bold ag-text-muted uppercase tracking-wider" data-i18n="s4.extra">Additional icon sets</div>
                             <div id="platformPresets" class="flex bg-white p-0.5 rounded-md border ag-border-input" role="group" aria-label="Presets" data-i18n-aria-label="c2.presets">
                                 <button type="button" data-preset="min" aria-pressed="false" class="px-2.5 py-1 text-xs font-semibold rounded transition text-slate-600 hover:text-slate-900" title="Favicons, Apple Touch and manifest only" data-i18n="c2.min" data-i18n-title="c2.min_tip">Minimal</button>
                                 <button type="button" data-preset="full" aria-pressed="true" class="px-2.5 py-1 text-xs font-semibold rounded transition ag-bg-primary shadow-sm" title="Every icon set" data-i18n="c2.full" data-i18n-title="c2.full_tip">Full</button>
                             </div>
                         </div>
-                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
                             <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer"><input type="checkbox" id="platform-android" checked class="ag-accent-primary"> <i class="fa-brands fa-android" aria-hidden="true"></i> Android <span class="ag-text-muted" data-count="android"></span></label>
                             <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer"><input type="checkbox" id="platform-ios" checked class="ag-accent-primary"> <i class="fa-brands fa-apple" aria-hidden="true"></i> iOS <span class="ag-text-muted" data-count="ios"></span></label>
                             <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer"><input type="checkbox" id="platform-web" checked class="ag-accent-primary"> <i class="fa-solid fa-globe" aria-hidden="true"></i> Web / PWA <span class="ag-text-muted" data-count="web"></span></label>

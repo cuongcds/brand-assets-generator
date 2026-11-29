@@ -14,6 +14,27 @@ button:focus-visible, summary:focus-visible, a:focus-visible, [role="tab"]:focus
 [role="tabpanel"]:focus-visible, input[type="checkbox"]:focus-visible, input[type="color"]:focus-visible, input[type="range"]:focus-visible {
     outline: 2px solid var(--color-primary); outline-offset: 2px;
 }
+/* Touch: comfortable targets on small or touch screens (sizes and spacing only, never font sizes) */
+@media (max-width: 639px), (pointer: coarse) {
+    button, [role="tab"], summary { min-height: 44px; }
+    button { min-width: 44px; }
+    input[type="text"], input[type="color"], input[type="range"] { min-height: 44px; }
+    input[type="color"] { min-width: 44px; }
+    label:has(> input[type="checkbox"]) { min-height: 44px; display: inline-flex; align-items: center; }
+    header a[href], body > footer a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
+    .tp-swatch { width: 44px; height: 44px; }
+    #themeSwatchList { gap: 8px; }
+    /* Bigger grab handles on the crop box */
+    .cropper-point { width: 24px; height: 24px; border-radius: 9999px; opacity: .9; }
+    .cropper-point.point-nw { top: -12px; left: -12px; }
+    .cropper-point.point-ne { top: -12px; right: -12px; }
+    .cropper-point.point-sw { bottom: -12px; left: -12px; }
+    .cropper-point.point-se { bottom: -12px; right: -12px; width: 24px; height: 24px; }
+    .cropper-point.point-n { top: -12px; left: 50%; margin-left: -12px; }
+    .cropper-point.point-s { bottom: -12px; left: 50%; margin-left: -12px; }
+    .cropper-point.point-e { right: -12px; top: 50%; margin-top: -12px; }
+    .cropper-point.point-w { left: -12px; top: 50%; margin-top: -12px; }
+}
 /* Progress stepper */
 .step-item { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; }
 .step-item:last-child { flex: 0 0 auto; }
