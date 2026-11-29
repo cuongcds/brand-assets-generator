@@ -42,6 +42,15 @@ const MESSAGES = {
         'a2.android': 'Android launcher',
         'a2.splash': 'PWA splash',
         'a2.tech': 'Technical details & file previews',
+        'a3.facts': 'Source: {w}×{h} px · {ratio} · {alpha}',
+        'a3.facts_svg': 'Source: SVG (vector) · {alpha}',
+        'a3.transparent': 'Transparent',
+        'a3.opaque': 'Opaque',
+        'a3.small': 'Only {w}×{h} px. Use at least 512 px (1024 px is best), or the 1024 px App Store icon will look blurry.',
+        'a3.medium': '1024 px or larger gives the sharpest App Store icon.',
+        'a3.not_square': 'Not square ({ratio}). App Icon and Favicon are always exported square; use the 1:1 crop to avoid empty padding.',
+        'a3.has_alpha': 'Has transparency. iOS and App Store icons get a white background because they must be opaque.',
+        'a3.no_alpha': 'No transparency. The white background is removed automatically before cropping (see "Remove all white areas").',
 
         's3.change_style': 'Change style',
         's3.swatches': 'Colors from logo (click to set as Primary):',
@@ -184,6 +193,15 @@ const MESSAGES = {
         'a2.android': 'Launcher Android',
         'a2.splash': 'Màn hình chờ PWA',
         'a2.tech': 'Chi tiết kỹ thuật & xem trước từng file',
+        'a3.facts': 'Ảnh gốc: {w}×{h} px · {ratio} · {alpha}',
+        'a3.facts_svg': 'Ảnh gốc: SVG (vector) · {alpha}',
+        'a3.transparent': 'Trong suốt',
+        'a3.opaque': 'Không trong suốt',
+        'a3.small': 'Chỉ {w}×{h} px. Nên dùng ít nhất 512 px (tốt nhất 1024 px), nếu không icon App Store 1024 px sẽ bị mờ.',
+        'a3.medium': 'Ảnh từ 1024 px trở lên cho icon App Store sắc nét nhất.',
+        'a3.not_square': 'Ảnh không vuông ({ratio}). App Icon và Favicon luôn xuất hình vuông; dùng tỷ lệ cắt 1:1 để tránh viền trống.',
+        'a3.has_alpha': 'Ảnh có nền trong suốt. Icon iOS và App Store sẽ được thêm nền trắng vì bắt buộc không trong suốt.',
+        'a3.no_alpha': 'Ảnh không trong suốt. Nền trắng được xóa tự động trước khi cắt (xem "Xóa mọi vùng trắng").',
 
         's3.change_style': 'Đổi phong cách',
         's3.swatches': 'Màu trích từ logo (bấm để đặt làm Primary):',
@@ -301,6 +319,7 @@ ToolUI.i18n.init(MESSAGES);
     function setLang(lang, persist) {
         ToolUI.i18n.lang = lang;
         ToolUI.i18n.apply();
+        document.dispatchEvent(new CustomEvent('ag:lang'));
         if (flag) flag.src = FLAGS[lang];
         if (menu) menu.querySelectorAll('button[data-lang]').forEach((b) => b.setAttribute('aria-checked', b.dataset.lang === lang));
         if (guide) guide.href = '/guide/' + (lang === 'vi' ? '?lang=vi' : '');
@@ -328,6 +347,7 @@ let originalImageURL = null;
 let currentMode = 'logo'; // 'logo', 'icon', 'favicon'
 
 let sourceImage = null;
+let sourceHasAlpha = false; // set while the uploaded image is processed
 let bgRemovalMode = 'all'; // 'all' | 'outer'
 
 // Store cropped canvas elements or Data URLs
@@ -430,6 +450,51 @@ imageInput.addEventListener('change', (e) => {
     }
 });
 
+// Facts and advice about the uploaded image. Returns { svg, w, h, ratio, transparent, notes: [{ level, key }] }
+const SOURCE_MIN_PX = 512;
+const SOURCE_BEST_PX = 1024;
+function analyzeSource({ width, height, svg, transparent }) {
+    const notes = [];
+    const square = Math.abs(width / height - 1) <= 0.02;
+    const ratio = square ? '1:1' : (width / height).toFixed(2) + ':1';
+    if (!svg) {
+        const min = Math.min(width, height);
+        if (min < SOURCE_MIN_PX) notes.push({ level: 'warn', key: 'a3.small' });
+        else if (min < SOURCE_BEST_PX) notes.push({ level: 'info', key: 'a3.medium' });
+        if (!square) notes.push({ level: 'warn', key: 'a3.not_square' });
+    } else if (!square) {
+        notes.push({ level: 'warn', key: 'a3.not_square' });
+    }
+    notes.push({ level: 'info', key: transparent ? 'a3.has_alpha' : 'a3.no_alpha' });
+    return { svg, w: width, h: height, ratio, transparent, notes };
+}
+
+// Render the analysis under the drop zone
+let sourceInfo = null;
+function renderSourceCheck(info) {
+    sourceInfo = info;
+    const fill = (text) => text.replace('{w}', info.w).replace('{h}', info.h).replace('{ratio}', info.ratio)
+        .replace('{alpha}', ToolUI.t(info.transparent ? 'a3.transparent' : 'a3.opaque'));
+    document.getElementById('sourceFacts').textContent = fill(ToolUI.t(info.svg ? 'a3.facts_svg' : 'a3.facts'));
+    const list = document.getElementById('sourceNotes');
+    list.innerHTML = '';
+    info.notes.forEach((n) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-2 text-xs ' + (n.level === 'warn' ? 'text-amber-700' : 'ag-text-muted');
+        const icon = document.createElement('i');
+        icon.className = 'mt-0.5 fa-solid ' + (n.level === 'warn' ? 'fa-triangle-exclamation' : 'fa-circle-info');
+        icon.setAttribute('aria-hidden', 'true');
+        const text = document.createElement('span');
+        text.textContent = fill(ToolUI.t(n.key));
+        li.append(icon, text);
+        list.appendChild(li);
+    });
+    document.getElementById('sourceCheck').classList.remove('hidden');
+}
+
+// Texts are language dependent: redraw when the language changes
+document.addEventListener('ag:lang', () => { if (sourceInfo) renderSourceCheck(sourceInfo); });
+
 function handleFileSelect(file) {
     if (!file.type.startsWith('image/')) {
         ToolUI.alert(ToolUI.t('err.invalid_image'), { type: 'error' });
@@ -441,6 +506,13 @@ function handleFileSelect(file) {
         img.onload = () => {
             sourceImage = img;
             loadSourceIntoCropper();
+            const isSvg = file.type === 'image/svg+xml';
+            renderSourceCheck(analyzeSource({
+                width: img.naturalWidth || 1024,
+                height: img.naturalHeight || 1024,
+                svg: isSvg,
+                transparent: sourceHasAlpha
+            }));
             cropCard.classList.remove('hidden');
             dropZone.style.display = 'none';
             changeImageBtn.classList.remove('hidden');
@@ -479,7 +551,8 @@ function prepareSourceImage(img) {
     ctx.drawImage(img, 0, 0, w, h);
 
     const imageData = ctx.getImageData(0, 0, w, h);
-    if (!hasTransparency(imageData)) {
+    sourceHasAlpha = hasTransparency(imageData);
+    if (!sourceHasAlpha) {
         removeWhiteBackground(imageData, bgRemovalMode);
         ctx.putImageData(imageData, 0, 0);
     }

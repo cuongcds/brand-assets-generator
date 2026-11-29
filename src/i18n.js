@@ -41,6 +41,15 @@ const MESSAGES = {
         'a2.android': 'Android launcher',
         'a2.splash': 'PWA splash',
         'a2.tech': 'Technical details & file previews',
+        'a3.facts': 'Source: {w}×{h} px · {ratio} · {alpha}',
+        'a3.facts_svg': 'Source: SVG (vector) · {alpha}',
+        'a3.transparent': 'Transparent',
+        'a3.opaque': 'Opaque',
+        'a3.small': 'Only {w}×{h} px. Use at least 512 px (1024 px is best), or the 1024 px App Store icon will look blurry.',
+        'a3.medium': '1024 px or larger gives the sharpest App Store icon.',
+        'a3.not_square': 'Not square ({ratio}). App Icon and Favicon are always exported square; use the 1:1 crop to avoid empty padding.',
+        'a3.has_alpha': 'Has transparency. iOS and App Store icons get a white background because they must be opaque.',
+        'a3.no_alpha': 'No transparency. The white background is removed automatically before cropping (see "Remove all white areas").',
 
         's3.change_style': 'Change style',
         's3.swatches': 'Colors from logo (click to set as Primary):',
@@ -183,6 +192,15 @@ const MESSAGES = {
         'a2.android': 'Launcher Android',
         'a2.splash': 'Màn hình chờ PWA',
         'a2.tech': 'Chi tiết kỹ thuật & xem trước từng file',
+        'a3.facts': 'Ảnh gốc: {w}×{h} px · {ratio} · {alpha}',
+        'a3.facts_svg': 'Ảnh gốc: SVG (vector) · {alpha}',
+        'a3.transparent': 'Trong suốt',
+        'a3.opaque': 'Không trong suốt',
+        'a3.small': 'Chỉ {w}×{h} px. Nên dùng ít nhất 512 px (tốt nhất 1024 px), nếu không icon App Store 1024 px sẽ bị mờ.',
+        'a3.medium': 'Ảnh từ 1024 px trở lên cho icon App Store sắc nét nhất.',
+        'a3.not_square': 'Ảnh không vuông ({ratio}). App Icon và Favicon luôn xuất hình vuông; dùng tỷ lệ cắt 1:1 để tránh viền trống.',
+        'a3.has_alpha': 'Ảnh có nền trong suốt. Icon iOS và App Store sẽ được thêm nền trắng vì bắt buộc không trong suốt.',
+        'a3.no_alpha': 'Ảnh không trong suốt. Nền trắng được xóa tự động trước khi cắt (xem "Xóa mọi vùng trắng").',
 
         's3.change_style': 'Đổi phong cách',
         's3.swatches': 'Màu trích từ logo (bấm để đặt làm Primary):',
@@ -300,6 +318,7 @@ ToolUI.i18n.init(MESSAGES);
     function setLang(lang, persist) {
         ToolUI.i18n.lang = lang;
         ToolUI.i18n.apply();
+        document.dispatchEvent(new CustomEvent('ag:lang'));
         if (flag) flag.src = FLAGS[lang];
         if (menu) menu.querySelectorAll('button[data-lang]').forEach((b) => b.setAttribute('aria-checked', b.dataset.lang === lang));
         if (guide) guide.href = '/guide/' + (lang === 'vi' ? '?lang=vi' : '');

@@ -136,6 +136,11 @@
                         <span class="text-xs text-slate-400 mt-1" data-i18n="s1.formats">Supports PNG, JPG, WEBP, SVG</span>
                         <input type="file" id="imageInput" accept="image/*" class="hidden">
                     </label>
+                    <!-- Source image check (size, ratio, transparency) -->
+                    <div id="sourceCheck" class="hidden mt-2 p-2 border ag-border rounded-lg ag-bg-muted-soft" role="status" aria-live="polite">
+                        <div id="sourceFacts" class="text-xs font-semibold text-slate-700"></div>
+                        <ul id="sourceNotes" class="mt-1 space-y-1"></ul>
+                    </div>
                 </div>
             </div>
 
