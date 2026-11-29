@@ -15,6 +15,12 @@ const THEME_TOKENS = [
 ];
 
 const themeValues = {};
+let themeEdited = false; // the theme was suggested from the logo or changed by the user
+
+function markThemeEdited() {
+    themeEdited = true;
+    markDirty();
+}
 const themeColorThief = typeof ColorThief !== 'undefined' ? new ColorThief() : null;
 
 function themeToast(msg, type) {
@@ -105,10 +111,10 @@ function buildThemeRows() {
             '<input type="text" id="tp-hex-' + t.key + '" maxlength="7" spellcheck="false" class="w-[76px] px-1.5 py-1 text-xs font-mono border ag-border-input rounded-md focus:outline-none focus:ring-2 ag-focus-ring ag-focus-border-primary">';
         grid.appendChild(row);
 
-        row.querySelector('input[type=color]').addEventListener('input', e => { setThemeValue(t.key, e.target.value); setThemeSource(t.key, ToolUI.t('src.manual')); });
+        row.querySelector('input[type=color]').addEventListener('input', e => { setThemeValue(t.key, e.target.value); setThemeSource(t.key, ToolUI.t('src.manual')); markThemeEdited(); });
         row.querySelector('input[type=text]').addEventListener('input', e => {
             const v = e.target.value.trim();
-            if (/^#[0-9a-fA-F]{6}$/.test(v)) { setThemeValue(t.key, v.toLowerCase(), true); setThemeSource(t.key, ToolUI.t('src.manual')); }
+            if (/^#[0-9a-fA-F]{6}$/.test(v)) { setThemeValue(t.key, v.toLowerCase(), true); setThemeSource(t.key, ToolUI.t('src.manual')); markThemeEdited(); }
         });
     });
 }
@@ -208,6 +214,7 @@ const THEME_STYLES = [
 let themeStyleIndex = 0;
 
 function applyThemeStyle(index) {
+    markThemeEdited();
     themeStyleIndex = index;
     const style = THEME_STYLES[index];
     applyThemeSet(style.build(themeValues.primary, themeValues.secondary, themeValues.accent));
@@ -355,6 +362,7 @@ function fixContrast(pair) {
     }
     setThemeValue(key, hex);
     setThemeSource(key, ToolUI.t('src.manual'));
+    markThemeEdited();
     refreshThemePreview();
     themeToast(ToolUI.t('ct.fixed', { token, ratio: ratio.toFixed(2) }));
 }
@@ -440,6 +448,7 @@ function setThemeSource(key, text) {
 
 // Applies the picked roles on top of the neutral tokens derived from Primary
 function applyLogoRoles(hexes, forcedPrimary) {
+    markThemeEdited();
     const { colors, sources } = pickRoleColors(hexes, forcedPrimary);
     themeStyleIndex = 0;
     applyThemeSet(suggestFromPrimary(colors.primary, colors.secondary, colors.accent));

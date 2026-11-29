@@ -172,6 +172,7 @@ function handleFileSelect(file) {
         const img = new Image();
         img.onload = () => {
             sourceImage = img;
+            updateStepper();
             loadSourceIntoCropper();
             const isSvg = file.type === 'image/svg+xml';
             renderSourceCheck(analyzeSource({
@@ -409,6 +410,7 @@ let iconBgFrame = 0;
 
 function setIconBg(hex) {
     iconBg = hex;
+    markDirty();
     iconBgInput.value = hex;
     document.getElementById('iconBgHex').textContent = hex.toUpperCase();
     cancelAnimationFrame(iconBgFrame);
@@ -554,6 +556,7 @@ function setPaddingValue(value) {
 
     const raw = rawCroppedCanvas[currentMode];
     if (raw) {
+        markDirty();
         applySquareResult(currentMode, squareifyCanvas(raw, padding));
     }
 }
@@ -607,6 +610,7 @@ function applyCurrentCrop() {
     }
 
     updateContextPreviews();
+    markDirty();
     checkStatusAndUpdateDownload();
 
     // Re-derive the theme palette only when the Logo crop was applied (not App Icon / Favicon)
@@ -801,11 +805,47 @@ const ZIP_PLATFORM_FILES = { android: 19, ios: 16, web: 15 };
 let zipBusy = false;
 let zipPercent = 0;
 
+// Progress stepper and the "changes not yet downloaded" flag
+let dirty = false;
+let exportedOnce = false;
+function markDirty() {
+    dirty = true;
+    updateStepper();
+}
+
+function updateStepper() {
+    const done = {
+        image: !!sourceImage,
+        crop: !!(croppedData.logoCanvas || croppedData.iconCanvas || croppedData.faviconCanvas),
+        theme: typeof themeEdited !== 'undefined' && themeEdited,
+        download: exportedOnce && !dirty
+    };
+    const steps = Array.from(document.querySelectorAll('#stepper .step-item'));
+    const current = steps.find(li => !done[li.dataset.step]);
+    steps.forEach((li) => {
+        const state = done[li.dataset.step] ? 'done' : (li === current ? 'current' : 'todo');
+        li.dataset.state = state;
+        const btn = li.querySelector('.step-btn');
+        if (li === current) btn.setAttribute('aria-current', 'step'); else btn.removeAttribute('aria-current');
+        const dot = li.querySelector('.step-dot');
+        dot.innerHTML = state === 'done' ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : String(steps.indexOf(li) + 1);
+    });
+}
+
+document.getElementById('stepper').addEventListener('click', (e) => {
+    const btn = e.target.closest('.step-btn');
+    if (!btn) return;
+    let id = btn.dataset.target;
+    if (id === 'crop') id = cropCard.classList.contains('hidden') ? 'cropEmpty' : 'cropCard';
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
 function zipFileCount() {
     return ZIP_BASE_FILES + selectedPlatformSets().reduce((n, key) => n + ZIP_PLATFORM_FILES[key], 0);
 }
 
 function updateDownloadState() {
+    updateStepper();
     const ready = !!(croppedData.logoCanvas || croppedData.iconCanvas || croppedData.faviconCanvas);
     const btn = document.getElementById('downloadBtn');
     btn.disabled = !ready || zipBusy;
@@ -936,6 +976,8 @@ async function buildZip() {
         .replace(/^_+|_+$/g, '') || 'app';
     const fileName = slug + '_assets.zip';
     saveAs(content, fileName);
+    exportedOnce = true;
+    dirty = false;
     const files = Object.values(zip.files).filter(f => !f.dir).length;
     ToolUI.toast(ToolUI.t('b3.done', { name: fileName, n: files, size: formatBytes(content.size) }));
 }

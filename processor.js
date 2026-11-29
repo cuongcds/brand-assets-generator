@@ -36,6 +36,11 @@ const MESSAGES = {
         'a1.circle': 'Circle',
         'a1.rounded': 'Rounded corners',
         'a2.title': 'Preview in context',
+        'b1.nav': 'Progress',
+        'b1.image': 'Image',
+        'b1.crop': 'Crop',
+        'b1.theme': 'Theme',
+        'b1.download': 'Download',
         'b2.empty': 'Upload an image to start cropping',
         'b3.summary': '{n} files in the ZIP',
         'b3.reason': 'Apply at least one crop to download',
@@ -210,6 +215,11 @@ const MESSAGES = {
         'a1.circle': 'Bo tròn',
         'a1.rounded': 'Bo góc',
         'a2.title': 'Xem trước trong ngữ cảnh thật',
+        'b1.nav': 'Tiến độ',
+        'b1.image': 'Ảnh',
+        'b1.crop': 'Cắt',
+        'b1.theme': 'Theme',
+        'b1.download': 'Tải về',
         'b2.empty': 'Tải ảnh lên để bắt đầu cắt',
         'b3.summary': '{n} tệp trong file ZIP',
         'b3.reason': 'Áp dụng ít nhất một vùng cắt để tải về',
@@ -561,6 +571,7 @@ function handleFileSelect(file) {
         const img = new Image();
         img.onload = () => {
             sourceImage = img;
+            updateStepper();
             loadSourceIntoCropper();
             const isSvg = file.type === 'image/svg+xml';
             renderSourceCheck(analyzeSource({
@@ -798,6 +809,7 @@ let iconBgFrame = 0;
 
 function setIconBg(hex) {
     iconBg = hex;
+    markDirty();
     iconBgInput.value = hex;
     document.getElementById('iconBgHex').textContent = hex.toUpperCase();
     cancelAnimationFrame(iconBgFrame);
@@ -943,6 +955,7 @@ function setPaddingValue(value) {
 
     const raw = rawCroppedCanvas[currentMode];
     if (raw) {
+        markDirty();
         applySquareResult(currentMode, squareifyCanvas(raw, padding));
     }
 }
@@ -996,6 +1009,7 @@ function applyCurrentCrop() {
     }
 
     updateContextPreviews();
+    markDirty();
     checkStatusAndUpdateDownload();
 
     // Re-derive the theme palette only when the Logo crop was applied (not App Icon / Favicon)
@@ -1190,11 +1204,47 @@ const ZIP_PLATFORM_FILES = { android: 19, ios: 16, web: 15 };
 let zipBusy = false;
 let zipPercent = 0;
 
+// Progress stepper and the "changes not yet downloaded" flag
+let dirty = false;
+let exportedOnce = false;
+function markDirty() {
+    dirty = true;
+    updateStepper();
+}
+
+function updateStepper() {
+    const done = {
+        image: !!sourceImage,
+        crop: !!(croppedData.logoCanvas || croppedData.iconCanvas || croppedData.faviconCanvas),
+        theme: typeof themeEdited !== 'undefined' && themeEdited,
+        download: exportedOnce && !dirty
+    };
+    const steps = Array.from(document.querySelectorAll('#stepper .step-item'));
+    const current = steps.find(li => !done[li.dataset.step]);
+    steps.forEach((li) => {
+        const state = done[li.dataset.step] ? 'done' : (li === current ? 'current' : 'todo');
+        li.dataset.state = state;
+        const btn = li.querySelector('.step-btn');
+        if (li === current) btn.setAttribute('aria-current', 'step'); else btn.removeAttribute('aria-current');
+        const dot = li.querySelector('.step-dot');
+        dot.innerHTML = state === 'done' ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : String(steps.indexOf(li) + 1);
+    });
+}
+
+document.getElementById('stepper').addEventListener('click', (e) => {
+    const btn = e.target.closest('.step-btn');
+    if (!btn) return;
+    let id = btn.dataset.target;
+    if (id === 'crop') id = cropCard.classList.contains('hidden') ? 'cropEmpty' : 'cropCard';
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
 function zipFileCount() {
     return ZIP_BASE_FILES + selectedPlatformSets().reduce((n, key) => n + ZIP_PLATFORM_FILES[key], 0);
 }
 
 function updateDownloadState() {
+    updateStepper();
     const ready = !!(croppedData.logoCanvas || croppedData.iconCanvas || croppedData.faviconCanvas);
     const btn = document.getElementById('downloadBtn');
     btn.disabled = !ready || zipBusy;
@@ -1325,6 +1375,8 @@ async function buildZip() {
         .replace(/^_+|_+$/g, '') || 'app';
     const fileName = slug + '_assets.zip';
     saveAs(content, fileName);
+    exportedOnce = true;
+    dirty = false;
     const files = Object.values(zip.files).filter(f => !f.dir).length;
     ToolUI.toast(ToolUI.t('b3.done', { name: fileName, n: files, size: formatBytes(content.size) }));
 }
@@ -1460,6 +1512,12 @@ const THEME_TOKENS = [
 ];
 
 const themeValues = {};
+let themeEdited = false; // the theme was suggested from the logo or changed by the user
+
+function markThemeEdited() {
+    themeEdited = true;
+    markDirty();
+}
 const themeColorThief = typeof ColorThief !== 'undefined' ? new ColorThief() : null;
 
 function themeToast(msg, type) {
@@ -1550,10 +1608,10 @@ function buildThemeRows() {
             '<input type="text" id="tp-hex-' + t.key + '" maxlength="7" spellcheck="false" class="w-[76px] px-1.5 py-1 text-xs font-mono border ag-border-input rounded-md focus:outline-none focus:ring-2 ag-focus-ring ag-focus-border-primary">';
         grid.appendChild(row);
 
-        row.querySelector('input[type=color]').addEventListener('input', e => { setThemeValue(t.key, e.target.value); setThemeSource(t.key, ToolUI.t('src.manual')); });
+        row.querySelector('input[type=color]').addEventListener('input', e => { setThemeValue(t.key, e.target.value); setThemeSource(t.key, ToolUI.t('src.manual')); markThemeEdited(); });
         row.querySelector('input[type=text]').addEventListener('input', e => {
             const v = e.target.value.trim();
-            if (/^#[0-9a-fA-F]{6}$/.test(v)) { setThemeValue(t.key, v.toLowerCase(), true); setThemeSource(t.key, ToolUI.t('src.manual')); }
+            if (/^#[0-9a-fA-F]{6}$/.test(v)) { setThemeValue(t.key, v.toLowerCase(), true); setThemeSource(t.key, ToolUI.t('src.manual')); markThemeEdited(); }
         });
     });
 }
@@ -1653,6 +1711,7 @@ const THEME_STYLES = [
 let themeStyleIndex = 0;
 
 function applyThemeStyle(index) {
+    markThemeEdited();
     themeStyleIndex = index;
     const style = THEME_STYLES[index];
     applyThemeSet(style.build(themeValues.primary, themeValues.secondary, themeValues.accent));
@@ -1800,6 +1859,7 @@ function fixContrast(pair) {
     }
     setThemeValue(key, hex);
     setThemeSource(key, ToolUI.t('src.manual'));
+    markThemeEdited();
     refreshThemePreview();
     themeToast(ToolUI.t('ct.fixed', { token, ratio: ratio.toFixed(2) }));
 }
@@ -1885,6 +1945,7 @@ function setThemeSource(key, text) {
 
 // Applies the picked roles on top of the neutral tokens derived from Primary
 function applyLogoRoles(hexes, forcedPrimary) {
+    markThemeEdited();
     const { colors, sources } = pickRoleColors(hexes, forcedPrimary);
     themeStyleIndex = 0;
     applyThemeSet(suggestFromPrimary(colors.primary, colors.secondary, colors.accent));

@@ -55,4 +55,4 @@ with open_page(viewport=(375, 800)) as pg:
     check(foot, "footer is not hidden behind the bar")
 
 with open_page(viewport=(1400, 900)) as pg:
-    check(pg.evaluate("getComputedStyle(document.getElementById('actionBar')).position") == "static", "action bar is inline on large screens")
+    check(pg.evaluate("getComputedStyle(document.getElementById('actionBar')).position") == "sticky", "action bar sticks to the bottom of the result column on large screens")
