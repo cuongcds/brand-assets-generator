@@ -296,9 +296,6 @@
                         <span class="ag-bg-primary-soft ag-text-primary w-6 h-6 rounded-full inline-flex items-center justify-center text-sm">4</span>
                         <span data-i18n="s4.title">Result Preview</span>
                     </h2>
-                    <button id="downloadBtn" onclick="generateAndDownloadZip()" disabled data-track="app_asset_download" class="js-download-zip ml-auto py-1.5 px-3 ag-bg-accent ag-hover-bg-accent disabled:cursor-not-allowed text-sm font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-file-zipper"></i> <span data-i18n="s4.download">Download (.ZIP)</span>
-                    </button>
                 </div>
 
                 <!-- Previews in real-world contexts (filled from the App Icon / Favicon crops) -->
@@ -483,9 +480,14 @@
                         </div>
                     </div>
 
-                    <div class="flex justify-end mt-2">
-                        <button onclick="generateAndDownloadZip()" disabled data-track="app_asset_download" class="js-download-zip py-1.5 px-3 ag-bg-accent ag-hover-bg-accent disabled:cursor-not-allowed text-sm font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-file-zipper"></i> <span data-i18n="s4.download">Download (.ZIP)</span>
+                    <!-- Single download action: fixed to the bottom on small screens -->
+                    <div id="actionBar" class="fixed bottom-0 inset-x-0 z-30 flex items-center gap-3 px-4 py-3 border-t ag-border ag-card shadow-[0_-4px_12px_rgba(0,0,0,.08)] lg:static lg:z-auto lg:mt-2 lg:px-0 lg:pb-0 lg:shadow-none lg:border-0">
+                        <div class="min-w-0 flex-1">
+                            <div id="zipSummary" class="text-xs font-semibold text-slate-700"></div>
+                            <div id="zipReason" class="text-xs ag-text-muted" data-i18n="b3.reason">Apply at least one crop to download</div>
+                        </div>
+                        <button id="downloadBtn" onclick="generateAndDownloadZip()" disabled data-track="app_asset_download" class="js-download-zip py-2 px-4 ag-bg-accent ag-hover-bg-accent disabled:cursor-not-allowed text-sm font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-2">
+                            <i id="downloadIcon" class="fa-solid fa-file-zipper" aria-hidden="true"></i> <span id="downloadLabel">Download (.ZIP)</span>
                         </button>
                     </div>
             </div>
@@ -495,7 +497,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="mt-auto border-t ag-border">
+    <footer class="mt-auto border-t ag-border pb-20 lg:pb-0">
         <div class="max-w-7xl mx-auto px-4 py-2 text-center text-xs ag-text-muted">
             © 2025-2026 <a href="https://opentools.web.app" target="_blank" rel="noopener" class="ag-text-primary hover:underline">Open Tools</a>. <span data-i18n="footer.rights">All rights reserved.</span>
             <span class="mx-1" aria-hidden="true">·</span><a id="guideLink" href="/guide/" class="ag-text-primary hover:underline" data-i18n="footer.guide">Guide</a>

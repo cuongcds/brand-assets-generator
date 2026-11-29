@@ -42,7 +42,6 @@ const cropperImage = document.getElementById('cropperImage');
 const cropCard = document.getElementById('cropCard');
 const dropZone = document.getElementById('dropZone');
 const changeImageBtn = document.getElementById('changeImageBtn');
-const downloadBtns = document.querySelectorAll('.js-download-zip');
 const squareOptionsPanel = document.getElementById('squareOptions');
 const aspectFreeBtn = document.getElementById('aspectFreeBtn');
 const aspectSquareBtn = document.getElementById('aspectSquareBtn');
@@ -796,14 +795,60 @@ function resizeCanvasToBlob(srcCanvas, width, height, opaque = false) {
     });
 }
 
+// Files in the ZIP: the base set plus each extra icon set that is ticked
+const ZIP_BASE_FILES = 21;
+const ZIP_PLATFORM_FILES = { android: 19, ios: 16, web: 15 };
+let zipBusy = false;
+let zipPercent = 0;
+
+function zipFileCount() {
+    return ZIP_BASE_FILES + selectedPlatformSets().reduce((n, key) => n + ZIP_PLATFORM_FILES[key], 0);
+}
+
+function updateDownloadState() {
+    const ready = !!(croppedData.logoCanvas || croppedData.iconCanvas || croppedData.faviconCanvas);
+    const btn = document.getElementById('downloadBtn');
+    btn.disabled = !ready || zipBusy;
+    btn.setAttribute('aria-busy', zipBusy);
+    document.getElementById('downloadIcon').className = 'fa-solid ' + (zipBusy ? 'fa-spinner fa-spin' : 'fa-file-zipper');
+    document.getElementById('downloadLabel').textContent = zipBusy ? ToolUI.t('b3.busy', { p: zipPercent }) : ToolUI.t('s4.download');
+    document.getElementById('zipSummary').textContent = ToolUI.t('b3.summary', { n: zipFileCount() });
+    document.getElementById('zipReason').classList.toggle('hidden', ready);
+}
+
 function checkStatusAndUpdateDownload() {
-    if (croppedData.logoCanvas || croppedData.iconCanvas || croppedData.faviconCanvas) {
-        downloadBtns.forEach(btn => { btn.disabled = false; });
+    updateDownloadState();
+}
+
+document.addEventListener('ag:lang', updateDownloadState);
+['android', 'ios', 'web'].forEach(key => {
+    document.getElementById('platform-' + key).addEventListener('change', updateDownloadState);
+});
+// Runs after the whole bundle has loaded (it uses helpers defined in later files)
+document.addEventListener('DOMContentLoaded', updateDownloadState);
+
+function formatBytes(bytes) {
+    return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+}
+
+// ZIP Export: one run at a time, with progress on the button and a toast when done
+async function generateAndDownloadZip() {
+    if (zipBusy) return;
+    zipBusy = true;
+    zipPercent = 0;
+    updateDownloadState();
+    try {
+        await buildZip();
+    } catch (e) {
+        console.error(e);
+        ToolUI.toast(ToolUI.t('b3.fail'), { type: 'error' });
+    } finally {
+        zipBusy = false;
+        updateDownloadState();
     }
 }
 
-// ZIP Export Function
-async function generateAndDownloadZip() {
+async function buildZip() {
     const zip = new JSZip();
     const appName = appNameInput.value.trim() || "My App";
     const appShortName = appShortNameInput.value.trim() || "App";
@@ -877,16 +922,20 @@ async function generateAndDownloadZip() {
     await addPlatformIcons(zip, iconCanvas, selectedPlatformSets());
 
     // Generate ZIP and trigger save
-    zip.generateAsync({ type: "blob" }).then((content) => {
-        const slug = appName
-            .normalize('NFD')
-            .replace(/[̀-ͯ]/g, '')
-            .replace(/đ/g, 'd')
-            .replace(/Đ/g, 'D')
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '_')
-            .replace(/^_+|_+$/g, '') || 'app';
-        const fileName = slug + '_assets.zip';
-        saveAs(content, fileName);
+    const content = await zip.generateAsync({ type: "blob" }, (meta) => {
+        zipPercent = Math.round(meta.percent);
+        updateDownloadState();
     });
+    const slug = appName
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '') || 'app';
+    const fileName = slug + '_assets.zip';
+    saveAs(content, fileName);
+    const files = Object.values(zip.files).filter(f => !f.dir).length;
+    ToolUI.toast(ToolUI.t('b3.done', { name: fileName, n: files, size: formatBytes(content.size) }));
 }
