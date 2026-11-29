@@ -36,7 +36,8 @@ with open_page() as pg:
     export_zip()
     check(px("images/appstore-1024x1024.png") == [255, 0, 0, 255], "App Store corner uses chosen color")
     check(px("images/apple-touch-icon.png") == [255, 0, 0, 255], "Apple Touch is opaque with chosen color")
-    check(px("images/icon.png")[3] == 0 and px("images/android-chrome-512x512.png")[3] == 0, "transparent outputs stay transparent")
+    check(px("images/icon.png")[3] == 0, "plain icon.png stays transparent")
+    check(px("images/android-chrome-512x512.png") == [255, 0, 0, 255] and px("images/android-chrome-192x192.png") == [255, 0, 0, 255], "Android Chrome icons use chosen color")
     xml = pg.evaluate("window.__zip.file('icons/android/res/values/ic_launcher_background.xml').async('string')")
     check("#FF0000" in xml, f"adaptive background color: {xml.strip()[-40:]}")
     check(px("icons/ios/AppIcon.appiconset/Icon-App-60x60@3x.png") == [255, 0, 0, 255], "iOS set uses chosen color")
@@ -50,6 +51,10 @@ with open_page() as pg:
     c = pg.evaluate("""async () => { const i=new Image(); i.src=document.getElementById('ctx_ios').src; await i.decode();
         const c=document.createElement('canvas'); c.width=c.height=4; const x=c.getContext('2d'); x.drawImage(i,0,0,4,4); return Array.from(x.getImageData(0,0,1,1).data); }""")
     check(c[0] > 240 and c[1] < 20 and c[2] < 20, f"iOS mockup is red {c}")
+
+    a = pg.evaluate("""async () => { const i=new Image(); i.src=document.getElementById('preview_android').src; await i.decode();
+        const c=document.createElement('canvas'); c.width=c.height=4; const x=c.getContext('2d'); x.drawImage(i,0,0,4,4); return Array.from(x.getImageData(0,0,1,1).data); }""")
+    check(a[0] > 240 and a[1] < 20 and a[2] < 20, f"Android preview in technical details is red {a}")
 
     pg.click("#iconBgReset"); pg.wait_for_timeout(300)
     check(pg.input_value("#iconBg") == "#ffffff" and pg.inner_text("#iconBgHex") == "#FFFFFF", "reset restores white")

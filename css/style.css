@@ -9,6 +9,11 @@ html #tpScroll.tp-dark {
     --ag-primary-border: color-mix(in srgb, var(--color-primary) 40%, var(--color-surface));
 }
 html #tpDarkBtn[aria-pressed="true"] { background-color: var(--ag-primary-soft); color: var(--ag-primary-text); border-color: var(--ag-primary-border); }
+/* Collapsible sections: chevron instead of the native marker */
+.ag-summary { list-style: none; }
+.ag-summary::-webkit-details-marker { display: none; }
+.ag-chev { transition: transform .15s; }
+details[open] > .ag-summary .ag-chev { transform: rotate(180deg); }
 /* Platform mask preview drawn over the cropper (App Icon tab) */
 .ag-mask-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .ag-mask-shape { position: absolute; border: 2px solid rgba(255,255,255,.95); box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 0 0 9999px rgba(0,0,0,.45); }

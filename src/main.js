@@ -704,7 +704,7 @@ function updateIconPreviews(sourceCanvas) {
 
     // Also resize previews for mobile
     document.getElementById('preview_apple').src = resizeCanvasToDataURL(canvas, 180, 180, true);
-    document.getElementById('preview_android').src = resizeCanvasToDataURL(canvas, 512, 512);
+    document.getElementById('preview_android').src = resizeCanvasToDataURL(canvas, 512, 512, true);
     document.getElementById('preview_appstore').src = resizeCanvasToDataURL(canvas, APPSTORE_SIZE, APPSTORE_SIZE, true);
 }
 
@@ -713,11 +713,19 @@ function updateFaviconPreviews(canvas) {
     document.getElementById('preview_favicon').src = resizeCanvasToDataURL(canvas, 32, 32);
 }
 
-// Fill the browser tab / iOS / Android / splash mockups, using the same fallbacks as the ZIP export
+// Fill the in-context mockups. Each one appears only once its own crop has been applied, so a logo is never
+// shown as if it were the App Icon or Favicon. The Favicon follows the App Icon until it gets its own crop.
 function updateContextPreviews() {
     const squared = (c) => (c.width === c.height ? c : squareifyCanvas(c, 0));
-    const icon = croppedData.iconCanvas || croppedData.logoCanvas || croppedData.faviconCanvas;
-    const fav = croppedData.faviconCanvas || croppedData.iconCanvas || croppedData.logoCanvas;
+    const logo = croppedData.logoCanvas;
+    const icon = croppedData.iconCanvas;
+    const fav = croppedData.faviconCanvas || icon;
+    const show = (id, on) => document.getElementById(id).classList.toggle('hidden', !on);
+    show('ctxHeader', !!logo);
+    show('ctxTab', !!fav);
+    show('ctxDevices', !!icon);
+    show('ctxPreview', !!(logo || fav));
+    if (logo) document.getElementById('ctx_logo').src = logo.toDataURL('image/png');
     if (fav) document.getElementById('ctx_fav').src = resizeCanvasToDataURL(squared(fav), 32, 32);
     if (!icon) return;
     const sq = squared(icon);
@@ -809,10 +817,10 @@ async function generateAndDownloadZip() {
     zip.file("favicon.ico", favicon32Blob); // PNG payload with an .ico extension
 
     // Mobile / store icons (rendered from the full-size app icon)
-    images.file("android-chrome-192x192.png", await resizeCanvasToBlob(iconCanvas, 192, 192));
-    images.file("android-chrome-512x512.png", await resizeCanvasToBlob(iconCanvas, 512, 512));
+    images.file("android-chrome-192x192.png", await resizeCanvasToBlob(iconCanvas, 192, 192, true));
+    images.file("android-chrome-512x512.png", await resizeCanvasToBlob(iconCanvas, 512, 512, true));
     images.file("apple-touch-icon.png", await resizeCanvasToBlob(iconCanvas, 180, 180, true));
-    // App Store and Apple Touch icons must be opaque, so they get the platform background
+    // App Store, Apple Touch and Android Chrome icons are opaque, so they get the app background
     images.file("appstore-1024x1024.png", await resizeCanvasToBlob(iconCanvas, APPSTORE_SIZE, APPSTORE_SIZE, true));
 
     // site.webmanifest

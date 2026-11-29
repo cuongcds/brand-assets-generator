@@ -37,6 +37,7 @@ const MESSAGES = {
         'a1.rounded': 'Rounded corners',
         'a2.title': 'Preview in context',
         'a2.tab': 'Browser tab',
+        'a2.header': 'Website header',
         'a2.ios': 'iOS home screen',
         'a2.android': 'Android launcher',
         'a2.splash': 'PWA splash',
@@ -203,6 +204,7 @@ const MESSAGES = {
         'a1.rounded': 'Bo góc',
         'a2.title': 'Xem trước trong ngữ cảnh thật',
         'a2.tab': 'Tab trình duyệt',
+        'a2.header': 'Header website',
         'a2.ios': 'Màn hình chính iOS',
         'a2.android': 'Launcher Android',
         'a2.splash': 'Màn hình chờ PWA',
@@ -1077,7 +1079,7 @@ function updateIconPreviews(sourceCanvas) {
 
     // Also resize previews for mobile
     document.getElementById('preview_apple').src = resizeCanvasToDataURL(canvas, 180, 180, true);
-    document.getElementById('preview_android').src = resizeCanvasToDataURL(canvas, 512, 512);
+    document.getElementById('preview_android').src = resizeCanvasToDataURL(canvas, 512, 512, true);
     document.getElementById('preview_appstore').src = resizeCanvasToDataURL(canvas, APPSTORE_SIZE, APPSTORE_SIZE, true);
 }
 
@@ -1086,11 +1088,19 @@ function updateFaviconPreviews(canvas) {
     document.getElementById('preview_favicon').src = resizeCanvasToDataURL(canvas, 32, 32);
 }
 
-// Fill the browser tab / iOS / Android / splash mockups, using the same fallbacks as the ZIP export
+// Fill the in-context mockups. Each one appears only once its own crop has been applied, so a logo is never
+// shown as if it were the App Icon or Favicon. The Favicon follows the App Icon until it gets its own crop.
 function updateContextPreviews() {
     const squared = (c) => (c.width === c.height ? c : squareifyCanvas(c, 0));
-    const icon = croppedData.iconCanvas || croppedData.logoCanvas || croppedData.faviconCanvas;
-    const fav = croppedData.faviconCanvas || croppedData.iconCanvas || croppedData.logoCanvas;
+    const logo = croppedData.logoCanvas;
+    const icon = croppedData.iconCanvas;
+    const fav = croppedData.faviconCanvas || icon;
+    const show = (id, on) => document.getElementById(id).classList.toggle('hidden', !on);
+    show('ctxHeader', !!logo);
+    show('ctxTab', !!fav);
+    show('ctxDevices', !!icon);
+    show('ctxPreview', !!(logo || fav));
+    if (logo) document.getElementById('ctx_logo').src = logo.toDataURL('image/png');
     if (fav) document.getElementById('ctx_fav').src = resizeCanvasToDataURL(squared(fav), 32, 32);
     if (!icon) return;
     const sq = squared(icon);
@@ -1182,10 +1192,10 @@ async function generateAndDownloadZip() {
     zip.file("favicon.ico", favicon32Blob); // PNG payload with an .ico extension
 
     // Mobile / store icons (rendered from the full-size app icon)
-    images.file("android-chrome-192x192.png", await resizeCanvasToBlob(iconCanvas, 192, 192));
-    images.file("android-chrome-512x512.png", await resizeCanvasToBlob(iconCanvas, 512, 512));
+    images.file("android-chrome-192x192.png", await resizeCanvasToBlob(iconCanvas, 192, 192, true));
+    images.file("android-chrome-512x512.png", await resizeCanvasToBlob(iconCanvas, 512, 512, true));
     images.file("apple-touch-icon.png", await resizeCanvasToBlob(iconCanvas, 180, 180, true));
-    // App Store and Apple Touch icons must be opaque, so they get the platform background
+    // App Store, Apple Touch and Android Chrome icons are opaque, so they get the app background
     images.file("appstore-1024x1024.png", await resizeCanvasToBlob(iconCanvas, APPSTORE_SIZE, APPSTORE_SIZE, true));
 
     // site.webmanifest
@@ -1665,7 +1675,10 @@ function renderContrast() {
     });
     const status = document.getElementById('contrastBadge');
     const warn = issues > 0;
+    const hadIssues = Number(status.dataset.issues) > 0;
     status.dataset.issues = issues;
+    const details = document.getElementById('contrastDetails');
+    if (hadIssues && !warn) details.open = false; // last issue fixed: fold the list away
     status.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-semibold border rounded-md ' +
         (warn ? CONTRAST_BADGE.fail.cls.replace('red', 'amber') : CONTRAST_BADGE.aa.cls);
     status.innerHTML = '<i class="fa-solid ' + (warn ? 'fa-triangle-exclamation' : 'fa-circle-check') + '" aria-hidden="true"></i>' +

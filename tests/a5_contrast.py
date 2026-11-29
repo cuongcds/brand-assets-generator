@@ -15,8 +15,25 @@ with open_page() as pg:
     pg.evaluate("setThemeValue('primary', '#dd4814'); setThemeValue('muted-foreground', '#64748b')")  # the previous defaults
     check(pg.get_attribute("#contrastBadge", "data-issues") == "2", f"badge counts issues: {pg.inner_text('#contrastBadge')}")
     check("2 to fix" in pg.inner_text("#contrastBadge"), "warning text shown")
-    pg.click("#contrastDetails summary"); pg.wait_for_timeout(100)
+    check(pg.locator("#contrastDetails summary .ag-chev").is_visible(), "summary has a chevron icon")
+    pg.click("#contrastDetails summary"); pg.wait_for_timeout(250)
     check(pg.is_visible("#contrastList"), "expands on click")
+    check(pg.locator("#contrastDetails summary .ag-chev").evaluate("e => getComputedStyle(e).transform") != "none", "chevron rotates when open")
+
+    # --- the list folds away once the last issue is fixed
+    pg.evaluate("setThemeValue('text', '#bbbbbb')"); pg.wait_for_timeout(100)
+    n = int(pg.get_attribute("#contrastBadge", "data-issues"))
+    check(n >= 3 and pg.evaluate("document.getElementById('contrastDetails').open"), f"still open while {n} issues remain")
+    for _ in range(12):
+        btns = pg.locator("#contrastList li button")
+        if btns.count() == 0:
+            break
+        btns.first.click(); pg.wait_for_timeout(120)
+        if int(pg.get_attribute("#contrastBadge", "data-issues")) > 0:
+            check(pg.evaluate("document.getElementById('contrastDetails').open"), "stays open while issues remain")
+    check(pg.get_attribute("#contrastBadge", "data-issues") == "0", "all issues fixed one by one")
+    check(not pg.evaluate("document.getElementById('contrastDetails').open"), "list collapsed after the last fix")
+    pg.evaluate("document.getElementById('contrastDetails').open = true")
 
     # --- list renders with a badge per pair
     n = pg.locator("#contrastList li").count()
@@ -37,6 +54,7 @@ with open_page() as pg:
     pg.evaluate("setThemeValue('primary', '#808080')"); pg.wait_for_timeout(100)
     lv = pg.locator("#contrastList li[data-pair=on_primary]").get_attribute("data-level")
     check(lv in ("fail", "aa_large"), f"mid gray primary fails with auto ink ({lv})")
+    pg.evaluate("document.getElementById('contrastDetails').open = true")  # the earlier fix folded it away
     pg.locator("#contrastList li[data-pair=on_primary] button").click(); pg.wait_for_timeout(200)
     check(pg.evaluate("contrastRatio(inkOn(themeValues.primary), themeValues.primary)") >= 4.5, f"primary pair reaches AA (was {lv})")
 

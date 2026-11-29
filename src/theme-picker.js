@@ -319,7 +319,10 @@ function renderContrast() {
     });
     const status = document.getElementById('contrastBadge');
     const warn = issues > 0;
+    const hadIssues = Number(status.dataset.issues) > 0;
     status.dataset.issues = issues;
+    const details = document.getElementById('contrastDetails');
+    if (hadIssues && !warn) details.open = false; // last issue fixed: fold the list away
     status.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-semibold border rounded-md ' +
         (warn ? CONTRAST_BADGE.fail.cls.replace('red', 'amber') : CONTRAST_BADGE.aa.cls);
     status.innerHTML = '<i class="fa-solid ' + (warn ? 'fa-triangle-exclamation' : 'fa-circle-check') + '" aria-hidden="true"></i>' +
