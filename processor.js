@@ -36,6 +36,8 @@ const MESSAGES = {
         'a1.circle': 'Circle',
         'a1.rounded': 'Rounded corners',
         'a2.title': 'Preview in context',
+        'b2.empty': 'Upload an image to start cropping',
+        'b2.sample': 'Try a sample image',
         'a2.tab': 'Browser tab',
         'a2.header': 'Website header',
         'a2.ios': 'iOS home screen',
@@ -203,6 +205,8 @@ const MESSAGES = {
         'a1.circle': 'Bo tròn',
         'a1.rounded': 'Bo góc',
         'a2.title': 'Xem trước trong ngữ cảnh thật',
+        'b2.empty': 'Tải ảnh lên để bắt đầu cắt',
+        'b2.sample': 'Dùng ảnh mẫu',
         'a2.tab': 'Tab trình duyệt',
         'a2.header': 'Header website',
         'a2.ios': 'Màn hình chính iOS',
@@ -528,6 +532,16 @@ function renderSourceCheck(info) {
 // Texts are language dependent: redraw when the language changes
 document.addEventListener('ag:lang', () => { if (sourceInfo) renderSourceCheck(sourceInfo); });
 
+// Built-in sample so the flow can be tried without a file
+document.getElementById('sampleBtn').addEventListener('click', async () => {
+    try {
+        const blob = await (await fetch('assets/icons/icon-512.png')).blob();
+        handleFileSelect(new File([blob], 'sample.png', { type: 'image/png' }));
+    } catch (e) {
+        ToolUI.alert(ToolUI.t('err.read_image'), { type: 'error' });
+    }
+});
+
 function handleFileSelect(file) {
     if (!file.type.startsWith('image/')) {
         ToolUI.alert(ToolUI.t('err.invalid_image'), { type: 'error' });
@@ -547,6 +561,8 @@ function handleFileSelect(file) {
                 transparent: sourceHasAlpha
             }));
             cropCard.classList.remove('hidden');
+            document.getElementById('cropEmpty').classList.add('hidden');
+            document.getElementById('sampleRow').classList.add('hidden');
             dropZone.style.display = 'none';
             changeImageBtn.classList.remove('hidden');
             changeImageBtn.classList.add('inline-flex');

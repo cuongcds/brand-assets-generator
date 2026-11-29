@@ -153,6 +153,16 @@ function renderSourceCheck(info) {
 // Texts are language dependent: redraw when the language changes
 document.addEventListener('ag:lang', () => { if (sourceInfo) renderSourceCheck(sourceInfo); });
 
+// Built-in sample so the flow can be tried without a file
+document.getElementById('sampleBtn').addEventListener('click', async () => {
+    try {
+        const blob = await (await fetch('assets/icons/icon-512.png')).blob();
+        handleFileSelect(new File([blob], 'sample.png', { type: 'image/png' }));
+    } catch (e) {
+        ToolUI.alert(ToolUI.t('err.read_image'), { type: 'error' });
+    }
+});
+
 function handleFileSelect(file) {
     if (!file.type.startsWith('image/')) {
         ToolUI.alert(ToolUI.t('err.invalid_image'), { type: 'error' });
@@ -172,6 +182,8 @@ function handleFileSelect(file) {
                 transparent: sourceHasAlpha
             }));
             cropCard.classList.remove('hidden');
+            document.getElementById('cropEmpty').classList.add('hidden');
+            document.getElementById('sampleRow').classList.add('hidden');
             dropZone.style.display = 'none';
             changeImageBtn.classList.remove('hidden');
             changeImageBtn.classList.add('inline-flex');
