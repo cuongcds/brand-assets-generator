@@ -43,7 +43,7 @@ const MESSAGES = {
         'b1.download': 'Download',
         'b2.empty': 'Upload an image to start cropping',
         'b3.summary': '{n} files in the ZIP',
-        'b4.clear': 'Clear saved settings',
+        'b4.clear': 'Clear saved data',
         's3.title': 'Theme Variable Picker',
         's3.copy': 'Copy CSS',
         'e1.variants': 'Transparent / White / White BG',
@@ -276,7 +276,7 @@ const MESSAGES = {
         'b1.download': 'Tải về',
         'b2.empty': 'Tải ảnh lên để bắt đầu cắt',
         'b3.summary': '{n} tệp trong file ZIP',
-        'b4.clear': 'Xóa cài đặt đã lưu',
+        'b4.clear': 'Xóa dữ liệu đã lưu',
         's3.title': 'Bộ chọn biến theme',
         's3.copy': 'Sao chép CSS',
         'e1.variants': 'Trong suốt / Trắng / Nền trắng',
@@ -511,6 +511,9 @@ let cropperImageURL = null; // source currently loaded in the cropper
 let currentMode = 'logo'; // 'logo', 'icon', 'favicon'
 
 let sourceImage = null;
+// Where each tab's crop sits in the source image (natural pixels) and which tabs were applied; both are saved
+let cropNatural = { logo: null, icon: null, favicon: null };
+let appliedModes = { logo: false, icon: false, favicon: false };
 let sourceGenerated = false; // true for the text / emoji logo: it has its own background, nothing to remove
 let sourceHasAlpha = false; // set while the uploaded image is processed
 // White-area removal per crop mode: 'all' (every white area) | 'outer' (only white touching the border)
@@ -670,6 +673,7 @@ document.getElementById('sampleBtn').addEventListener('click', async () => {
     }
 });
 
+// opts: { generated } for the text / emoji logo; { restoring, onLoaded } when the saved image is brought back
 function handleFileSelect(file, opts = {}) {
     if (!file.type.startsWith('image/')) {
         ToolUI.alert(ToolUI.t('err.invalid_image'), { type: 'error' });
@@ -696,6 +700,8 @@ function handleFileSelect(file, opts = {}) {
             dropZone.style.display = 'none';
             changeImageBtn.classList.remove('hidden');
             changeImageBtn.classList.add('inline-flex');
+            if (!opts.restoring && typeof persistSource === 'function') persistSource(file, opts);
+            if (opts.onLoaded) opts.onLoaded();
         };
         img.onerror = () => ToolUI.alert(ToolUI.t('err.read_image'), { type: 'error' });
         img.src = e.target.result;
@@ -708,6 +714,8 @@ function loadSourceIntoCropper() {
     if (!sourceImage) return;
     processedUrls = {};
     cropState = { logo: null, icon: null, favicon: null };
+    cropNatural = { logo: null, icon: null, favicon: null };
+    appliedModes = { logo: false, icon: false, favicon: false };
     switchCropMode(currentMode, true);
 }
 
@@ -875,11 +883,29 @@ dropZone.addEventListener('keydown', (e) => {
     }
 });
 
+// The crop as a rectangle in source-image pixels (null while the cropper is not ready)
+function naturalCropData() {
+    try { return cropper && cropper.ready ? cropper.getData(true) : null; } catch (e) { return null; }
+}
+
+// Resolves once the current cropper has loaded its image
+function whenCropperReady(timeout = 8000) {
+    return new Promise((resolve) => {
+        const t0 = Date.now();
+        (function poll() {
+            if (cropper && cropper.ready) return resolve(true);
+            if (Date.now() - t0 > timeout) return resolve(false);
+            setTimeout(poll, 40);
+        })();
+    });
+}
+
 // Switch Cropper Mode
 function switchCropMode(mode, discardCurrent = false) {
     // Persist the outgoing mode's crop position/zoom/rotation before switching away
     if (cropper && currentMode && !discardCurrent) {
         cropState[currentMode] = captureCropState();
+        cropNatural[currentMode] = naturalCropData();
     }
     if (discardCurrent) cropState[mode] = null;
 
@@ -1150,7 +1176,8 @@ function resetCropper() {
 }
 
 // Apply Crop for current mode
-function applyCurrentCrop() {
+// opts.silent: bringing a saved crop back, so it is not a new change and leaves the theme alone
+function applyCurrentCrop(opts = {}) {
     if (!cropper) return;
 
     const croppedCanvas = cropper.getCroppedCanvas({
@@ -1169,12 +1196,14 @@ function applyCurrentCrop() {
         applySquareResult(currentMode, squareifyCanvas(croppedCanvas, squareOptions[currentMode].padding));
     }
 
+    appliedModes[currentMode] = true;
+    cropNatural[currentMode] = naturalCropData();
     updateContextPreviews();
-    markDirty();
+    if (!opts.silent) markDirty();
     checkStatusAndUpdateDownload();
 
     // Re-derive the theme palette only when the Logo crop was applied (not App Icon / Favicon)
-    if (currentMode === 'logo' && typeof suggestThemeFromLogo === 'function') suggestThemeFromLogo();
+    if (currentMode === 'logo' && typeof suggestThemeFromLogo === 'function') suggestThemeFromLogo({ keepTheme: !!opts.silent });
 }
 
 // Center the (possibly non-square) cropped content onto a transparent square canvas,
@@ -2453,7 +2482,8 @@ function themeLogoSource() {
 
 // Extracts the palette from the current logo and rebuilds the full theme (style rule #1). Runs on
 // "Apply this crop" and on "Reset".
-function suggestThemeFromLogo() {
+// opts.keepTheme: only show the logo's palette and pins, leave the current theme as it is (restoring a session)
+function suggestThemeFromLogo(opts = {}) {
     const src = themeLogoSource();
     if (!src) {
         themeToast(ToolUI.t('toast.need_crop'), 'warning');
@@ -2469,9 +2499,9 @@ function suggestThemeFromLogo() {
             const palette = themeColorThief.getPalette(img, 8) || [];
             const hexes = palette.map(c => rgbToHex(c[0], c[1], c[2]));
             if (!hexes.length) throw new Error('empty palette');
-            applyLogoRoles(hexes);
+            if (!opts.keepTheme) applyLogoRoles(hexes);
             renderLogoSwatches(hexes);
-            themeToast(ToolUI.t('toast.suggested'));
+            if (!opts.keepTheme) themeToast(ToolUI.t('toast.suggested'));
         } catch (e) {
             themeToast(ToolUI.t('toast.extract_failed'), 'error');
         }
@@ -3214,8 +3244,46 @@ document.addEventListener('DOMContentLoaded', () => {
 // Also warns before leaving the page while there are changes that were not downloaded.
 
 const SESSION_KEY = 'ba_session';
+const IDB_NAME = 'ba_images';
+const IDB_STORE = 'source';
+const IDB_MAX_BYTES = 25 * 1024 * 1024;
 let sessionSaving = true;
 let sessionTimer = 0;
+
+// ---------- Source image in IndexedDB (stays on this device; cleared with "Clear saved data") ----------
+function idbOpen() {
+    return new Promise((resolve) => {
+        try {
+            const req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+            req.onblocked = () => resolve(null);
+        } catch (e) { resolve(null); }
+    });
+}
+
+async function idbRun(mode, fn) {
+    const db = await idbOpen();
+    if (!db) return null;
+    return new Promise((resolve) => {
+        try {
+            const tx = db.transaction(IDB_STORE, mode);
+            const req = fn(tx.objectStore(IDB_STORE));
+            tx.oncomplete = () => { db.close(); resolve(req && 'result' in req ? req.result : true); };
+            tx.onerror = tx.onabort = () => { db.close(); resolve(null); };
+        } catch (e) { db.close(); resolve(null); }
+    });
+}
+
+function persistSource(file, opts = {}) {
+    if (!sessionSaving || file.size > IDB_MAX_BYTES) return Promise.resolve(null);
+    return idbRun('readwrite', store => store.put({ blob: file, name: file.name, type: file.type, generated: !!opts.generated }, 'source'));
+}
+
+function clearStoredSource() {
+    return idbRun('readwrite', store => store.clear());
+}
 
 function collectSession() {
     const themeValuesCopy = {};
@@ -3229,7 +3297,13 @@ function collectSession() {
         iconBg,
         bgRemoval: { ...bgRemoval },
         squareOptions: JSON.parse(JSON.stringify(squareOptions)),
-        theme: { values: themeValuesCopy, styleIndex: themeStyleIndex, locks: { ...themeLocks } }
+        theme: { values: themeValuesCopy, styleIndex: themeStyleIndex, locks: { ...themeLocks } },
+        hasSource: !!sourceImage,
+        mode: currentMode,
+        crops: Object.fromEntries(['logo', 'icon', 'favicon'].map(m => [m, {
+            data: (m === currentMode && sourceImage ? naturalCropData() : null) || cropNatural[m],
+            applied: !!appliedModes[m]
+        }]))
     };
 }
 
@@ -3248,7 +3322,7 @@ const isHex = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 function restoreSession() {
     let data = null;
     try { data = JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (e) { /* unavailable or corrupt */ }
-    if (!data || data.v !== 1) return;
+    if (!data || data.v !== 1) return null;
 
     const setText = (input, value) => {
         if (typeof value !== 'string') return;
@@ -3296,6 +3370,37 @@ function restoreSession() {
     exportedOnce = false;
     updateStepper();
     updateDownloadState();
+    return data;
+}
+
+const validCrop = (c) => c && c.data && ['x', 'y', 'width', 'height'].every(k => Number.isFinite(c.data[k]));
+
+// Bring back the saved image, each tab's crop and the tabs that had been applied
+async function restoreSource(data) {
+    if (!data || !data.hasSource) return;
+    const rec = await idbRun('readonly', store => store.get('source'));
+    if (!rec || !(rec.blob instanceof Blob)) return;
+    const file = new File([rec.blob], rec.name || 'image', { type: rec.type || rec.blob.type });
+    await new Promise(resolve => handleFileSelect(file, { generated: !!rec.generated, restoring: true, onLoaded: resolve }));
+
+    const goTo = async (mode, crop) => {
+        if (currentMode !== mode) switchCropMode(mode);
+        if (!(await whenCropperReady())) return false;
+        if (validCrop(crop)) cropper.setData(crop.data);
+        return true;
+    };
+    for (const mode of ['logo', 'icon', 'favicon']) {
+        const crop = data.crops && data.crops[mode];
+        if (!validCrop(crop)) continue;
+        if (await goTo(mode, crop) && crop.applied) applyCurrentCrop({ silent: true });
+    }
+    const last = ['logo', 'icon', 'favicon'].includes(data.mode) ? data.mode : 'logo';
+    await goTo(last, data.crops && data.crops[last]);
+
+    dirty = false;
+    exportedOnce = false;
+    updateStepper();
+    updateDownloadState();
 }
 
 ['input', 'change', 'click'].forEach(type => document.addEventListener(type, scheduleSessionSave, true));
@@ -3305,7 +3410,7 @@ document.getElementById('clearSession').addEventListener('click', (e) => {
     sessionSaving = false;
     dirty = false;
     try { localStorage.removeItem(SESSION_KEY); } catch (err) { /* storage unavailable */ }
-    location.reload();
+    clearStoredSource().then(() => location.reload());
 });
 
 window.addEventListener('beforeunload', (e) => {
@@ -3314,4 +3419,4 @@ window.addEventListener('beforeunload', (e) => {
     e.returnValue = '';
 });
 
-document.addEventListener('DOMContentLoaded', restoreSession);
+document.addEventListener('DOMContentLoaded', () => { restoreSource(restoreSession()); });

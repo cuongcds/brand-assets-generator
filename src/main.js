@@ -4,6 +4,9 @@ let cropperImageURL = null; // source currently loaded in the cropper
 let currentMode = 'logo'; // 'logo', 'icon', 'favicon'
 
 let sourceImage = null;
+// Where each tab's crop sits in the source image (natural pixels) and which tabs were applied; both are saved
+let cropNatural = { logo: null, icon: null, favicon: null };
+let appliedModes = { logo: false, icon: false, favicon: false };
 let sourceGenerated = false; // true for the text / emoji logo: it has its own background, nothing to remove
 let sourceHasAlpha = false; // set while the uploaded image is processed
 // White-area removal per crop mode: 'all' (every white area) | 'outer' (only white touching the border)
@@ -163,6 +166,7 @@ document.getElementById('sampleBtn').addEventListener('click', async () => {
     }
 });
 
+// opts: { generated } for the text / emoji logo; { restoring, onLoaded } when the saved image is brought back
 function handleFileSelect(file, opts = {}) {
     if (!file.type.startsWith('image/')) {
         ToolUI.alert(ToolUI.t('err.invalid_image'), { type: 'error' });
@@ -189,6 +193,8 @@ function handleFileSelect(file, opts = {}) {
             dropZone.style.display = 'none';
             changeImageBtn.classList.remove('hidden');
             changeImageBtn.classList.add('inline-flex');
+            if (!opts.restoring && typeof persistSource === 'function') persistSource(file, opts);
+            if (opts.onLoaded) opts.onLoaded();
         };
         img.onerror = () => ToolUI.alert(ToolUI.t('err.read_image'), { type: 'error' });
         img.src = e.target.result;
@@ -201,6 +207,8 @@ function loadSourceIntoCropper() {
     if (!sourceImage) return;
     processedUrls = {};
     cropState = { logo: null, icon: null, favicon: null };
+    cropNatural = { logo: null, icon: null, favicon: null };
+    appliedModes = { logo: false, icon: false, favicon: false };
     switchCropMode(currentMode, true);
 }
 
@@ -368,11 +376,29 @@ dropZone.addEventListener('keydown', (e) => {
     }
 });
 
+// The crop as a rectangle in source-image pixels (null while the cropper is not ready)
+function naturalCropData() {
+    try { return cropper && cropper.ready ? cropper.getData(true) : null; } catch (e) { return null; }
+}
+
+// Resolves once the current cropper has loaded its image
+function whenCropperReady(timeout = 8000) {
+    return new Promise((resolve) => {
+        const t0 = Date.now();
+        (function poll() {
+            if (cropper && cropper.ready) return resolve(true);
+            if (Date.now() - t0 > timeout) return resolve(false);
+            setTimeout(poll, 40);
+        })();
+    });
+}
+
 // Switch Cropper Mode
 function switchCropMode(mode, discardCurrent = false) {
     // Persist the outgoing mode's crop position/zoom/rotation before switching away
     if (cropper && currentMode && !discardCurrent) {
         cropState[currentMode] = captureCropState();
+        cropNatural[currentMode] = naturalCropData();
     }
     if (discardCurrent) cropState[mode] = null;
 
@@ -643,7 +669,8 @@ function resetCropper() {
 }
 
 // Apply Crop for current mode
-function applyCurrentCrop() {
+// opts.silent: bringing a saved crop back, so it is not a new change and leaves the theme alone
+function applyCurrentCrop(opts = {}) {
     if (!cropper) return;
 
     const croppedCanvas = cropper.getCroppedCanvas({
@@ -662,12 +689,14 @@ function applyCurrentCrop() {
         applySquareResult(currentMode, squareifyCanvas(croppedCanvas, squareOptions[currentMode].padding));
     }
 
+    appliedModes[currentMode] = true;
+    cropNatural[currentMode] = naturalCropData();
     updateContextPreviews();
-    markDirty();
+    if (!opts.silent) markDirty();
     checkStatusAndUpdateDownload();
 
     // Re-derive the theme palette only when the Logo crop was applied (not App Icon / Favicon)
-    if (currentMode === 'logo' && typeof suggestThemeFromLogo === 'function') suggestThemeFromLogo();
+    if (currentMode === 'logo' && typeof suggestThemeFromLogo === 'function') suggestThemeFromLogo({ keepTheme: !!opts.silent });
 }
 
 // Center the (possibly non-square) cropped content onto a transparent square canvas,

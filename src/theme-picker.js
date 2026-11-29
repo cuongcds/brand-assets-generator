@@ -722,7 +722,8 @@ function themeLogoSource() {
 
 // Extracts the palette from the current logo and rebuilds the full theme (style rule #1). Runs on
 // "Apply this crop" and on "Reset".
-function suggestThemeFromLogo() {
+// opts.keepTheme: only show the logo's palette and pins, leave the current theme as it is (restoring a session)
+function suggestThemeFromLogo(opts = {}) {
     const src = themeLogoSource();
     if (!src) {
         themeToast(ToolUI.t('toast.need_crop'), 'warning');
@@ -738,9 +739,9 @@ function suggestThemeFromLogo() {
             const palette = themeColorThief.getPalette(img, 8) || [];
             const hexes = palette.map(c => rgbToHex(c[0], c[1], c[2]));
             if (!hexes.length) throw new Error('empty palette');
-            applyLogoRoles(hexes);
+            if (!opts.keepTheme) applyLogoRoles(hexes);
             renderLogoSwatches(hexes);
-            themeToast(ToolUI.t('toast.suggested'));
+            if (!opts.keepTheme) themeToast(ToolUI.t('toast.suggested'));
         } catch (e) {
             themeToast(ToolUI.t('toast.extract_failed'), 'error');
         }

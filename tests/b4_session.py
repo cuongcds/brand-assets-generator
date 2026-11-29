@@ -58,4 +58,4 @@ with open_page(init_script="Storage.prototype.setItem = function () { throw new 
     check(not pg.errors or all("OpenAnalytics" in e for e in pg.errors), f"no page errors without storage {pg.errors}")
 
 with open_page(lang="vi") as pg:
-    check(pg.inner_text("#clearSession").strip() == "Xóa cài đặt đã lưu", "VI footer link")
+    check(pg.inner_text("#clearSession").strip() == "Xóa dữ liệu đã lưu", "VI footer link")
