@@ -11,9 +11,10 @@ PIXEL_JS = """async ([name]) => {
 with open_page() as pg:
     pg.evaluate("window.saveAs = (blob) => { window.__blob = blob; }")
     upload(pg)
-    check(not pg.is_visible("#iconBgOptions"), "bg row hidden on Logo tab")
+    check(pg.is_visible("#iconBgOptions"), "app background row visible in the result column from the start")
+    check(pg.evaluate("(() => { const r=document.getElementById('iconBgOptions'); return r.previousElementSibling.id==='ctxPreview' && r.nextElementSibling.tagName==='DETAILS'; })()"), "row sits between in-context previews and technical details")
+    check(not pg.locator("#cropCard #iconBgOptions").count(), "no longer inside the crop card")
     pg.click("#tabIcon"); pg.wait_for_timeout(400)
-    check(pg.is_visible("#iconBgOptions"), "bg row visible on App Icon tab")
     pg.evaluate("applyCurrentCrop()"); pg.wait_for_timeout(300)
 
     def export_zip():
@@ -56,4 +57,4 @@ with open_page() as pg:
 
 with open_page(lang="vi") as pg:
     upload(pg); pg.click("#tabIcon")
-    check(pg.text_content("label[for=iconBg]").strip() == "Nền cho nền tảng:", "VI label")
+    check(pg.text_content("label[for=iconBg]").strip() == "Nền ứng dụng:", "VI label")

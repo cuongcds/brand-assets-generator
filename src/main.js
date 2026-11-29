@@ -47,7 +47,6 @@ const aspectSquareBtn = document.getElementById('aspectSquareBtn');
 const paddingSlider = document.getElementById('paddingSlider');
 const paddingValueLabel = document.getElementById('paddingValueLabel');
 const maskOptionsPanel = document.getElementById('maskOptions');
-const iconBgPanel = document.getElementById('iconBgOptions');
 const iconBgInput = document.getElementById('iconBg');
 
 // Inputs
@@ -348,8 +347,6 @@ function switchCropMode(mode) {
     squareOptionsPanel.classList.toggle('flex', isSquareMode);
     maskOptionsPanel.classList.toggle('hidden', mode !== 'icon');
     maskOptionsPanel.classList.toggle('flex', mode === 'icon');
-    iconBgPanel.classList.toggle('hidden', mode !== 'icon');
-    iconBgPanel.classList.toggle('flex', mode === 'icon');
 
     // Set Aspect Ratio based on mode
     let aspectRatio = NaN; // Free ratio for Logo

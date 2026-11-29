@@ -8,6 +8,14 @@ with open_page() as pg:
     check([pg.evaluate(f"contrastLevel({v})") for v in (7, 4.5, 3, 2.9)] == ["aaa", "aa", "aa_large", "fail"], "level thresholds")
     check(pg.evaluate("inkOn('#4f46e5')") == "#ffffff" and pg.evaluate("inkOn('#fde047')") == "#000000", "ink rule matches css (dark fill -> white, light fill -> black)")
 
+    # --- collapsed by default, badge reports status
+    check(not pg.evaluate("document.getElementById('contrastDetails').open"), "contrast collapsed by default")
+    check(not pg.is_visible("#contrastList"), "list hidden while collapsed")
+    check(pg.get_attribute("#contrastBadge", "data-issues") == "2", f"badge counts issues: {pg.inner_text('#contrastBadge')}")
+    check("2 to fix" in pg.inner_text("#contrastBadge"), "warning text shown")
+    pg.click("#contrastDetails summary"); pg.wait_for_timeout(100)
+    check(pg.is_visible("#contrastList"), "expands on click")
+
     # --- list renders with a badge per pair
     n = pg.locator("#contrastList li").count()
     check(n == 7, f"7 pairs rendered ({n})")
@@ -32,6 +40,7 @@ with open_page() as pg:
 
     # --- every built-in style: report, 'High contrast' style must pass text pairs
     pg.evaluate("applyThemeStyle(7)"); pg.wait_for_timeout(200)
+    check(pg.get_attribute("#contrastBadge", "data-issues") == "0" and "Passing" in pg.inner_text("#contrastBadge"), "badge turns OK when everything passes")
     for pid in ("text_bg", "text_surface", "muted_surface"):
         check(pg.locator(f"#contrastList li[data-pair={pid}]").get_attribute("data-level") in ("aa", "aaa"), f"High contrast style passes {pid}")
 

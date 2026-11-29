@@ -2,9 +2,12 @@ from _helper import *
 
 with open_page() as pg:
     upload(pg)
-    check(not pg.is_visible("#maskOptions"), "mask row hidden on Logo tab")
+    check(not pg.is_visible("#maskOptions"), "mask icons hidden on Logo tab")
     pg.click("#tabIcon"); pg.wait_for_timeout(500)
-    check(pg.is_visible("#maskOptions"), "mask row visible on App Icon tab")
+    check(pg.is_visible("#maskOptions"), "mask icons visible on App Icon tab")
+    check(pg.locator("#maskOptions").evaluate("e => e.previousElementSibling.contains(document.getElementById('aspectSquareBtn'))"), "mask icons sit right after the ratio group")
+    check(all(pg.inner_text(f"button[data-mask={m}]").strip() == "" for m in ("none", "ios", "circle", "rounded")), "mask buttons are icon only (no text)")
+    check(pg.locator("#maskOptions svg").count() == 4, "four shape icons")
     check(pg.locator(".ag-mask-layer").count() == 0 or pg.locator(".ag-mask-layer").first.is_hidden(), "overlay off by default")
 
     pg.click("button[data-mask=circle]"); pg.wait_for_timeout(200)
@@ -39,4 +42,4 @@ with open_page() as pg:
 
 with open_page(lang="vi") as pg:
     upload(pg); pg.click("#tabIcon")
-    check(pg.inner_text("#maskLabel").strip() == "Xem thử mask:", "VI label")
+    check(pg.get_attribute("#maskOptions [role=group]", "aria-label") == "Xem thử mask" and pg.get_attribute("button[data-mask=circle]", "title") == "Bo tròn", "VI aria-label and tooltips")

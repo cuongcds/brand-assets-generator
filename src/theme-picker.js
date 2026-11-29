@@ -291,10 +291,12 @@ function renderContrast() {
     const list = document.getElementById('contrastList');
     if (!list || !themeValues.text) return;
     list.innerHTML = '';
+    let issues = 0;
     CONTRAST_PAIRS.forEach(pair => {
         const { fg, bg, ratio } = resolvePair(pair);
         const level = contrastLevel(ratio);
         const badge = CONTRAST_BADGE[level];
+        if (level === 'fail' || level === 'aa_large') issues++;
         const li = document.createElement('li');
         li.dataset.pair = pair.id;
         li.dataset.level = level;
@@ -315,6 +317,13 @@ function renderContrast() {
         }
         list.appendChild(li);
     });
+    const status = document.getElementById('contrastBadge');
+    const warn = issues > 0;
+    status.dataset.issues = issues;
+    status.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-semibold border rounded-md ' +
+        (warn ? CONTRAST_BADGE.fail.cls.replace('red', 'amber') : CONTRAST_BADGE.aa.cls);
+    status.innerHTML = '<i class="fa-solid ' + (warn ? 'fa-triangle-exclamation' : 'fa-circle-check') + '" aria-hidden="true"></i>' +
+        (warn ? ToolUI.t('ct.warn', { n: issues }) : ToolUI.t('ct.ok'));
 }
 
 // Moves the pair's adjustable token in lightness (1% steps, hue kept) until it reaches AA (4.5:1)

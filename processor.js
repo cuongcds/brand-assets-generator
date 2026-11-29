@@ -23,18 +23,18 @@ const MESSAGES = {
         's2.title': 'Crop & Adjust Image',
         's2.remove_white_hint': 'Applies to non-transparent images',
         's2.remove_white': 'Remove all white areas',
-        's2.ratio': 'Crop ratio:',
+        's2.ratio': 'Ratio:',
         's2.free': 'Free',
         's2.padding': 'Padding:',
         's2.img_alt': 'Source image for cropping',
         's2.rotate_left': 'Rotate left',
         's2.rotate_right': 'Rotate right',
         's2.apply': 'Apply this crop',
-        'a1.label': 'Mask preview:',
-        'a1.none': 'Off',
-        'a1.ios': 'iOS',
+        'a1.label': 'Mask preview',
+        'a1.none': 'Square',
+        'a1.ios': 'iOS rounded',
         'a1.circle': 'Circle',
-        'a1.rounded': 'Rounded',
+        'a1.rounded': 'Rounded corners',
         'a2.title': 'Preview in context',
         'a2.tab': 'Browser tab',
         'a2.ios': 'iOS home screen',
@@ -47,9 +47,11 @@ const MESSAGES = {
         'a3.opaque': 'Opaque',
         'a3.small': 'Low resolution ({w}×{h}). Use 1024 px for a sharp App Store icon.',
         'a3.not_square': 'Not square ({ratio}). Use the 1:1 crop to avoid empty padding.',
-        'a4.label': 'Platform background:',
+        'a4.label': 'App background:',
         'a4.tip': 'Fill for icons that must be opaque: App Store, iOS, Apple Touch, Android round, maskable',
         'ct.title': 'Contrast (WCAG)',
+        'ct.warn': '{n} to fix',
+        'ct.ok': 'Passing',
         'ct.dark': 'Dark preview',
         'ct.text_bg': 'Text on background',
         'ct.text_surface': 'Text on surface',
@@ -187,17 +189,17 @@ const MESSAGES = {
         's2.title': 'Cắt & Tùy Chỉnh Ảnh',
         's2.remove_white_hint': 'Áp dụng cho ảnh không trong suốt',
         's2.remove_white': 'Xóa mọi vùng trắng',
-        's2.ratio': 'Tỷ lệ cắt:',
+        's2.ratio': 'Tỷ lệ:',
         's2.free': 'Tự Do',
-        's2.padding': 'Khoảng cách viền:',
+        's2.padding': 'Khoảng cách:',
         's2.img_alt': 'Ảnh gốc để cắt',
         's2.rotate_left': 'Xoay trái',
         's2.rotate_right': 'Xoay phải',
         's2.apply': 'Áp dụng vùng cắt này',
-        'a1.label': 'Xem thử mask:',
-        'a1.none': 'Tắt',
-        'a1.ios': 'iOS',
-        'a1.circle': 'Tròn',
+        'a1.label': 'Xem thử mask',
+        'a1.none': 'Vuông',
+        'a1.ios': 'Bo iOS',
+        'a1.circle': 'Bo tròn',
         'a1.rounded': 'Bo góc',
         'a2.title': 'Xem trước trong ngữ cảnh thật',
         'a2.tab': 'Tab trình duyệt',
@@ -211,9 +213,11 @@ const MESSAGES = {
         'a3.opaque': 'Không trong suốt',
         'a3.small': 'Độ phân giải thấp ({w}×{h}). Nên dùng 1024 px để icon App Store sắc nét.',
         'a3.not_square': 'Ảnh không vuông ({ratio}). Dùng tỷ lệ cắt 1:1 để tránh viền trống.',
-        'a4.label': 'Nền cho nền tảng:',
+        'a4.label': 'Nền ứng dụng:',
         'a4.tip': 'Màu nền cho icon bắt buộc không trong suốt: App Store, iOS, Apple Touch, Android tròn, maskable',
         'ct.title': 'Độ tương phản (WCAG)',
+        'ct.warn': '{n} cần chỉnh',
+        'ct.ok': 'Đạt',
         'ct.dark': 'Xem thử nền tối',
         'ct.text_bg': 'Chữ trên nền trang',
         'ct.text_surface': 'Chữ trên thẻ',
@@ -416,7 +420,6 @@ const aspectSquareBtn = document.getElementById('aspectSquareBtn');
 const paddingSlider = document.getElementById('paddingSlider');
 const paddingValueLabel = document.getElementById('paddingValueLabel');
 const maskOptionsPanel = document.getElementById('maskOptions');
-const iconBgPanel = document.getElementById('iconBgOptions');
 const iconBgInput = document.getElementById('iconBg');
 
 // Inputs
@@ -717,8 +720,6 @@ function switchCropMode(mode) {
     squareOptionsPanel.classList.toggle('flex', isSquareMode);
     maskOptionsPanel.classList.toggle('hidden', mode !== 'icon');
     maskOptionsPanel.classList.toggle('flex', mode === 'icon');
-    iconBgPanel.classList.toggle('hidden', mode !== 'icon');
-    iconBgPanel.classList.toggle('flex', mode === 'icon');
 
     // Set Aspect Ratio based on mode
     let aspectRatio = NaN; // Free ratio for Logo
@@ -1636,10 +1637,12 @@ function renderContrast() {
     const list = document.getElementById('contrastList');
     if (!list || !themeValues.text) return;
     list.innerHTML = '';
+    let issues = 0;
     CONTRAST_PAIRS.forEach(pair => {
         const { fg, bg, ratio } = resolvePair(pair);
         const level = contrastLevel(ratio);
         const badge = CONTRAST_BADGE[level];
+        if (level === 'fail' || level === 'aa_large') issues++;
         const li = document.createElement('li');
         li.dataset.pair = pair.id;
         li.dataset.level = level;
@@ -1660,6 +1663,13 @@ function renderContrast() {
         }
         list.appendChild(li);
     });
+    const status = document.getElementById('contrastBadge');
+    const warn = issues > 0;
+    status.dataset.issues = issues;
+    status.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-semibold border rounded-md ' +
+        (warn ? CONTRAST_BADGE.fail.cls.replace('red', 'amber') : CONTRAST_BADGE.aa.cls);
+    status.innerHTML = '<i class="fa-solid ' + (warn ? 'fa-triangle-exclamation' : 'fa-circle-check') + '" aria-hidden="true"></i>' +
+        (warn ? ToolUI.t('ct.warn', { n: issues }) : ToolUI.t('ct.ok'));
 }
 
 // Moves the pair's adjustable token in lightness (1% steps, hue kept) until it reaches AA (4.5:1)
