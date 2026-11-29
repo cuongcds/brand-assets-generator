@@ -2,8 +2,8 @@
 Ngày tạo: 2026-11-29 · Trạng thái: Hoàn thành · Tổng quan: `00-overview.md`
 
 - **Phạm vi:** `index.html`, `css/style.css`, `src/*.js` (build lại `processor*.js` bằng `npm run build`)
-- **Tiến độ:** 17/19 mục đang có trong sản phẩm. E5 không làm; D2 đã làm ở v1.1.2 rồi **gỡ lại theo quyết định của chủ dự án (2026-11-29)**; D3 làm ở v1.1.3. Phiên bản hiện tại: v1.1.3.
-- **Kiểm thử:** 24 file trong `tests/` (Playwright, gồm quét axe-core, kiểm tra tài liệu và đối chiếu ZIP thật cho D3); chạy bằng `python tests/run_all.py`. Lighthouse (đo ở v1.1.2): Accessibility 100. Bản v1.1.3 chưa deploy.
+- **Tiến độ:** 17/19 mục đang có trong sản phẩm. E5 không làm; D2 đã làm trong lúc phát triển rồi **gỡ lại theo quyết định của chủ dự án (2026-11-29)**; D3 đã làm. Phiên bản phát hành: v1.1.2 (một mục release note duy nhất).
+- **Kiểm thử:** 24 file trong `tests/` (Playwright, gồm quét axe-core, kiểm tra tài liệu và đối chiếu ZIP thật cho D3); chạy bằng `python tests/run_all.py`. Lighthouse (đo ở v1.1.2): Accessibility 100. Bản deploy hiện tại trên Firebase vẫn là bản cũ có D2, cần deploy lại.
 
 ## Tiến độ
 
@@ -19,8 +19,8 @@ Ngày tạo: 2026-11-29 · Trạng thái: Hoàn thành · Tổng quan: `00-overv
 - [x] C1 Snippet `<head>` + manifest thật
 - [x] C2 Số tệp theo bộ icon + mẫu Tối thiểu/Đầy đủ
 - [x] D1 Chọn màu bằng ghim kéo trên logo
-- [ ] D2 Nguồn text/emoji — đã làm ở v1.1.2 rồi gỡ (quyết định 2026-11-29)
-- [x] D3 Lớp foreground/background + icon đơn sắc Android (v1.1.3)
+- [ ] D2 Nguồn text/emoji — đã làm rồi gỡ (quyết định 2026-11-29)
+- [x] D3 Lớp foreground/background + icon đơn sắc Android (v1.1.2)
 - [x] E1 Dọn chuỗi i18n còn cứng
 - [x] E2 Bàn phím và ARIA
 - [x] E3 Vùng chạm và mobile
@@ -200,8 +200,8 @@ Mỗi mục dưới đây trả lời 4 câu: **hiện tại ra sao**, **làm xo
 
 > **D1 và D3 đã triển khai; D2 đã làm rồi gỡ.** Ghi chú:
 > - D1: ghim kéo được bằng chuột, cảm ứng và phím mũi tên (4px, Shift 1px); ghim tự về đúng vùng màu khi màu đổi ở nơi khác (màu không có trong logo hiện ghim nét đứt); khóa giữ màu qua Đặt lại, gợi ý tự động và nút Sửa, và được lưu cùng cài đặt.
-> - D2: đã làm ở v1.1.2 (tab Chữ / Emoji) rồi gỡ ở v1.1.3 theo quyết định của chủ dự án; không còn trong code, test và tài liệu. Lịch sử git còn commit `796b7e0`.
-> - D3 (v1.1.3): thẻ "Android adaptive icon" tùy chọn: lớp trước (mặc định là vùng cắt App Icon hoặc tải lớp riêng), lớp nền (màu theo "App background" hoặc ảnh), lớp đơn sắc, xem thử qua mặt nạ tròn / bo mềm / vuông bo góc / theo giao diện (cửa sổ 72dp mà launcher hiển thị). Mặc định không đổi file xuất; chỉ khi tải lớp hoặc bật đơn sắc thì bộ Android thay đổi (icon cũ và icon Play Store cũng dựng từ các lớp). Số tệp Android: 19, 23 (nền ảnh), 24 (đơn sắc), 28 (cả hai), luôn khớp ZIP thật. Lớp đơn sắc cần lớp trước có vùng trong suốt. Lớp đã tải lên không được nhớ sau khi tải lại trang.
+> - D2: đã làm (tab Chữ / Emoji) rồi gỡ theo quyết định của chủ dự án; không còn trong code, test, tài liệu và release note. Lịch sử git còn commit `796b7e0`.
+> - D3 (v1.1.2): thẻ "Android adaptive icon" tùy chọn: lớp trước (mặc định là vùng cắt App Icon hoặc tải lớp riêng), lớp nền (màu theo "App background" hoặc ảnh), lớp đơn sắc, xem thử qua mặt nạ tròn / bo mềm / vuông bo góc / theo giao diện (cửa sổ 72dp mà launcher hiển thị). Mặc định không đổi file xuất; chỉ khi tải lớp hoặc bật đơn sắc thì bộ Android thay đổi (icon cũ và icon Play Store cũng dựng từ các lớp). Số tệp Android: 19, 23 (nền ảnh), 24 (đơn sắc), 28 (cả hai), luôn khớp ZIP thật. Lớp đơn sắc cần lớp trước có vùng trong suốt. Lớp đã tải lên không được nhớ sau khi tải lại trang.
 
 **D1. Chọn màu theme bằng cách ghim trực tiếp lên logo** — TB · L · ✅ Đã xong
 - **Hiện tại:** khi áp dụng vùng cắt Logo, tool tự lấy 8 màu từ logo và hiện thành các ô màu; bấm một ô để đặt làm Primary. Secondary và Accent do tool tự chọn, người dùng chỉ sửa được bằng ô màu hoặc gõ mã hex.
@@ -211,7 +211,7 @@ Mỗi mục dưới đây trả lời 4 câu: **hiện tại ra sao**, **làm xo
 - **Xong khi:** kéo ghim thì màu và các cặp tương phản cập nhật ngay; màu đã khóa còn nguyên sau "Đổi phong cách" và "Đặt lại"; dùng được bằng bàn phím; có test tự động.
 - **Giá trị:** giúp người dùng khó tính chọn đúng màu thương hiệu thay vì chấp nhận gợi ý.
 
-**D2. Tạo logo từ chữ hoặc emoji khi chưa có ảnh** — Thấp-TB · M · ⛔ Đã làm ở v1.1.2 rồi gỡ (quyết định 2026-11-29)
+**D2. Tạo logo từ chữ hoặc emoji khi chưa có ảnh** — Thấp-TB · M · ⛔ Đã làm rồi gỡ (quyết định 2026-11-29)
 - **Hiện tại:** muốn dùng tool phải có sẵn một file ảnh (hoặc bấm "Dùng ảnh mẫu" để thử).
 - **Làm xong thì thấy:** ở bước 1 có thêm tab "Chữ / Emoji" cạnh vùng thả ảnh. Gõ 1–3 chữ cái hoặc chọn một emoji, chọn màu chữ, màu nền và hình nền (vuông, bo góc, tròn). Tool vẽ ra một ảnh rồi đi tiếp **đúng luồng cũ** (cắt, theme, tải ZIP), nên phần phía sau không phải sửa.
 - **Làm:** một ô nhập chữ, chọn từ vài font hệ thống an toàn, chọn màu và hình nền; xem trước tức thì; kết quả được nạp như một ảnh tải lên.
@@ -220,7 +220,7 @@ Mỗi mục dưới đây trả lời 4 câu: **hiện tại ra sao**, **làm xo
 - **Xong khi:** từ lúc gõ chữ đến lúc tải ZIP không cần tệp ảnh nào; ảnh sinh ra qua đủ các bước kiểm tra ảnh nguồn; có test tự động.
 - **Giá trị:** mở rộng người dùng sang người chưa có logo (dự án nháp, thử nghiệm). **Cần bạn quyết định có làm không** (mục 9, câu 2).
 
-**D3. Lớp foreground/background tách riêng và icon đơn sắc Android 13** — Thấp · L · ✅ Đã xong (v1.1.3)
+**D3. Lớp foreground/background tách riêng và icon đơn sắc Android 13** — Thấp · L · ✅ Đã xong (v1.1.2)
 - **Hiện tại:** icon adaptive của Android được tạo từ chính một ảnh: ảnh được thu còn 66% làm lớp trước, lớp nền là một màu phẳng (màu "Nền ứng dụng"). Chưa có lớp riêng và chưa có icon đơn sắc.
 - **Làm xong thì thấy:** ở tab App Icon, người dùng có thể nạp riêng lớp trước (logo trong suốt) và lớp nền (màu hoặc ảnh), xem thử với các hình mask Android; có thêm xem thử icon đơn sắc (kiểu "themed icon" của Android 13) và file `ic_launcher_monochrome` trong ZIP.
 - **Làm:** hai ô nạp lớp trước/lớp nền; xem thử lớp trước đè lên lớp nền qua mask; sinh lớp đơn sắc; thêm vào bộ icon Android trong ZIP.

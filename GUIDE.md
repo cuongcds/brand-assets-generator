@@ -2,7 +2,7 @@
 
 ## Tool này dùng để làm gì
 
-Từ một ảnh gốc, tool cắt ra logo, app icon và favicon, gợi ý bộ màu theme (CSS variables) từ chính logo, rồi đóng gói tất cả vào một file ZIP để dùng cho website hoặc ứng dụng. Phiên bản hiện tại (1.1.3) hiển thị ở huy hiệu trên header.
+Từ một ảnh gốc, tool cắt ra logo, app icon và favicon, gợi ý bộ màu theme (CSS variables) từ chính logo, rồi đóng gói tất cả vào một file ZIP để dùng cho website hoặc ứng dụng. Phiên bản hiện tại (1.1.2) hiển thị ở huy hiệu trên header.
 
 ## Cách sử dụng
 

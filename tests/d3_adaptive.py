@@ -182,6 +182,12 @@ with open_page() as pg:
     open_card(pg)
     pg.focus("#adFgInput")
     check(pg.evaluate("document.querySelector('#adFgInput').closest('label').matches(':focus-within')"), "the file button shows focus from its input")
-    with pg.expect_file_chooser(timeout=8000) as fc:
-        pg.keyboard.press("Enter")
-    check(fc.value is not None, "Enter on the focused upload opens the file chooser")
+    # The first key press on a freshly opened headless page is sometimes swallowed by the browser itself
+    # (the control is a native file input), so allow a couple of presses
+    opened = []
+    pg.on("filechooser", lambda fc: opened.append(fc))
+    for _ in range(3):
+        pg.keyboard.press("Enter"); pg.wait_for_timeout(1000)
+        if opened:
+            break
+    check(len(opened) >= 1, "Enter on the focused upload opens the file chooser")

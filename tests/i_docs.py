@@ -51,6 +51,22 @@ check(json.loads((ROOT / "package.json").read_text())["version"] in SHORT, "GUID
 snippet = ['rel="manifest" href="/site.webmanifest"', 'sizes="180x180" href="/images/apple-touch-icon.png"', 'name="theme-color"']
 check(all(s in HTML and s in MD for s in snippet), "the <head> snippet in the guides is the real one")
 
+# ---- release notes: one v1.1.2 entry in English and Vietnamese, same screenshots, all of them present
+RN_EN = (ROOT / "RELEASE_NOTES.md").read_text(encoding="utf8")
+RN_VI = (ROOT / "RELEASE_NOTES.vi.md").read_text(encoding="utf8")
+for name, text in (("RELEASE_NOTES.md", RN_EN), ("RELEASE_NOTES.vi.md", RN_VI)):
+    versions = re.findall(r"^## v([\d.]+)", text, re.M)
+    check(versions == ["1.1.2", "1.0.0"], f"{name} has a single v1.1.2 entry above v1.0.0: {versions}")
+    shots = re.findall(r"\]\((docs/releases/v1\.1\.2/[\w\-]+\.png)\)", text)
+    check(len(shots) == 3 and all((ROOT / s).exists() for s in shots), f"{name} embeds 3 existing screenshots")
+    check("Text / Emoji" not in text and "emoji" not in text.lower() and "Chữ / Emoji" not in text, f"{name} does not mention the removed text / emoji logo")
+check(re.findall(r"\]\((docs/releases[^)]+)\)", RN_EN) == re.findall(r"\]\((docs/releases[^)]+)\)", RN_VI), "both languages show the same screenshots in the same order")
+check("RELEASE_NOTES.vi.md" in RN_EN and "RELEASE_NOTES.md" in RN_VI, "the two files link to each other")
+pkg = json.loads((ROOT / "package.json").read_text())["version"]
+check(pkg == "1.1.2", f"package.json is {pkg}, the version the notes describe")
+for n in ("+19", "+23", "+24", "+28", "72"):
+    check(n in RN_EN and n in RN_VI, f"both notes state {n}")
+
 # README structure block lists real things
 block = re.search(r"## Project structure\s+```\n(.*?)```", README, re.S).group(1)
 paths = [l.split()[0].rstrip("/") for l in block.splitlines() if l and not l.startswith(" ")]

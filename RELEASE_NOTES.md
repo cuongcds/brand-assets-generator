@@ -1,35 +1,10 @@
 # Release Notes
 
-## v1.1.3 — 2026-11-29
-
-Android adaptive icons: use your own layers, see how launchers mask them, and add a monochrome layer for Android 13 themed icons. The text / emoji logo introduced in v1.1.2 is removed.
-
-![Android adaptive icon card: foreground, background, monochrome layer and launcher previews](docs/releases/v1.1.3/01-android-adaptive-icon.png)
-
-*Foreground and background layers, previewed as a circle, squircle, rounded square and themed icon.*
-
-### Added
-
-- **Android adaptive icon** (optional card in the Result Preview, collapsed by default):
-  - **Foreground**: use the App Icon crop (default) or upload your own transparent layer.
-  - **Background**: a color (it follows "App background" until you pick one) or an uploaded image.
-  - **Monochrome layer** for Android 13 themed icons, a black silhouette of the foreground.
-  - **Launcher previews**: circle, squircle, rounded square and themed. They show the central 72dp window that launchers display of the 108dp layers, so you see exactly what a mask crops.
-- **What goes into the ZIP** (`icons/android` only; iOS, Web and favicons are unchanged): nothing changes until you upload a layer or tick monochrome. With custom layers, the legacy icons and the 512 px Play Store icon are built from them. An image background adds `ic_launcher_background.png` at every density and replaces `values/ic_launcher_background.xml`; monochrome adds `ic_launcher_monochrome.png` at every density and a `<monochrome>` element in both adaptive XML files.
-- **Exact file counts**: Android +19 by default, +23 with an image background, +24 with monochrome, +28 with both. The total in the download bar follows (72 by default).
-
-### Changed
-
-- The text / emoji logo source (tab, preview and "Use as logo") is removed. The source is an image again: upload, drop, paste or try the sample.
-
-### Known limits
-
-- The monochrome layer needs a foreground with transparency. With an opaque foreground the layer is skipped and the card says so.
-- Uploaded layers are not remembered after a reload (the monochrome choice and the background color are). Layers are scaled down to 1024 px.
+*Vietnamese version: [RELEASE_NOTES.vi.md](RELEASE_NOTES.vi.md)*
 
 ## v1.1.2 — 2026-11-29
 
-A usability, accessibility and quality release: you now see how your icons look before downloading, get warned about problems early, and can start without any image.
+A usability, accessibility and quality release: you now see how your icons look before downloading, get warned about problems early, and can build real Android adaptive icons. The version shown in the header comes from `package.json` (`npm version`, then `npm run build`).
 
 ![Crop an App Icon with a mask preview and see it on a website header, browser tab, iOS, Android and PWA splash](docs/releases/v1.1.2/01-icon-mask-and-previews.png)
 
@@ -39,11 +14,15 @@ A usability, accessibility and quality release: you now see how your icons look 
 
 *Color pins, locks and the WCAG contrast list.*
 
+![Android adaptive icon card: foreground, background, monochrome layer and launcher previews](docs/releases/v1.1.2/03-android-adaptive-icon.png)
+
+*Android adaptive icon: your own layers, previewed through launcher masks, with a monochrome layer.*
+
 ### Highlights
 
 - **See it before you download.** A mask preview on the App Icon crop and in-context previews (website header, browser tab, iOS home screen, Android launcher, PWA splash).
+- **Real Android adaptive icons.** Bring your own foreground and background layers, preview them through launcher masks and add a monochrome layer for Android 13 themed icons.
 - **Catch problems early.** Source image check, WCAG contrast badges with one-click fixes, and a warning before leaving with unsaved work.
-- **No image? No problem.** Create a logo from text or an emoji.
 - **Pick colors by hand.** Drag pins over the logo to choose exact theme colors and lock the ones you like.
 - **Paste-ready output.** A real `<head>` snippet and `site.webmanifest`, included in the ZIP.
 
@@ -55,22 +34,27 @@ A usability, accessibility and quality release: you now see how your icons look 
 - **App background**: the color used for icons that must be opaque (App Store, iOS set, Apple Touch, Android Chrome, Android round and Play Store, maskable). White by default.
 - **Source image check** on upload: size, aspect ratio and transparency, with warnings for images under 512 px or not square.
 
+**Android adaptive icon** (optional card in the Result Preview, collapsed by default)
+- **Foreground**: the App Icon crop (default) or your own transparent layer.
+- **Background**: a color (it follows "App background" until you pick one) or an uploaded image.
+- **Monochrome layer** for Android 13 themed icons, a black silhouette of the foreground.
+- **Launcher previews**: circle, squircle, rounded square and themed. They show the central 72dp window that launchers display of the 108dp layers, so you see exactly what a mask crops.
+- **In the ZIP** (`icons/android` only; iOS, Web and favicons are unchanged): nothing changes until you upload a layer or tick monochrome. With custom layers, the legacy icons and the 512 px Play Store icon are built from them. An image background adds `ic_launcher_background.png` at every density and replaces `values/ic_launcher_background.xml`; monochrome adds `ic_launcher_monochrome.png` at every density and a `<monochrome>` element in both adaptive XML files.
+- **Exact file counts**: Android +19 by default, +23 with an image background, +24 with monochrome, +28 with both. The total in the download bar follows (72 by default).
+
 **Theme**
 - **Color pins** on a thumbnail of your logo for Primary, Secondary and Accent. Move them with mouse, touch or arrow keys (Shift for 1 px). A pin jumps to where a color lives in the logo when you change it elsewhere.
 - **Color locks**: a locked color survives Reset, Change style, automatic suggestions and the contrast Fix button. Click a hex to copy it.
 - **WCAG contrast** section (collapsed, with a warning badge such as "2 to fix"): AA / AAA / Fail for seven key color pairs, a Fix button, and it folds away after the last fix.
 - **Dark preview** toggle and a **Preview website** button in the Result Preview header.
 
-**Source and output**
-- **Text / Emoji logo**: type letters or an emoji, choose font, text color, background (or transparent) and shape, then continue as usual. Emoji are drawn by your operating system, so they look different on Windows, macOS and Android.
+**Output and flow**
 - **Web setup**: a copyable `<head>` snippet and `site.webmanifest` that always match the ZIP, plus `README-head-snippet.txt` in the archive.
-- **Icon set presets** (Minimal / Full) with file counts per set (Android +19, iOS +16, Web/PWA +15). The full ZIP has 72 files.
+- **Icon set presets** (Minimal / Full) with file counts per set. The full ZIP has 72 files by default.
 - **Single download button** with progress, a clear reason when disabled, and a toast when done.
-
-**Flow**
 - **Progress stepper** (Image, Crop, Theme, Download) that scrolls to each section, and a result column that stays in view on large screens.
 - **Sample image** and an empty crop step, so the flow can be tried without a file.
-- **Remembers your work**: names, icon sets, mask, app background, crops, theme (with locks) and the source image survive a reload. The image is stored only in this browser (up to 25 MB) and never uploaded. A footer link, "Clear saved data", removes everything. A warning appears when leaving with undownloaded changes.
+- **Remembers your work**: names, icon sets, mask, app background, adaptive icon options, crops, theme (with locks) and the source image survive a reload. The image is stored only in this browser (up to 25 MB) and never uploaded. A footer link, "Clear saved data", removes everything. A warning appears when leaving with undownloaded changes.
 - **Version badge** next to the tool name, taken from `package.json`.
 
 ### Improved
@@ -81,18 +65,19 @@ A usability, accessibility and quality release: you now see how your icons look 
 - **Translations**: every remaining English text now follows the language switcher.
 - **Colors**: the default theme meets WCAG AA; the language button and version badge stay readable on any header color.
 - **Guide**: the illustrated guide and README were rewritten for the new interface, with 13 refreshed screenshots.
-- Usage analytics cover the new features. They never include your text, names or images.
+- Usage analytics cover the new features. They never include your names or images.
 
 ### Changed
 
 - `apple-touch-icon.png` and the Android Chrome icons (`android-chrome-192x192.png`, `android-chrome-512x512.png`) are now opaque and use the app background (white by default). They were transparent before.
 - `site.webmanifest` takes `theme_color` and `background_color` from your theme (they were fixed to `#ffffff`).
 - The ZIP contains one more file, `README-head-snippet.txt`.
-- The footer link now reads "Clear saved data" (it also removes the stored image).
 
 ### Known limits
 
 - Mask preview shows how an icon will be cropped; it does not change the exported files.
+- The monochrome layer needs a foreground with transparency. With an opaque foreground the layer is skipped and the card says so.
+- Uploaded adaptive layers are not remembered after a reload (the monochrome choice and the background color are). Layers are scaled down to 1024 px.
 - The ZIP size is only known after it is built, so the button shows a file count, not megabytes.
 - `favicon.ico` is still a 32x32 PNG with an `.ico` extension.
 
