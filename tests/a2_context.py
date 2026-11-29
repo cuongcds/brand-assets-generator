@@ -6,20 +6,20 @@ def src(pg, i):
 
 
 with open_page() as pg:
-    check(not pg.is_visible("#ctxPreview"), "nothing to preview before any crop")
+    ids = ["ctx_logo", "ctx_fav", "ctx_ios", "ctx_and_circle", "ctx_and_round", "ctx_splash"]
+    check(all(pg.is_visible("#" + i) for i in ["ctxPreview", "ctxHeader", "ctxTab", "ctxDevices"]), "preview in context is visible before any crop")
+    check(all(src(pg, i).startswith("data:image/svg") for i in ids), "everything is a placeholder before any crop")
     upload(pg)
-    check(not pg.is_visible("#ctxPreview"), "uploading alone shows no preview")
+    check(all(src(pg, i).startswith("data:image/svg") for i in ids), "uploading alone changes nothing")
 
-    # logo only: just the website header, never favicon / app icon mockups
+    # logo only: the header gets the logo, the icon / favicon mockups keep their placeholders
     pg.evaluate("applyCurrentCrop()"); pg.wait_for_timeout(300)
-    check(pg.is_visible("#ctxHeader") and pg.is_visible("#ctx_logo"), "logo crop shows the website header")
     check(src(pg, "ctx_logo").startswith("data:image/png"), "header uses the cropped logo")
-    check(not pg.is_visible("#ctxTab") and not pg.is_visible("#ctxDevices"), "no favicon / app icon mockups for a logo-only state")
+    check(all(src(pg, i).startswith("data:image/svg") for i in ids[1:]), "logo is NOT applied to favicon / app icon mockups")
     check(pg.evaluate("document.getElementById('ctx_logo').getBoundingClientRect().height") > 20, "logo has a visible height in the header")
 
     # app icon applied: tab (favicon follows icon) and device mockups appear
     pg.click("#tabIcon"); pg.wait_for_function("cropper && cropper.ready"); pg.evaluate("applyCurrentCrop()"); pg.wait_for_timeout(300)
-    check(pg.is_visible("#ctxTab") and pg.is_visible("#ctxDevices"), "app icon crop shows tab and device mockups")
     for i in ["ctx_ios", "ctx_and_circle", "ctx_and_round", "ctx_splash", "ctx_fav"]:
         check(src(pg, i).startswith("data:image/png"), f"{i} filled after icon crop")
     sz = pg.evaluate("""() => { const i=new Image(); i.src=document.getElementById('ctx_ios').src; return new Promise(r=>i.onload=()=>r([i.width,i.height])); }""")
@@ -51,7 +51,7 @@ with open_page() as pg:
 with open_page() as pg:
     # favicon-only crop still gets its tab, but no device mockups
     upload(pg); pg.click("#tabFavicon"); pg.wait_for_function("cropper && cropper.ready"); pg.evaluate("applyCurrentCrop()"); pg.wait_for_timeout(300)
-    check(pg.is_visible("#ctxTab") and not pg.is_visible("#ctxDevices") and not pg.is_visible("#ctxHeader"), "favicon-only: tab only")
+    check(src(pg, "ctx_fav").startswith("data:image/png") and all(src(pg, i).startswith("data:image/svg") for i in ["ctx_logo", "ctx_ios", "ctx_splash"]), "favicon-only: only the tab icon is filled")
 
 with open_page(lang="vi") as pg:
     upload(pg); pg.evaluate("applyCurrentCrop()"); pg.wait_for_timeout(300)

@@ -287,13 +287,13 @@
                 </div>
 
                 <!-- Previews in real-world contexts (filled from the App Icon / Favicon crops) -->
-                <div id="ctxPreview" class="hidden mb-2 space-y-2">
+                <div id="ctxPreview" class="mb-2 space-y-2">
                     <div class="text-xs font-bold ag-text-muted uppercase tracking-wider" data-i18n="a2.title">Preview in context</div>
 
-                    <div id="ctxHeader" class="hidden rounded-lg border ag-border overflow-hidden bg-white" role="img" aria-label="Website header" data-i18n-aria-label="a2.header">
+                    <div id="ctxHeader" class="rounded-lg border ag-border overflow-hidden bg-white" role="img" aria-label="Website header" data-i18n-aria-label="a2.header">
                         <div class="text-xs font-semibold text-slate-500 px-3 pt-2" data-i18n="a2.header">Website header</div>
                         <div class="flex items-center gap-3 px-3 py-2">
-                            <img id="ctx_logo" class="h-7 w-auto max-w-[140px] object-contain" alt="">
+                            <img id="ctx_logo" class="h-7 w-auto max-w-[140px] object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' fill='%23cbd5e1'><rect width='28' height='28' rx='6'/></svg>" alt="">
                             <div class="flex-1 flex items-center justify-center gap-2" aria-hidden="true">
                                 <span class="h-2 w-10 rounded bg-slate-200"></span><span class="h-2 w-10 rounded bg-slate-200"></span><span class="h-2 w-10 rounded bg-slate-200"></span>
                             </div>
@@ -301,7 +301,7 @@
                         </div>
                     </div>
 
-                    <div id="ctxTab" class="hidden rounded-lg border ag-border overflow-hidden bg-slate-200" role="img" aria-label="Browser tab" data-i18n-aria-label="a2.tab">
+                    <div id="ctxTab" class="rounded-lg border ag-border overflow-hidden bg-slate-200" role="img" aria-label="Browser tab" data-i18n-aria-label="a2.tab">
                         <div class="pt-2 px-2">
                             <div class="inline-flex items-center gap-2 bg-white rounded-t-lg px-3 py-2 max-w-full">
                                 <img id="ctx_fav" class="w-4 h-4 shrink-0 object-contain" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'><rect width='100' height='100'/></svg>" alt="">
@@ -312,7 +312,7 @@
                         <div class="bg-white px-3 py-1.5 text-xs text-slate-400 border-t border-slate-200"><i class="fa-solid fa-lock mr-1.5" aria-hidden="true"></i>example.com</div>
                     </div>
 
-                    <div id="ctxDevices" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div id="ctxDevices" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <div class="rounded-lg p-3" style="background:linear-gradient(160deg,#475569,#0f172a)" role="img" aria-label="iOS home screen" data-i18n-aria-label="a2.ios">
                             <div class="text-xs font-semibold text-white/70 mb-2" data-i18n="a2.ios">iOS home screen</div>
                             <div class="grid grid-cols-2 gap-2 justify-items-center">

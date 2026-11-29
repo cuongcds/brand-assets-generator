@@ -1088,18 +1088,13 @@ function updateFaviconPreviews(canvas) {
     document.getElementById('preview_favicon').src = resizeCanvasToDataURL(canvas, 32, 32);
 }
 
-// Fill the in-context mockups. Each one appears only once its own crop has been applied, so a logo is never
-// shown as if it were the App Icon or Favicon. The Favicon follows the App Icon until it gets its own crop.
+// Fill the in-context mockups. Each one uses only its own crop (the logo never stands in for the App Icon or
+// Favicon); until then it keeps its placeholder. The Favicon follows the App Icon until it gets its own crop.
 function updateContextPreviews() {
     const squared = (c) => (c.width === c.height ? c : squareifyCanvas(c, 0));
     const logo = croppedData.logoCanvas;
     const icon = croppedData.iconCanvas;
     const fav = croppedData.faviconCanvas || icon;
-    const show = (id, on) => document.getElementById(id).classList.toggle('hidden', !on);
-    show('ctxHeader', !!logo);
-    show('ctxTab', !!fav);
-    show('ctxDevices', !!icon);
-    show('ctxPreview', !!(logo || fav));
     if (logo) document.getElementById('ctx_logo').src = logo.toDataURL('image/png');
     if (fav) document.getElementById('ctx_fav').src = resizeCanvasToDataURL(squared(fav), 32, 32);
     if (!icon) return;
