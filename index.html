@@ -254,6 +254,12 @@
 
                 <div id="themeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
 
+                <!-- WCAG contrast of the key color pairs -->
+                <div class="mt-2">
+                    <div class="text-[11px] font-semibold ag-text-muted mb-1" data-i18n="ct.title">Contrast (WCAG)</div>
+                    <ul id="contrastList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></ul>
+                </div>
+
                 <div class="flex items-center justify-between flex-wrap gap-2 pt-2 mt-2 border-t border-slate-100">
                     <span id="themeStatus" class="text-xs ag-text-muted"></span>
                     <div class="flex items-center gap-2 flex-wrap ml-auto">
@@ -479,7 +485,10 @@
         <div id="tpScroll" class="ag-card w-full max-w-3xl max-h-[90vh] overflow-auto rounded-xl shadow-2xl border ag-border">
             <div class="flex items-center justify-between px-4 py-2.5 border-b ag-border">
                 <h3 class="text-sm font-bold ag-text-primary flex items-center gap-2"><i class="fa-solid fa-desktop"></i> <span data-i18n="pv.title">Live Web Preview</span></h3>
-                <button type="button" onclick="closeThemePreview()" title="Close" data-i18n-title="close" class="w-7 h-7 rounded-md ag-text-muted hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="tpDarkBtn" onclick="toggleTpDark()" aria-pressed="false" class="px-2.5 h-7 text-xs font-semibold border ag-border-input rounded-md ag-text-muted hover:bg-slate-100 inline-flex items-center gap-1.5 transition"><i class="fa-solid fa-moon" aria-hidden="true"></i> <span data-i18n="ct.dark">Dark preview</span></button>
+                    <button type="button" onclick="closeThemePreview()" title="Close" data-i18n-title="close" class="w-7 h-7 rounded-md ag-text-muted hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+                </div>
             </div>
             <div class="p-5 space-y-5" style="background-color: var(--color-bg); color: var(--color-text);">
                 <header id="tpHeader" class="sticky top-0 z-10 p-4 rounded-lg shadow-sm border ag-border ag-card flex items-center justify-between">

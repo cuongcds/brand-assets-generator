@@ -1,5 +1,14 @@
 .cropper-container { max-height: 420px; }
 .canvas-hidden { display: none; }
+/* Dark variant of the theme preview popup: neutral tokens are set inline by JS, tints are re-derived here */
+html #tpScroll.tp-dark {
+    color-scheme: dark;
+    --ag-primary-text: color-mix(in srgb, var(--color-primary) 55%, #fff);
+    --ag-primary-soft: color-mix(in srgb, var(--color-primary) 28%, var(--color-surface));
+    --ag-primary-faint: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface));
+    --ag-primary-border: color-mix(in srgb, var(--color-primary) 40%, var(--color-surface));
+}
+html #tpDarkBtn[aria-pressed="true"] { background-color: var(--ag-primary-soft); color: var(--ag-primary-text); border-color: var(--ag-primary-border); }
 /* Platform mask preview drawn over the cropper (App Icon tab) */
 .ag-mask-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .ag-mask-shape { position: absolute; border: 2px solid rgba(255,255,255,.95); box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 0 0 9999px rgba(0,0,0,.45); }

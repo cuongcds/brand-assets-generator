@@ -53,6 +53,22 @@ const MESSAGES = {
         'a3.no_alpha': 'No transparency. The white background is removed automatically before cropping (see "Remove all white areas").',
         'a4.label': 'Platform background:',
         'a4.hint': 'Used where a platform needs an opaque icon: App Store, iOS, Apple Touch, Android round and Play Store, maskable.',
+        'ct.title': 'Contrast (WCAG)',
+        'ct.dark': 'Dark preview',
+        'ct.text_bg': 'Text on background',
+        'ct.text_surface': 'Text on surface',
+        'ct.muted_surface': 'Muted text on surface',
+        'ct.muted_muted': 'Muted text on muted',
+        'ct.on_primary': 'Text on Primary',
+        'ct.on_secondary': 'Text on Secondary',
+        'ct.on_accent': 'Text on Accent',
+        'ct.aaa': 'AAA',
+        'ct.aa': 'AA',
+        'ct.aa_large': 'AA Large',
+        'ct.fail': 'Fail',
+        'ct.fix': 'Fix',
+        'ct.fixed': 'Adjusted {token}: contrast is now {ratio}:1.',
+        'ct.cannot': 'Could not reach AA for {token}.',
 
         's3.change_style': 'Change style',
         's3.swatches': 'Colors from logo (click to set as Primary):',
@@ -206,6 +222,22 @@ const MESSAGES = {
         'a3.no_alpha': 'Ảnh không trong suốt. Nền trắng được xóa tự động trước khi cắt (xem "Xóa mọi vùng trắng").',
         'a4.label': 'Nền cho nền tảng:',
         'a4.hint': 'Dùng ở nơi nền tảng yêu cầu icon không trong suốt: App Store, iOS, Apple Touch, Android tròn và Play Store, maskable.',
+        'ct.title': 'Độ tương phản (WCAG)',
+        'ct.dark': 'Xem thử nền tối',
+        'ct.text_bg': 'Chữ trên nền trang',
+        'ct.text_surface': 'Chữ trên thẻ',
+        'ct.muted_surface': 'Chữ phụ trên thẻ',
+        'ct.muted_muted': 'Chữ phụ trên nền muted',
+        'ct.on_primary': 'Chữ trên Primary',
+        'ct.on_secondary': 'Chữ trên Secondary',
+        'ct.on_accent': 'Chữ trên Accent',
+        'ct.aaa': 'AAA',
+        'ct.aa': 'AA',
+        'ct.aa_large': 'AA Lớn',
+        'ct.fail': 'Không đạt',
+        'ct.fix': 'Sửa',
+        'ct.fixed': 'Đã chỉnh {token}: độ tương phản hiện là {ratio}:1.',
+        'ct.cannot': 'Không thể đạt mức AA cho {token}.',
 
         's3.change_style': 'Đổi phong cách',
         's3.swatches': 'Màu trích từ logo (bấm để đặt làm Primary):',
@@ -1395,6 +1427,7 @@ function setThemeValue(key, hex, fromHexInput) {
     if (picker) picker.value = hex;
     if (text && !fromHexInput) text.value = hex;
     if (key === 'primary') updateSwatchSelection();
+    renderContrast();
 }
 
 function updateSwatchSelection() {
@@ -1558,6 +1591,117 @@ function resetTheme() {
     ['primary', 'secondary', 'accent'].forEach(k => setThemeSource(k, ''));
     refreshThemePreview();
     themeToast(ToolUI.t('toast.reset'));
+}
+
+// ---------- Contrast checks (WCAG 2.x) ----------
+const srgbToLinear = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+const hexChannels = (hex) => [1, 3, 5].map(i => srgbToLinear(parseInt(hex.slice(i, i + 2), 16) / 255));
+
+function relLuminance(hex) {
+    const [r, g, b] = hexChannels(hex);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastRatio(a, b) {
+    const la = relLuminance(a), lb = relLuminance(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+function contrastLevel(ratio) {
+    return ratio >= 7 ? 'aaa' : ratio >= 4.5 ? 'aa' : ratio >= 3 ? 'aa_large' : 'fail';
+}
+
+// Text color used on a filled color: same rule as css/style.css (--ag-on-*), white or black around OKLab L = 0.65
+function inkOn(hex) {
+    const [r, g, b] = hexChannels(hex);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s > 0.65 ? '#000000' : '#ffffff';
+}
+
+// `fix` is the token the Fix button adjusts; ink pairs read black/white text on the `fill` token
+const CONTRAST_PAIRS = [
+    { id: 'text_bg', fg: 'text', bg: 'bg', fix: 'text' },
+    { id: 'text_surface', fg: 'text', bg: 'surface', fix: 'text' },
+    { id: 'muted_surface', fg: 'muted-foreground', bg: 'surface', fix: 'muted-foreground' },
+    { id: 'muted_muted', fg: 'muted-foreground', bg: 'muted', fix: 'muted-foreground' },
+    { id: 'on_primary', fill: 'primary', fix: 'primary' },
+    { id: 'on_secondary', fill: 'secondary', fix: 'secondary' },
+    { id: 'on_accent', fill: 'accent', fix: 'accent' }
+];
+
+function resolvePair(pair) {
+    const bg = pair.fill ? themeValues[pair.fill] : themeValues[pair.bg];
+    const fg = pair.fill ? inkOn(bg) : themeValues[pair.fg];
+    return { fg, bg, ratio: contrastRatio(fg, bg) };
+}
+
+const CONTRAST_BADGE = {
+    aaa: { cls: 'text-emerald-800 bg-emerald-50 border-emerald-200', icon: 'fa-circle-check' },
+    aa: { cls: 'text-emerald-800 bg-emerald-50 border-emerald-200', icon: 'fa-circle-check' },
+    aa_large: { cls: 'text-amber-800 bg-amber-50 border-amber-200', icon: 'fa-triangle-exclamation' },
+    fail: { cls: 'text-red-700 bg-red-50 border-red-200', icon: 'fa-circle-xmark' }
+};
+
+function renderContrast() {
+    const list = document.getElementById('contrastList');
+    if (!list || !themeValues.text) return;
+    list.innerHTML = '';
+    CONTRAST_PAIRS.forEach(pair => {
+        const { fg, bg, ratio } = resolvePair(pair);
+        const level = contrastLevel(ratio);
+        const badge = CONTRAST_BADGE[level];
+        const li = document.createElement('li');
+        li.dataset.pair = pair.id;
+        li.dataset.level = level;
+        li.className = 'flex items-center gap-2 p-2 rounded-lg border ag-border ag-bg-muted-faint';
+        li.innerHTML =
+            '<span class="w-9 h-9 shrink-0 rounded-md border border-slate-300 flex items-center justify-center text-sm font-semibold" aria-hidden="true" style="background-color:' + bg + ';color:' + fg + '">Aa</span>' +
+            '<div class="min-w-0 flex-1">' +
+            '<div class="text-xs font-semibold text-slate-700 truncate">' + ToolUI.t('ct.' + pair.id) + '</div>' +
+            '<div class="text-xs ag-text-muted font-mono">' + ratio.toFixed(2) + ':1</div></div>' +
+            '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-semibold border rounded-md ' + badge.cls + '"><i class="fa-solid ' + badge.icon + '" aria-hidden="true"></i>' + ToolUI.t('ct.' + level) + '</span>';
+        if (level === 'fail' || level === 'aa_large') {
+            const fix = document.createElement('button');
+            fix.type = 'button';
+            fix.className = 'px-2 py-1 text-xs font-semibold ag-text-primary border ag-border-primary-soft ag-bg-primary-faint ag-hover-bg-primary-soft rounded-md transition';
+            fix.textContent = ToolUI.t('ct.fix');
+            fix.addEventListener('click', () => fixContrast(pair));
+            li.appendChild(fix);
+        }
+        list.appendChild(li);
+    });
+}
+
+// Moves the pair's adjustable token in lightness (1% steps, hue kept) until it reaches AA (4.5:1)
+function fixContrast(pair) {
+    const key = pair.fix;
+    const start = hexToHSL(themeValues[key]);
+    const dir = pair.fill
+        ? (inkOn(themeValues[key]) === '#ffffff' ? -1 : 1)
+        : (relLuminance(themeValues[key]) < relLuminance(themeValues[pair.bg]) ? -1 : 1);
+    let l = start.l;
+    let hex = themeValues[key];
+    const ratioOf = (value) => {
+        const bg = pair.fill ? value : themeValues[pair.bg];
+        return contrastRatio(pair.fill ? inkOn(value) : value, bg);
+    };
+    while (ratioOf(hex) < 4.5 && l >= 0 && l <= 100) {
+        l += dir;
+        hex = hslToHex(start.h, start.s, Math.max(0, Math.min(100, l)));
+        if (l <= 0 || l >= 100) break;
+    }
+    const token = ToolUI.t('token.' + key);
+    const ratio = ratioOf(hex);
+    if (ratio < 4.5) {
+        themeToast(ToolUI.t('ct.cannot', { token }), 'warning');
+        return;
+    }
+    setThemeValue(key, hex);
+    setThemeSource(key, ToolUI.t('src.manual'));
+    refreshThemePreview();
+    themeToast(ToolUI.t('ct.fixed', { token, ratio: ratio.toFixed(2) }));
 }
 
 // ---------- Choosing Primary / Secondary / Accent from the logo palette ----------
@@ -1725,6 +1869,7 @@ function refreshThemePreview() {
     const name = (document.getElementById('appName').value || 'My App').trim();
     const dataUrl = src ? src.toDataURL('image/png') : null;
     document.querySelectorAll('.tp-app-name').forEach(el => { el.textContent = name; });
+    if (typeof applyTpDark === 'function' && tpDark) applyTpDark();
     document.querySelectorAll('.tp-logo').forEach(logo => {
         if (dataUrl) {
             logo.innerHTML = '';
@@ -1737,6 +1882,29 @@ function refreshThemePreview() {
             logo.classList.add('ag-bg-primary', 'tp-fallback');
         }
     });
+}
+
+// Dark variant of the preview popup only: neutral tokens are derived from the Primary hue
+const TP_DARK_TOKENS = {
+    bg: [18, 9], surface: [16, 13], text: [20, 92], muted: [14, 18],
+    'muted-foreground': [10, 68], border: [12, 24], input: [10, 32]
+};
+let tpDark = false;
+
+function applyTpDark() {
+    const box = document.getElementById('tpScroll');
+    box.classList.toggle('tp-dark', tpDark);
+    const hue = hexToHSL(themeValues.primary).h;
+    Object.entries(TP_DARK_TOKENS).forEach(([key, [s, l]]) => {
+        if (tpDark) box.style.setProperty('--color-' + key, hslToHex(hue, s, l));
+        else box.style.removeProperty('--color-' + key);
+    });
+    document.getElementById('tpDarkBtn').setAttribute('aria-pressed', tpDark ? 'true' : 'false');
+}
+
+function toggleTpDark() {
+    tpDark = !tpDark;
+    applyTpDark();
 }
 
 function openThemePreview() {
@@ -1794,6 +1962,8 @@ document.getElementById('themePreviewModal').addEventListener('click', e => {
 
 buildThemeRows();
 initThemeValues();
+renderContrast();
+document.addEventListener('ag:lang', renderContrast);
 
 // ---- preview-export.js ----
 // Builds the standalone index.html shipped in the ZIP: same content as the live preview popup,
