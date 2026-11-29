@@ -1,5 +1,29 @@
 # Release Notes
 
+## v1.1.2 — 2026-11-29
+
+A usability and accessibility release. The version shown in the header now comes from `package.json` (`npm version`, then `npm run build`).
+
+### Added
+- **Mask preview** on the App Icon crop (square, iOS, circle, rounded) and an **app background** color for icons that must be opaque.
+- **Previews in context**: website header, browser tab, iOS home screen, Android launcher and PWA splash.
+- **Source image check** (size, ratio, transparency) with warnings before cropping.
+- **WCAG contrast badges** with one-click fixes, a dark variant of the website preview and a **Preview website** button.
+- **Color pins**: drag pins over the logo to pick exact Primary, Secondary and Accent colors, lock a color to keep it, click a hex to copy it.
+- **Web setup**: copyable `<head>` snippet and `site.webmanifest` that match the ZIP, plus `README-head-snippet.txt` in the archive.
+- **Icon set presets** (Minimal / Full) with file counts, a single download button with progress, and a progress stepper.
+- **Sample image**, saved settings (never the image) and a warning before leaving with undownloaded changes.
+
+### Improved
+- White-area removal is now set per tab (Logo, App Icon, Favicon) and keeps the crop box when toggled.
+- Keyboard and screen reader support: skip link, crop tabs with arrow keys, keyboard control of the crop area, labelled controls.
+- 44px touch targets and larger crop handles on small screens (font sizes unchanged); remaining English texts are translated.
+- Default theme colors now meet WCAG AA.
+
+### Changed
+- `apple-touch-icon.png` and the Android Chrome icons are now opaque and use the app background (white by default).
+- `site.webmanifest` takes `theme_color` and `background_color` from the theme.
+
 ## v1.0.0 — 2026-11-28
 
 First stable release of **Brand Assets Generator**: turn one image into a complete brand asset kit, right in your browser.

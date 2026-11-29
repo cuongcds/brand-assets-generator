@@ -1,5 +1,6 @@
 {
   "name": "brand-assets-generator",
+  "version": "1.1.2",
   "private": true,
   "scripts": {
     "build": "node scripts/build.js"
