@@ -5,7 +5,7 @@ PKG = json.loads((ROOT / "package.json").read_text(encoding="utf8"))
 LOCK = json.loads((ROOT / "package-lock.json").read_text(encoding="utf8"))
 VERSION = PKG["version"]
 
-check(VERSION == "1.1.2", f"package.json version is {VERSION}")
+check(VERSION == "1.1.3", f"package.json version is {VERSION}")
 check(LOCK["version"] == VERSION and LOCK["packages"][""]["version"] == VERSION, "package-lock.json matches package.json")
 
 with open_page() as pg:

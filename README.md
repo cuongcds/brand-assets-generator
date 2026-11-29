@@ -8,10 +8,11 @@ Live: <https://brand-assets-generator.web.app> · Part of [Open Tools](https://o
 
 ## Features
 
-- **Source**: upload, drop or paste an image, try a sample, or build a logo from **text / emoji** (font, shape, colors). A source image check warns about low resolution and non-square images.
+- **Source**: upload, drop or paste an image, or try a sample. A source image check warns about low resolution and non-square images.
 - Crop into **logo**, **app icon** and **favicon** (free or 1:1 aspect, padding, zoom, rotate, keyboard and touch support). **Remove all white areas** is set per tab; the app icon crop has a **mask preview** (square, iOS, circle, rounded).
 - **Theme variable picker**: extracts Primary / Secondary / Accent from the logo, draggable color pins with locks, 8 palette styles, hand editing, WCAG contrast badges with one-click **Fix**, website preview with a dark variant, copy or download `theme-variables.css`.
 - **Previews in context**: website header, browser tab, iOS home screen, Android launcher and PWA splash, plus an **app background** color for icons that must be opaque.
+- **Android adaptive icon** (optional card): custom foreground layer, color or image background and a monochrome layer for themed icons (Android 13), with Circle, Squircle, Rounded square and Themed launcher previews. Only `icons/android` in the ZIP changes.
 - **Web setup**: copyable `<head>` snippet and `site.webmanifest` that match the ZIP.
 - One-click **ZIP** with a single download button and progress: `images/`, `favicon.ico`, `site.webmanifest`, `css/theme-variables.css`, `README-head-snippet.txt`, sample pages, and Minimal / Full presets for the optional Android / iOS / Web icon sets (72 files in the full ZIP).
 - Source image, crops and open tab are remembered in the browser only (never uploaded; "Clear saved data" removes them). Keyboard and screen reader friendly.

@@ -80,6 +80,7 @@ function setThemeValue(key, hex, fromHexInput) {
     if (key === 'primary') updateSwatchSelection();
     renderContrast();
     if (key === 'primary' || key === 'bg') renderWebSetup();
+    if (key === 'primary' && typeof scheduleAdaptivePreview === 'function') scheduleAdaptivePreview();
     if (PIN_ROLES.includes(key)) schedulePinSync(key);
 }
 

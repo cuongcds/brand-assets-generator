@@ -2,8 +2,8 @@
 Ngày tạo: 2026-11-29 · Trạng thái: Hoàn thành · Tổng quan: `00-overview.md`
 
 - **Phạm vi:** `index.html`, `css/style.css`, `src/*.js` (build lại `processor*.js` bằng `npm run build`)
-- **Tiến độ:** 17/19 mục đã triển khai (D3 và E5 **không làm theo quyết định của chủ dự án, 2026-11-29**). Phiên bản phát hành: v1.1.2.
-- **Kiểm thử:** 23 file trong `tests/` (Playwright, gồm quét axe-core và kiểm tra tài liệu); chạy bằng `python tests/run_all.py`. Lighthouse Accessibility: 100, Best Practices: 0.96 (lỗi duy nhất là `analytics/track` trả 403 khi chạy localhost). Chưa deploy.
+- **Tiến độ:** 17/19 mục đang có trong sản phẩm. E5 không làm; D2 đã làm ở v1.1.2 rồi **gỡ lại theo quyết định của chủ dự án (2026-11-29)**; D3 làm ở v1.1.3. Phiên bản hiện tại: v1.1.3.
+- **Kiểm thử:** 24 file trong `tests/` (Playwright, gồm quét axe-core, kiểm tra tài liệu và đối chiếu ZIP thật cho D3); chạy bằng `python tests/run_all.py`. Lighthouse (đo ở v1.1.2): Accessibility 100. Bản v1.1.3 chưa deploy.
 
 ## Tiến độ
 
@@ -19,8 +19,8 @@ Ngày tạo: 2026-11-29 · Trạng thái: Hoàn thành · Tổng quan: `00-overv
 - [x] C1 Snippet `<head>` + manifest thật
 - [x] C2 Số tệp theo bộ icon + mẫu Tối thiểu/Đầy đủ
 - [x] D1 Chọn màu bằng ghim kéo trên logo
-- [x] D2 Nguồn text/emoji
-- [ ] D3 Lớp foreground/background + icon đơn sắc Android — không làm (quyết định 2026-11-29)
+- [ ] D2 Nguồn text/emoji — đã làm ở v1.1.2 rồi gỡ (quyết định 2026-11-29)
+- [x] D3 Lớp foreground/background + icon đơn sắc Android (v1.1.3)
 - [x] E1 Dọn chuỗi i18n còn cứng
 - [x] E2 Bàn phím và ARIA
 - [x] E3 Vùng chạm và mobile
@@ -198,9 +198,10 @@ Mỗi mục dưới đây trả lời 4 câu: **hiện tại ra sao**, **làm xo
 
 ### Nhóm D — Tính năng mới (tùy chọn, làm sau)
 
-> **Đã triển khai D1 và D2; D3 không làm.** Ghi chú:
+> **D1 và D3 đã triển khai; D2 đã làm rồi gỡ.** Ghi chú:
 > - D1: ghim kéo được bằng chuột, cảm ứng và phím mũi tên (4px, Shift 1px); ghim tự về đúng vùng màu khi màu đổi ở nơi khác (màu không có trong logo hiện ghim nét đứt); khóa giữ màu qua Đặt lại, gợi ý tự động và nút Sửa, và được lưu cùng cài đặt.
-> - D2: tab "Chữ / Emoji" ở bước 1 với xem trước tức thì; kết quả 1024×1024 đi qua đúng luồng cũ. Logo sinh ra tự tắt "Remove all white areas" (nếu không, chữ trắng trên nền màu sẽ bị xóa). Emoji do hệ điều hành vẽ nên khác nhau giữa các máy.
+> - D2: đã làm ở v1.1.2 (tab Chữ / Emoji) rồi gỡ ở v1.1.3 theo quyết định của chủ dự án; không còn trong code, test và tài liệu. Lịch sử git còn commit `796b7e0`.
+> - D3 (v1.1.3): thẻ "Android adaptive icon" tùy chọn: lớp trước (mặc định là vùng cắt App Icon hoặc tải lớp riêng), lớp nền (màu theo "App background" hoặc ảnh), lớp đơn sắc, xem thử qua mặt nạ tròn / bo mềm / vuông bo góc / theo giao diện (cửa sổ 72dp mà launcher hiển thị). Mặc định không đổi file xuất; chỉ khi tải lớp hoặc bật đơn sắc thì bộ Android thay đổi (icon cũ và icon Play Store cũng dựng từ các lớp). Số tệp Android: 19, 23 (nền ảnh), 24 (đơn sắc), 28 (cả hai), luôn khớp ZIP thật. Lớp đơn sắc cần lớp trước có vùng trong suốt. Lớp đã tải lên không được nhớ sau khi tải lại trang.
 
 **D1. Chọn màu theme bằng cách ghim trực tiếp lên logo** — TB · L · ✅ Đã xong
 - **Hiện tại:** khi áp dụng vùng cắt Logo, tool tự lấy 8 màu từ logo và hiện thành các ô màu; bấm một ô để đặt làm Primary. Secondary và Accent do tool tự chọn, người dùng chỉ sửa được bằng ô màu hoặc gõ mã hex.
@@ -210,7 +211,7 @@ Mỗi mục dưới đây trả lời 4 câu: **hiện tại ra sao**, **làm xo
 - **Xong khi:** kéo ghim thì màu và các cặp tương phản cập nhật ngay; màu đã khóa còn nguyên sau "Đổi phong cách" và "Đặt lại"; dùng được bằng bàn phím; có test tự động.
 - **Giá trị:** giúp người dùng khó tính chọn đúng màu thương hiệu thay vì chấp nhận gợi ý.
 
-**D2. Tạo logo từ chữ hoặc emoji khi chưa có ảnh** — Thấp-TB · M · ✅ Đã xong
+**D2. Tạo logo từ chữ hoặc emoji khi chưa có ảnh** — Thấp-TB · M · ⛔ Đã làm ở v1.1.2 rồi gỡ (quyết định 2026-11-29)
 - **Hiện tại:** muốn dùng tool phải có sẵn một file ảnh (hoặc bấm "Dùng ảnh mẫu" để thử).
 - **Làm xong thì thấy:** ở bước 1 có thêm tab "Chữ / Emoji" cạnh vùng thả ảnh. Gõ 1–3 chữ cái hoặc chọn một emoji, chọn màu chữ, màu nền và hình nền (vuông, bo góc, tròn). Tool vẽ ra một ảnh rồi đi tiếp **đúng luồng cũ** (cắt, theme, tải ZIP), nên phần phía sau không phải sửa.
 - **Làm:** một ô nhập chữ, chọn từ vài font hệ thống an toàn, chọn màu và hình nền; xem trước tức thì; kết quả được nạp như một ảnh tải lên.
@@ -219,7 +220,7 @@ Mỗi mục dưới đây trả lời 4 câu: **hiện tại ra sao**, **làm xo
 - **Xong khi:** từ lúc gõ chữ đến lúc tải ZIP không cần tệp ảnh nào; ảnh sinh ra qua đủ các bước kiểm tra ảnh nguồn; có test tự động.
 - **Giá trị:** mở rộng người dùng sang người chưa có logo (dự án nháp, thử nghiệm). **Cần bạn quyết định có làm không** (mục 9, câu 2).
 
-**D3. Lớp foreground/background tách riêng và icon đơn sắc Android 13** — Thấp · L · ⛔ Không làm (quyết định 2026-11-29)
+**D3. Lớp foreground/background tách riêng và icon đơn sắc Android 13** — Thấp · L · ✅ Đã xong (v1.1.3)
 - **Hiện tại:** icon adaptive của Android được tạo từ chính một ảnh: ảnh được thu còn 66% làm lớp trước, lớp nền là một màu phẳng (màu "Nền ứng dụng"). Chưa có lớp riêng và chưa có icon đơn sắc.
 - **Làm xong thì thấy:** ở tab App Icon, người dùng có thể nạp riêng lớp trước (logo trong suốt) và lớp nền (màu hoặc ảnh), xem thử với các hình mask Android; có thêm xem thử icon đơn sắc (kiểu "themed icon" của Android 13) và file `ic_launcher_monochrome` trong ZIP.
 - **Làm:** hai ô nạp lớp trước/lớp nền; xem thử lớp trước đè lên lớp nền qua mask; sinh lớp đơn sắc; thêm vào bộ icon Android trong ZIP.
@@ -271,7 +272,7 @@ Mỗi mục dưới đây trả lời 4 câu: **hiện tại ra sao**, **làm xo
 
 1. **E4 → E1 → E2 → E3 → E5** (nhỏ, rủi ro thấp, ai cũng hưởng lợi; E2 quan trọng nhất).
 2. **D1** nếu muốn nâng chất lượng phần theme (điểm khác biệt của tool).
-3. **D2, D3** chỉ khi bạn xác nhận có nhu cầu (mục 9, câu 2). D3 tốn công nhất nên để cuối.
+3. D2 đã gỡ, D3 đã xong.
 
 ## 6. Thứ tự triển khai đề xuất
 
@@ -281,7 +282,7 @@ Mỗi mục dưới đây trả lời 4 câu: **hiện tại ra sao**, **làm xo
 | 2 — Chất lượng kết quả (≈ 3-5 ngày) | A1, A2, A4, E2 | Giảm lỗi sau khi tải; truy cập | ✅ Xong cả 4 |
 | 3 — Luồng và bố cục (≈ 3-4 ngày) | B1, B2, B4, E3, E5 | Cần hoàn thiện sau khi có preview mới | ✅ Xong 4/5 · E5 không làm |
 | 4 — Theme nâng cao | A5, C2 | Phụ thuộc layout mới | ✅ Xong cả 2 |
-| 5 — Tùy chọn | D1, D2, D3 | Chỉ làm nếu có nhu cầu thực tế | ✅ Xong 2/3 · D3 không làm |
+| 5 — Tùy chọn | D1, D2, D3 | Chỉ làm nếu có nhu cầu thực tế | ✅ D1, D3 xong · D2 đã gỡ |
 
 Mỗi giai đoạn: cập nhật `src/*.js`, `npm run build`, kiểm tra `?lang=vi`, cập nhật ảnh chụp trong `guide/` nếu giao diện đổi (ảnh trong `guide/images/` sẽ cũ sau giai đoạn 2-3), ghi `RELEASE_NOTES.md`.
 
@@ -304,7 +305,7 @@ Mỗi giai đoạn: cập nhật `src/*.js`, `npm run build`, kiểm tra `?lang=
 
 ## 9. Câu hỏi cần chốt trước khi làm
 
-> Câu 1 đã chốt tạm: giữ 2 cột + sticky (B1). Câu 2 đã quyết định: làm D2, không làm D3. Câu 3 đã quyết định: lưu ảnh nguồn bằng IndexedDB (B4).
+> Câu 1 đã chốt tạm: giữ 2 cột + sticky (B1). Câu 2 đã quyết định: ban đầu làm D2 và bỏ D3, sau đó đảo lại: gỡ D2, làm D3 (2026-11-29). Câu 3 đã quyết định: lưu ảnh nguồn bằng IndexedDB (B4).
 
 1. Có muốn giữ bố cục 2 cột hiện tại (thêm sticky) hay chuyển hẳn sang kiểu "controls trái + preview lớn" như Icon Kitchen?
 2. Có đưa nguồn text/emoji (D2) và lớp foreground/background (D3) vào phạm vi không, hay để backlog?

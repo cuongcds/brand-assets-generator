@@ -9,7 +9,8 @@ LABELS_BY_ELEMENT = {
     "#sampleBtn": "app_asset_use_sample", 
     "[data-copy=headSnippet]": "app_asset_copy_head_snippet",
     "[data-copy=manifestJson]": "app_asset_copy_manifest", "[data-preset=min]": "app_asset_preset_min",
-    "[data-preset=full]": "app_asset_preset_full", "#previewSiteBtn": "app_asset_preview_site",
+    "[data-preset=full]": "app_asset_preset_full", "#previewSiteBtn": "app_asset_preview_site", "#adMono": "app_asset_adaptive_mono",
+    "#adFgReset": "app_asset_adaptive_fg_reset", "button[data-bg=color]": "app_asset_adaptive_bg_color", "button[data-bg=image]": "app_asset_adaptive_bg_image",
     "#clearSession": "app_asset_clear_data", "button[onclick='applyCurrentCrop()']": "app_asset_apply_crop",
     "button[onclick='changeThemeStyle()']": "app_asset_change_style", "#downloadBtn": "app_asset_download",
 }

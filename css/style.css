@@ -17,6 +17,8 @@ html #tpDarkBtn[aria-pressed="true"] { background-color: var(--ag-primary-soft);
 .pin-lock[aria-pressed="true"] { background-color: var(--ag-primary-soft); color: var(--ag-primary-text); border-color: var(--ag-primary-border); }
 /* The visually hidden file input lives inside the drop zone */
 #dropZone:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+/* Buttons made of a label around a visually hidden file input */
+.ag-filebtn:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 /* Visible keyboard focus everywhere */
 button:focus-visible, summary:focus-visible, a:focus-visible, [role="tab"]:focus-visible, [role="button"]:focus-visible,
 [role="tabpanel"]:focus-visible, input[type="checkbox"]:focus-visible, input[type="color"]:focus-visible, input[type="range"]:focus-visible {
@@ -28,7 +30,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible, [role="tab"]:focus
     button { min-width: 44px; }
     input[type="text"], input[type="color"], input[type="range"], select { min-height: 44px; }
     input[type="color"] { min-width: 44px; }
-    label:has(> input[type="checkbox"]) { min-height: 44px; display: inline-flex; align-items: center; }
+    label:has(> input[type="checkbox"]), .ag-filebtn { min-height: 44px; display: inline-flex; align-items: center; }
     header a[href], body > footer a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
     .tp-swatch { width: 44px; height: 44px; }
     #themeSwatchList { gap: 8px; }

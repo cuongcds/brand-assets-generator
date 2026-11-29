@@ -130,6 +130,14 @@ with sync_playwright() as p:
     page.wait_for_timeout(400)
     shot(page, "08-result-preview.png", [{"sel": "#ctxHeader", "n": 1}, {"sel": "#ctxTab", "n": 2}, {"sel": "#ctxDevices", "n": 3}, {"sel": "#iconBgOptions", "n": 4}], scroll="#ctxPreview")
 
+    page.evaluate("()=>{document.getElementById('adaptiveBox').open = true}")
+    page.check("#adMono")
+    page.evaluate("()=>{const i=document.getElementById('adBgColor'); i.value='#2563eb'; i.dispatchEvent(new Event('input',{bubbles:true}));}")
+    page.wait_for_timeout(500)
+    shot(page, "11-adaptive-icon.png", [{"sel": "#adFgName", "up": "div", "n": 1}, {"sel": "#adBgMode", "up": "div.flex", "n": 2}, {"sel": "#adMono", "up": "label", "n": 3}, {"sel": "#adPrev_circle", "up": "div.flex-col", "n": 4}], scroll="#adaptiveBox")
+    page.uncheck("#adMono")
+    page.evaluate("()=>{document.getElementById('adaptiveBox').open = false}")
+
     page.evaluate("()=>{const d=document.getElementById('webSetup').closest('details'); d.open = true}")
     page.wait_for_timeout(400)
     shot(page, "12-web-setup.png", [{"sel": "#headSnippet", "n": 1}, {"sel": "#manifestJson", "n": 2}], scroll="#webSetup")

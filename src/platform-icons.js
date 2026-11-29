@@ -37,34 +37,57 @@ function iconBlob(src, size, opts) {
     return new Promise(resolve => renderIcon(src, size, opts).toBlob(resolve, 'image/png'));
 }
 
+const XML_HEAD = '<?xml version="1.0" encoding="utf-8"?>\n';
+
+function adaptiveXml(cfg, imageBackground) {
+    return XML_HEAD +
+        '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n' +
+        (imageBackground
+            ? '    <background android:drawable="@mipmap/ic_launcher_background"/>\n'
+            : '    <background android:drawable="@color/ic_launcher_background"/>\n') +
+        '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n' +
+        (cfg.mono ? '    <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>\n' : '') +
+        '</adaptive-icon>\n';
+}
+
+const canvasBlob = (canvas) => new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+
 async function addAndroidIcons(root, src) {
+    const cfg = adaptiveSnapshot();
+    const fg = cfg.fg || src;
+    const layers = { ...cfg, fg };
+    const imageBg = !!cfg.bgImage;
     const res = root.folder('android/res');
     const densities = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
     for (const [name, px] of Object.entries(densities)) {
         const dir = res.folder('mipmap-' + name);
-        dir.file('ic_launcher.png', await iconBlob(src, px));
-        dir.file('ic_launcher_round.png', await iconBlob(src, px, { circle: true, bg: iconBg }));
-        // Adaptive icon layer: 108dp canvas, artwork kept inside the 66% safe zone
-        dir.file('ic_launcher_foreground.png', await iconBlob(src, Math.round(px * 108 / 48), { scale: 0.66 }));
+        const layerPx = Math.round(px * 108 / 48);
+        if (cfg.custom) {
+            // Legacy icons show what a launcher shows of the layers: the central 72dp
+            const flat = visibleWindow(renderComposite(layers, layerPx), px);
+            dir.file('ic_launcher.png', await canvasBlob(flat));
+            dir.file('ic_launcher_round.png', await iconBlob(flat, px, { circle: true }));
+        } else {
+            dir.file('ic_launcher.png', await iconBlob(src, px));
+            dir.file('ic_launcher_round.png', await iconBlob(src, px, { circle: true, bg: iconBg }));
+        }
+        // Adaptive icon layers: 108dp canvas, artwork kept inside the safe zone
+        dir.file('ic_launcher_foreground.png', await iconBlob(fg, layerPx, { scale: ADAPTIVE_FG_SCALE }));
+        if (imageBg) dir.file('ic_launcher_background.png', await canvasBlob(renderBackgroundLayer(layers, layerPx)));
+        if (cfg.mono) dir.file('ic_launcher_monochrome.png', await canvasBlob(renderMonochromeLayer(layers, layerPx)));
     }
-    res.file('mipmap-anydpi-v26/ic_launcher.xml',
-        '<?xml version="1.0" encoding="utf-8"?>\n' +
-        '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n' +
-        '    <background android:drawable="@color/ic_launcher_background"/>\n' +
-        '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n' +
-        '</adaptive-icon>\n');
-    res.file('mipmap-anydpi-v26/ic_launcher_round.xml',
-        '<?xml version="1.0" encoding="utf-8"?>\n' +
-        '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n' +
-        '    <background android:drawable="@color/ic_launcher_background"/>\n' +
-        '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n' +
-        '</adaptive-icon>\n');
-    res.file('values/ic_launcher_background.xml',
-        '<?xml version="1.0" encoding="utf-8"?>\n' +
-        '<resources>\n' +
-        '    <color name="ic_launcher_background">' + iconBg.toUpperCase() + '</color>\n' +
-        '</resources>\n');
-    root.file('android/ic_launcher-playstore.png', await iconBlob(src, 512, { bg: iconBg }));
+    res.file('mipmap-anydpi-v26/ic_launcher.xml', adaptiveXml(cfg, imageBg));
+    res.file('mipmap-anydpi-v26/ic_launcher_round.xml', adaptiveXml(cfg, imageBg));
+    if (!imageBg) {
+        const color = (cfg.custom ? adaptive.bgColor : iconBg).toUpperCase();
+        res.file('values/ic_launcher_background.xml',
+            XML_HEAD + '<resources>\n    <color name="ic_launcher_background">' + color + '</color>\n</resources>\n');
+    }
+    if (cfg.custom) {
+        root.file('android/ic_launcher-playstore.png', await canvasBlob(visibleWindow(renderComposite(layers, 768), 512)));
+    } else {
+        root.file('android/ic_launcher-playstore.png', await iconBlob(src, 512, { bg: iconBg }));
+    }
 }
 
 async function addIosIcons(root, src) {

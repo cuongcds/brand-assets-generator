@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng Brand Assets Generator
 
-Công cụ miễn phí tại **https://brand-assets-generator.web.app**: từ **một ảnh gốc** (hoặc chữ / emoji), tạo logo, app icon, favicon, bộ màu theme và tải về trọn bộ trong **một file ZIP**. Ảnh được xử lý ngay trong trình duyệt, không tải lên máy chủ. Hướng dẫn này ứng dụng cho phiên bản 1.1.2 (số phiên bản hiện ở huy hiệu trên header).
+Công cụ miễn phí tại **https://brand-assets-generator.web.app**: từ **một ảnh gốc**, tạo logo, app icon, favicon, bộ màu theme và tải về trọn bộ trong **một file ZIP**. Ảnh được xử lý ngay trong trình duyệt, không tải lên máy chủ. Hướng dẫn này ứng dụng cho phiên bản 1.1.2 (số phiên bản hiện ở huy hiệu trên header).
 
 > Các ảnh bên dưới được chụp tự động bằng Playwright. Số trong vòng tròn xanh khớp với số thứ tự trong danh sách của mỗi bước.
 
@@ -12,7 +12,7 @@ Công cụ miễn phí tại **https://brand-assets-generator.web.app**: từ **
 4. [Cắt App Icon](#bước-4-cắt-app-icon)
 5. [Cắt Favicon](#bước-5-cắt-favicon)
 6. [Xem trước trang web mẫu](#bước-6-xem-trước-trang-web-mẫu)
-7. [Kiểm tra kết quả](#bước-7-kiểm-tra-kết-quả)
+7. [Kiểm tra kết quả](#bước-7-kiểm-tra-kết-quả) (gồm [Icon thích ứng Android](#icon-thích-ứng-android))
 8. [Tải về file ZIP](#bước-8-tải-về-file-zip)
 9. [Dùng file ZIP trong dự án](#dùng-file-zip-trong-dự-án)
 10. [Mẹo và câu hỏi thường gặp](#mẹo-và-câu-hỏi-thường-gặp)
@@ -27,8 +27,7 @@ Mở trang chủ. Bên trái là các bước làm việc (thanh tiến độ �
 
 1. **Tên ứng dụng** (App Name): tên đầy đủ, dùng cho `site.webmanifest` và tên file ZIP.
 2. **Tên viết tắt** (Short Name): hiển thị dưới icon trên màn hình điện thoại.
-3. **Tab nguồn**: **Ảnh** hoặc **Chữ / Emoji**.
-4. **Khung thả ảnh**: bấm vào khung (hoặc focus rồi nhấn Enter/Space), kéo thả file, hoặc dán ảnh bằng `Ctrl+V`. Hỗ trợ PNG, JPG, WEBP và SVG. Chưa có ảnh thì bấm **Dùng ảnh mẫu** (Try a sample image).
+3. **Khung thả ảnh**: bấm vào khung (hoặc focus rồi nhấn Enter/Space), kéo thả file, hoặc dán ảnh bằng `Ctrl+V`. Hỗ trợ PNG, JPG, WEBP và SVG. Chưa có ảnh thì bấm **Dùng ảnh mẫu** (Try a sample image).
 
 Sau khi tải ảnh lên, ảnh xuất hiện trong khung cắt. Muốn đổi ảnh thì bấm **Tải ảnh khác** (Upload another image).
 
@@ -38,18 +37,7 @@ Sau khi tải ảnh lên, ảnh xuất hiện trong khung cắt. Muốn đổi �
 - Vòng 3, **Tải ảnh khác**: thay ảnh gốc.
 - Vòng 4, **Kiểm tra ảnh gốc**: hiện kích thước, tỉ lệ và ảnh có trong suốt hay không. Có cảnh báo khi ảnh dưới 512 px (icon App Store sẽ không sắc nét; nên dùng 1024 px) hoặc không vuông (dùng tỉ lệ cắt 1:1 để tránh viền trống).
 
-### Không có ảnh? Dùng chữ hoặc emoji
-
-Chuyển sang tab **Chữ / Emoji** để tạo logo ngay trong tool.
-
-![Tab Chữ / Emoji với ô nhập, xem trước và nút Dùng làm logo](images/11-text-logo.png)
-
-1. **Tab nguồn**: chọn **Chữ / Emoji**.
-2. **Chữ hoặc emoji**: gõ chữ cái hoặc chọn một emoji. Bên dưới chọn **Phông chữ** (Không chân, Có chân, Đơn cách), **Hình dạng**, **Màu chữ** và **Màu nền** (hoặc **Trong suốt**).
-3. **Xem trước**: cập nhật trực tiếp khi bạn chỉnh.
-4. **Dùng làm logo**: chuyển ảnh vừa tạo sang bước cắt.
-
-> **Ghi chú:** ảnh không trong suốt được tự động xóa nền trắng nối với viền ảnh. Tùy chọn **Xóa mọi vùng trắng** (xem Bước 2) xử lý thêm các vùng trắng khép kín bên trong hình. Logo tạo từ chữ / emoji bỏ qua bước này.
+> **Ghi chú:** ảnh không trong suốt được tự động xóa nền trắng nối với viền ảnh. Tùy chọn **Xóa mọi vùng trắng** (xem Bước 2) xử lý thêm các vùng trắng khép kín bên trong hình.
 
 ## Bước 2. Cắt Logo
 
@@ -141,11 +129,32 @@ Mỗi mô phỏng chỉ hiện sau khi bạn áp dụng vùng cắt của chính
 
 Mỗi khối có nút **Sao chép**, nội dung khớp với file trong ZIP (đoạn `<head>` cũng nằm trong `README-head-snippet.txt`).
 
+### Icon thích ứng Android
+
+Thẻ tùy chọn **Icon thích ứng Android** (Android adaptive icon) nằm giữa **Nền ứng dụng** và **Chi tiết kỹ thuật**, thu gọn mặc định.
+
+![Thẻ Icon thích ứng Android: hàng lớp trước, chế độ nền và màu, ô lớp đơn sắc và các ảnh xem thử launcher](images/11-adaptive-icon.png)
+
+1. **Lớp trước** (Foreground): mặc định là vùng cắt App Icon. Bấm **Tải lớp trước** để dùng logo trong suốt của bạn, hoặc **Dùng vùng cắt App Icon** để quay lại.
+2. **Nền** (Background): chọn **Màu** hoặc **Ảnh**. Ô chọn màu đi theo **Nền ứng dụng** cho tới khi bạn tự chọn màu; với **Ảnh**, bấm **Tải ảnh nền**.
+3. **Thêm lớp đơn sắc (icon theo giao diện, Android 13)**: tick để thêm lớp icon theo giao diện. Lớp này là bóng đen của lớp trước nên lớp trước cần có phần trong suốt. Nếu lớp trước không trong suốt, lớp đơn sắc bị bỏ qua và thẻ sẽ báo.
+4. **Xem thử launcher**: Tròn, Bo mềm, Vuông bo góc và Theo giao diện (lớp đơn sắc). Ảnh hiện vùng giữa 72dp trong lớp 108dp mà launcher hiển thị, nên bạn thấy được phần mask cắt đi.
+
+Nội dung đưa vào ZIP (chỉ `icons/android`; iOS, Web và favicon không đổi):
+
+- Không có gì thay đổi cho tới khi bạn tải lớp lên hoặc tick lớp đơn sắc.
+- Lớp trước tùy chỉnh hoặc nền ảnh cũng làm lại icon cũ (`ic_launcher.png`, `ic_launcher_round.png`) và icon Play Store 512 px từ các lớp đã ghép.
+- Nền ảnh thêm `ic_launcher_background.png` ở mọi mật độ và thay `values/ic_launcher_background.xml` (+4 tệp).
+- Lớp đơn sắc thêm `ic_launcher_monochrome.png` ở mọi mật độ (+5 tệp) và phần tử `<monochrome>` trong cả hai file XML adaptive.
+- Bộ Android có 19 tệp mặc định, 24 khi có lớp đơn sắc, 23 khi có nền ảnh và 28 khi có cả hai. Số **+N** cạnh Android và tổng số tệp thay đổi theo (77 tệp trong ZIP khi có lớp đơn sắc).
+
+> **Lưu ý:** lớp đã tải lên không được nhớ sau khi tải lại trang (ô tick lớp đơn sắc và màu nền đã chọn thì có). Lớp được thu nhỏ còn tối đa 1024 px. Nút tải lên là ô chọn file chuẩn (Enter/Space) và các ảnh xem thử có nhãn.
+
 ## Bước 8. Tải về file ZIP
 
 ![Mẫu bộ icon, số tệp và nút Tải Về (.ZIP)](images/09-download.png)
 
-1. **Mẫu bộ icon**: **Tối thiểu** (chỉ favicon, Apple Touch và manifest) hoặc **Đầy đủ** (mọi bộ icon). Bên dưới bật/tắt riêng từng bộ: **Android** (+19 tệp), **iOS** (+16), **Web / PWA** (+15), lưu trong thư mục `icons/` của ZIP.
+1. **Mẫu bộ icon**: **Tối thiểu** (chỉ favicon, Apple Touch và manifest) hoặc **Đầy đủ** (mọi bộ icon). Bên dưới bật/tắt riêng từng bộ: **Android** (+19 tệp), **iOS** (+16), **Web / PWA** (+15), lưu trong thư mục `icons/` của ZIP. Số tệp Android tăng theo tùy chọn icon thích ứng (xem Bước 7).
 2. **Số tệp**: tổng số tệp trong ZIP, cập nhật theo lựa chọn.
 3. **Tải Về (.ZIP)**: chỉ có một nút này. Nút hiện tiến độ khi đang tạo file, và hiện lý do khi chưa bật được (cần áp dụng ít nhất một vùng cắt).
 
@@ -153,7 +162,7 @@ File tải về có tên theo Tên ứng dụng, ví dụ `pixel_studio_assets.z
 
 ## Dùng file ZIP trong dự án
 
-Cấu trúc file ZIP (ví dụ với bộ icon đầy đủ, 72 tệp):
+Cấu trúc file ZIP (ví dụ với bộ icon đầy đủ, 72 tệp; 77 tệp nếu thêm lớp đơn sắc Android):
 
 ```
 pixel_studio_assets.zip
@@ -164,7 +173,7 @@ pixel_studio_assets.zip
 │   └── theme-variables.css
 ├── images/                # logo, icon và các biến thể; favicon 16/32;
 │                          # android-chrome 192/512; apple-touch-icon; appstore-1024x1024
-├── icons/                 # (tùy chọn) android/, ios/, web/
+├── icons/                 # (tùy chọn) android/ (có thể kèm các lớp adaptive), ios/, web/
 ├── index.html             # trang mẫu
 ├── preview.html
 └── presentation.html
@@ -197,6 +206,7 @@ Cách dùng nhanh cho website:
 
 ![Giao diện tiếng Việt](images/10-vietnamese.png)
 
+- **Làm sao có icon Android theo giao diện (đơn sắc)?** Mở thẻ **Icon thích ứng Android**, tải logo trong suốt bằng **Tải lớp trước** (lớp đơn sắc là bóng của lớp trước nên cần phần trong suốt), tick **Thêm lớp đơn sắc (icon theo giao diện, Android 13)** rồi xem thử mục **Theo giao diện**. ZIP sẽ có thêm `ic_launcher_monochrome.png` và phần tử `<monochrome>`.
 - **Ảnh của tôi có bị gửi đi đâu không?** Không. Mọi xử lý diễn ra trong trình duyệt của bạn.
 - **Chưa cắt Logo thì có tải được không?** Có, miễn là đã áp dụng ít nhất một vùng cắt. Tab nào chưa cắt sẽ dùng ảnh của tab khác.
 

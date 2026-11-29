@@ -56,6 +56,7 @@ function collectSession() {
         bgRemoval: { ...bgRemoval },
         squareOptions: JSON.parse(JSON.stringify(squareOptions)),
         theme: { values: themeValuesCopy, styleIndex: themeStyleIndex, locks: { ...themeLocks } },
+        adaptive: { bgColor: adaptive.bgColor, bgTouched: adaptive.bgTouched, mono: adaptive.mono },
         hasSource: !!sourceImage,
         mode: currentMode,
         crops: Object.fromEntries(['logo', 'icon', 'favicon'].map(m => [m, {
@@ -121,6 +122,13 @@ function restoreSession() {
         const idx = parseInt(data.theme.styleIndex, 10);
         if (idx >= 0 && idx < THEME_STYLES.length) themeStyleIndex = idx;
         refreshThemePreview();
+    }
+
+    if (data.adaptive) {
+        if (isHex(data.adaptive.bgColor) && data.adaptive.bgTouched === true) { adaptive.bgColor = data.adaptive.bgColor.toLowerCase(); adaptive.bgTouched = true; }
+        if (data.adaptive.mono === true) adaptive.mono = true;
+        updateAdaptiveControls();
+        refreshAdaptive();
     }
 
     // Restoring is not a user change

@@ -484,6 +484,7 @@ let iconBgFrame = 0;
 
 function setIconBg(hex) {
     iconBg = hex;
+    if (typeof syncAdaptiveBg === 'function') syncAdaptiveBg();
     markDirty();
     iconBgInput.value = hex;
     document.getElementById('iconBgHex').textContent = hex.toUpperCase();
@@ -827,6 +828,7 @@ function updateFaviconPreviews(canvas) {
 // Fill the in-context mockups. Each one uses only its own crop (the logo never stands in for the App Icon or
 // Favicon); until then it keeps its placeholder. The Favicon follows the App Icon until it gets its own crop.
 function updateContextPreviews() {
+    if (typeof scheduleAdaptivePreview === 'function') scheduleAdaptivePreview();
     const squared = (c) => (c.width === c.height ? c : squareifyCanvas(c, 0));
     const logo = croppedData.logoCanvas;
     const icon = croppedData.iconCanvas;
@@ -946,7 +948,7 @@ function updatePlatformPresets() {
         btn.setAttribute('aria-pressed', match);
         btn.className = 'px-2.5 py-1 text-xs font-semibold rounded transition ' + (match ? 'ag-bg-primary shadow-sm' : 'text-slate-600 hover:text-slate-900');
     });
-    document.querySelectorAll('[data-count]').forEach(el => { el.textContent = '+' + ZIP_PLATFORM_FILES[el.dataset.count]; });
+    document.querySelectorAll('[data-count]').forEach(el => { el.textContent = '+' + platformFileCount(el.dataset.count); });
 }
 
 document.getElementById('platformPresets').addEventListener('click', (e) => {
@@ -1000,8 +1002,13 @@ document.getElementById('stepper').addEventListener('click', (e) => {
     document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
+// Android varies with the adaptive icon options; the others are fixed
+function platformFileCount(key) {
+    return key === 'android' && typeof androidFileCount === 'function' ? androidFileCount() : ZIP_PLATFORM_FILES[key];
+}
+
 function zipFileCount() {
-    return ZIP_BASE_FILES + selectedPlatformSets().reduce((n, key) => n + ZIP_PLATFORM_FILES[key], 0);
+    return ZIP_BASE_FILES + selectedPlatformSets().reduce((n, key) => n + platformFileCount(key), 0);
 }
 
 function updateDownloadState() {

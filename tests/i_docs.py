@@ -12,7 +12,7 @@ README = (ROOT / "README.md").read_text(encoding="utf8")
 MAIN = (ROOT / "src" / "main.js").read_text(encoding="utf8")
 
 # ---- images
-check(len(IMAGES) == 12, f"12 screenshots in guide/images ({len(IMAGES)})")
+check(len(IMAGES) == 13, f"13 screenshots in guide/images ({len(IMAGES)})")
 missing_html = [i for i in IMAGES if f"images/{i}" not in HTML]
 missing_md = [i for i in IMAGES if f"images/{i}" not in MD]
 check(not missing_html, f"every screenshot is used in guide/index.html: {missing_html}")
@@ -47,7 +47,7 @@ for name, text in (("guide/index.html", HTML), ("HUONG-DAN.md", MD), ("GUIDE.md"
 for k, v in sets.items():
     check(f"+{v}" in HTML and f"+{v}" in MD, f"per-set count +{v} ({k}) is documented")
 check("README-head-snippet.txt" in HTML and "README-head-snippet.txt" in MD and "README-head-snippet.txt" in SHORT, "the snippet file shipped in the ZIP is documented")
-check("1.1.2" in SHORT and json.loads((ROOT / "package.json").read_text())["version"] == "1.1.2", "GUIDE.md quotes the current version")
+check(json.loads((ROOT / "package.json").read_text())["version"] in SHORT, "GUIDE.md quotes the current version")
 snippet = ['rel="manifest" href="/site.webmanifest"', 'sizes="180x180" href="/images/apple-touch-icon.png"', 'name="theme-color"']
 check(all(s in HTML and s in MD for s in snippet), "the <head> snippet in the guides is the real one")
 
@@ -65,8 +65,8 @@ with open_page() as pg:
     pg.evaluate("document.querySelectorAll('img[loading=lazy]').forEach(i => { i.loading = 'eager'; })"); pg.wait_for_timeout(1500)
     broken = pg.evaluate("[...document.images].filter(i => i.getAttribute('src') && (!i.complete || i.naturalWidth === 0)).map(i => i.getAttribute('src'))")
     check(not broken, f"every image on the guide page loads: {broken}")
-    check(pg.evaluate("document.querySelectorAll('figure img').length") >= 12, "12 figures on the page")
-    check(all(pg.evaluate("(s) => !!document.getElementById(s)", s) for s in ("contrast",)), "new sub-sections exist")
+    check(pg.evaluate("document.querySelectorAll('figure img').length") >= 13, "13 figures on the page")
+    check(all(pg.evaluate("(s) => !!document.getElementById(s)", s) for s in ("contrast", "adaptive")), "new sub-sections exist")
 
     def visible_lang():
         return pg.evaluate("(() => { const en = [...document.querySelectorAll('[data-l=en]')].filter(e => e.offsetParent), vi = [...document.querySelectorAll('[data-l=vi]')].filter(e => e.offsetParent); return [en.length, vi.length]; })()")

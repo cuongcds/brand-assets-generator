@@ -1,5 +1,32 @@
 # Release Notes
 
+## v1.1.3 — 2026-11-29
+
+Android adaptive icons: use your own layers, see how launchers mask them, and add a monochrome layer for Android 13 themed icons. The text / emoji logo introduced in v1.1.2 is removed.
+
+![Android adaptive icon card: foreground, background, monochrome layer and launcher previews](docs/releases/v1.1.3/01-android-adaptive-icon.png)
+
+*Foreground and background layers, previewed as a circle, squircle, rounded square and themed icon.*
+
+### Added
+
+- **Android adaptive icon** (optional card in the Result Preview, collapsed by default):
+  - **Foreground**: use the App Icon crop (default) or upload your own transparent layer.
+  - **Background**: a color (it follows "App background" until you pick one) or an uploaded image.
+  - **Monochrome layer** for Android 13 themed icons, a black silhouette of the foreground.
+  - **Launcher previews**: circle, squircle, rounded square and themed. They show the central 72dp window that launchers display of the 108dp layers, so you see exactly what a mask crops.
+- **What goes into the ZIP** (`icons/android` only; iOS, Web and favicons are unchanged): nothing changes until you upload a layer or tick monochrome. With custom layers, the legacy icons and the 512 px Play Store icon are built from them. An image background adds `ic_launcher_background.png` at every density and replaces `values/ic_launcher_background.xml`; monochrome adds `ic_launcher_monochrome.png` at every density and a `<monochrome>` element in both adaptive XML files.
+- **Exact file counts**: Android +19 by default, +23 with an image background, +24 with monochrome, +28 with both. The total in the download bar follows (72 by default).
+
+### Changed
+
+- The text / emoji logo source (tab, preview and "Use as logo") is removed. The source is an image again: upload, drop, paste or try the sample.
+
+### Known limits
+
+- The monochrome layer needs a foreground with transparency. With an opaque foreground the layer is skipped and the card says so.
+- Uploaded layers are not remembered after a reload (the monochrome choice and the background color are). Layers are scaled down to 1024 px.
+
 ## v1.1.2 — 2026-11-29
 
 A usability, accessibility and quality release: you now see how your icons look before downloading, get warned about problems early, and can start without any image.
