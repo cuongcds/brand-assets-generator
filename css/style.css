@@ -1,5 +1,8 @@
 .cropper-container { max-height: 420px; }
 .canvas-hidden { display: none; }
+/* Platform mask preview drawn over the cropper (App Icon tab) */
+.ag-mask-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ag-mask-shape { position: absolute; border: 2px solid rgba(255,255,255,.95); box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 0 0 9999px rgba(0,0,0,.45); }
 /* Custom scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: #f1f1f1; }

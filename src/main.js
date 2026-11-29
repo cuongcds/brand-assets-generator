@@ -45,6 +45,7 @@ const aspectFreeBtn = document.getElementById('aspectFreeBtn');
 const aspectSquareBtn = document.getElementById('aspectSquareBtn');
 const paddingSlider = document.getElementById('paddingSlider');
 const paddingValueLabel = document.getElementById('paddingValueLabel');
+const maskOptionsPanel = document.getElementById('maskOptions');
 
 // Inputs
 const appNameInput = document.getElementById('appName');
@@ -283,6 +284,8 @@ function switchCropMode(mode) {
     }
     squareOptionsPanel.classList.toggle('hidden', !isSquareMode);
     squareOptionsPanel.classList.toggle('flex', isSquareMode);
+    maskOptionsPanel.classList.toggle('hidden', mode !== 'icon');
+    maskOptionsPanel.classList.toggle('flex', mode === 'icon');
 
     // Set Aspect Ratio based on mode
     let aspectRatio = NaN; // Free ratio for Logo
@@ -298,6 +301,7 @@ function switchCropMode(mode) {
         responsive: true,
         background: false,
         zoomOnWheel: false,
+        crop: updateMaskOverlay,
         ready() {
             cropperImage.cropper.cropper.addEventListener('wheel', onCropperWheel, { passive: false });
             if (restoreState) {
@@ -305,6 +309,49 @@ function switchCropMode(mode) {
             }
         }
     });
+}
+
+// Platform mask preview: border-radius of each mask, relative to the icon canvas
+const MASK_RADIUS = { none: null, ios: '22.37%', circle: '50%', rounded: '30%' };
+let maskShape = 'none';
+
+function setMaskShape(shape) {
+    if (!(shape in MASK_RADIUS)) return;
+    maskShape = shape;
+    maskOptionsPanel.querySelectorAll('button[data-mask]').forEach((btn) => {
+        const on = btn.dataset.mask === shape;
+        btn.setAttribute('aria-pressed', on);
+        btn.className = 'px-2.5 py-1 text-xs font-semibold rounded transition ' +
+            (on ? 'ag-bg-primary shadow-sm' : 'text-slate-600 hover:text-slate-900');
+    });
+    updateMaskOverlay();
+}
+maskOptionsPanel.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-mask]');
+    if (btn) setMaskShape(btn.dataset.mask);
+});
+
+// Draw the mask over the final icon canvas: the crop box plus padding, squared on its longest side
+function updateMaskOverlay() {
+    if (!cropper || !cropper.cropper) return;
+    let layer = cropper.cropper.querySelector('.ag-mask-layer');
+    if (!layer) {
+        layer = document.createElement('div');
+        layer.className = 'ag-mask-layer';
+        layer.innerHTML = '<div class="ag-mask-shape"></div>';
+        cropper.cropper.appendChild(layer);
+    }
+    const radius = MASK_RADIUS[maskShape];
+    const box = cropper.getCropBoxData();
+    layer.hidden = !(currentMode === 'icon' && radius && box.width);
+    if (layer.hidden) return;
+    const pad = squareOptions.icon.padding / 100;
+    const side = Math.max(box.width, box.height) / (1 - 2 * pad);
+    const shape = layer.firstChild;
+    shape.style.width = shape.style.height = side + 'px';
+    shape.style.left = (box.left + box.width / 2 - side / 2) + 'px';
+    shape.style.top = (box.top + box.height / 2 - side / 2) + 'px';
+    shape.style.borderRadius = radius;
 }
 
 // Mouse-wheel zoom anchored on the pointer: the image pixel under the cursor stays put.
@@ -394,6 +441,7 @@ function setPaddingValue(value) {
     const padding = parseInt(value, 10) || 0;
     squareOptions[currentMode].padding = padding;
     paddingValueLabel.textContent = padding + '%';
+    updateMaskOverlay();
 
     const raw = rawCroppedCanvas[currentMode];
     if (raw) {

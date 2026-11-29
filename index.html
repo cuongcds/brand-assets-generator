@@ -180,6 +180,17 @@
                         <input type="range" id="paddingSlider" min="0" max="40" value="0" step="1" oninput="setPaddingValue(this.value)" class="flex-1 ag-accent-primary">
                         <span id="paddingValueLabel" class="text-xs ag-text-muted w-9 text-right">0%</span>
                     </div>
+                    <!-- App Icon only: preview which parts a platform mask would cut off -->
+                    <div id="maskOptions" class="hidden items-center gap-2 w-full">
+                        <span class="text-xs font-medium text-slate-600" id="maskLabel" data-i18n="a1.label">Mask preview:</span>
+                        <div class="flex bg-white p-0.5 rounded-md border ag-border-input" role="group" aria-labelledby="maskLabel">
+                            <button type="button" data-mask="none" aria-pressed="true" class="px-2.5 py-1 text-xs font-semibold rounded transition ag-bg-primary shadow-sm" data-i18n="a1.none">Off</button>
+                            <button type="button" data-mask="ios" aria-pressed="false" class="px-2.5 py-1 text-xs font-semibold rounded transition text-slate-600 hover:text-slate-900" data-i18n="a1.ios">iOS</button>
+                            <button type="button" data-mask="circle" aria-pressed="false" class="px-2.5 py-1 text-xs font-semibold rounded transition text-slate-600 hover:text-slate-900" data-i18n="a1.circle">Circle</button>
+                            <button type="button" data-mask="rounded" aria-pressed="false" class="px-2.5 py-1 text-xs font-semibold rounded transition text-slate-600 hover:text-slate-900" data-i18n="a1.rounded">Rounded</button>
+                        </div>
+                        <span class="text-xs ag-text-muted" data-i18n="a1.hint">Dimmed areas are cut off by the mask.</span>
+                    </div>
                 </div>
 
                 <!-- Canvas / Image Container for Cropper -->
