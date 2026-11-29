@@ -54,10 +54,19 @@ const appShortNameInput = document.getElementById('appShortName');
 // Update Manifest Preview on text change
 appNameInput.addEventListener('input', (e) => {
     document.getElementById('manifest_name').innerText = e.target.value || 'App';
+    syncContextNames();
 });
 appShortNameInput.addEventListener('input', (e) => {
     document.getElementById('manifest_short').innerText = e.target.value || 'App';
+    syncContextNames();
 });
+
+// App names shown in the in-context mockups
+function syncContextNames() {
+    document.querySelectorAll('.ctx-name').forEach(el => { el.textContent = appNameInput.value.trim() || 'App'; });
+    document.querySelectorAll('.ctx-short').forEach(el => { el.textContent = appShortNameInput.value.trim() || 'App'; });
+}
+syncContextNames();
 
 // Drag & Drop Handlers
 dropZone.addEventListener('dragover', (e) => {
@@ -465,6 +474,7 @@ function applySquareResult(mode, squareCanvas) {
         updateFaviconPreviews(squareCanvas);
     }
 
+    updateContextPreviews();
     checkStatusAndUpdateDownload();
 }
 
@@ -495,6 +505,7 @@ function applyCurrentCrop() {
         applySquareResult(currentMode, squareifyCanvas(croppedCanvas, squareOptions[currentMode].padding));
     }
 
+    updateContextPreviews();
     checkStatusAndUpdateDownload();
 
     // Re-derive the theme palette only when the Logo crop was applied (not App Icon / Favicon)
@@ -629,6 +640,19 @@ function updateIconPreviews(sourceCanvas) {
 function updateFaviconPreviews(canvas) {
     document.getElementById('preview_favicon16').src = resizeCanvasToDataURL(canvas, 16, 16);
     document.getElementById('preview_favicon').src = resizeCanvasToDataURL(canvas, 32, 32);
+}
+
+// Fill the browser tab / iOS / Android / splash mockups, using the same fallbacks as the ZIP export
+function updateContextPreviews() {
+    const squared = (c) => (c.width === c.height ? c : squareifyCanvas(c, 0));
+    const icon = croppedData.iconCanvas || croppedData.logoCanvas || croppedData.faviconCanvas;
+    const fav = croppedData.faviconCanvas || croppedData.iconCanvas || croppedData.logoCanvas;
+    if (fav) document.getElementById('ctx_fav').src = resizeCanvasToDataURL(squared(fav), 32, 32);
+    if (!icon) return;
+    const sq = squared(icon);
+    const opaque = resizeCanvasToDataURL(sq, 192, 192, true);
+    ['ctx_ios', 'ctx_and_circle', 'ctx_and_round'].forEach(id => { document.getElementById(id).src = opaque; });
+    document.getElementById('ctx_splash').src = resizeCanvasToDataURL(sq, 192, 192);
 }
 
 function resizeCanvasToDataURL(srcCanvas, width, height, fillWhite = false) {

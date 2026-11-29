@@ -4,3 +4,4 @@ node_modules/
 docs/promo/build/.work/
 __pycache__/
 docs/promo/*.mp4
+tests/_*.png

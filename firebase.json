@@ -17,6 +17,7 @@
       "banner.png",
       "assets/app_icon.png",
       "docs/**",
+      "tests/**",
       ".git/**",
       "**/.*/**"
     ]
