@@ -37,9 +37,6 @@ for lang in ("en", "vi"):
     with open_page(lang=lang) as pg:
         prepare(pg)
         scan(pg, f"[{lang}] empty page")
-        pg.click("#srcTabText"); pg.wait_for_timeout(200)
-        scan(pg, f"[{lang}] text / emoji source")
-        pg.click("#srcTabImage")
         to_crop(pg)
         pg.click("button[data-mask=circle]")
         scan(pg, f"[{lang}] cropping with a mask preview")

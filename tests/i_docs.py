@@ -12,7 +12,7 @@ README = (ROOT / "README.md").read_text(encoding="utf8")
 MAIN = (ROOT / "src" / "main.js").read_text(encoding="utf8")
 
 # ---- images
-check(len(IMAGES) == 13, f"13 screenshots in guide/images ({len(IMAGES)})")
+check(len(IMAGES) == 12, f"12 screenshots in guide/images ({len(IMAGES)})")
 missing_html = [i for i in IMAGES if f"images/{i}" not in HTML]
 missing_md = [i for i in IMAGES if f"images/{i}" not in MD]
 check(not missing_html, f"every screenshot is used in guide/index.html: {missing_html}")
@@ -55,7 +55,7 @@ check(all(s in HTML and s in MD for s in snippet), "the <head> snippet in the gu
 block = re.search(r"## Project structure\s+```\n(.*?)```", README, re.S).group(1)
 paths = [l.split()[0].rstrip("/") for l in block.splitlines() if l and not l.startswith(" ")]
 check(all((ROOT / p).exists() for p in paths), f"README project structure lists real paths: {[p for p in paths if not (ROOT / p).exists()]}")
-check(all((ROOT / "src" / f"{m}.js").exists() for m in ("main", "i18n", "theme-picker", "platform-icons", "preview-export", "text-logo", "session", "brand-pages")), "src modules named in README exist")
+check(all((ROOT / "src" / f"{m}.js").exists() for m in ("main", "i18n", "theme-picker", "platform-icons", "preview-export", "session", "brand-pages")), "src modules named in README exist")
 
 # ---- the guide page itself
 with open_page() as pg:
@@ -65,8 +65,8 @@ with open_page() as pg:
     pg.evaluate("document.querySelectorAll('img[loading=lazy]').forEach(i => { i.loading = 'eager'; })"); pg.wait_for_timeout(1500)
     broken = pg.evaluate("[...document.images].filter(i => i.getAttribute('src') && (!i.complete || i.naturalWidth === 0)).map(i => i.getAttribute('src'))")
     check(not broken, f"every image on the guide page loads: {broken}")
-    check(pg.evaluate("document.querySelectorAll('figure img').length") >= 13, "13 figures on the page")
-    check(all(pg.evaluate("(s) => !!document.getElementById(s)", s) for s in ("text-logo", "contrast")), "new sub-sections exist")
+    check(pg.evaluate("document.querySelectorAll('figure img').length") >= 12, "12 figures on the page")
+    check(all(pg.evaluate("(s) => !!document.getElementById(s)", s) for s in ("contrast",)), "new sub-sections exist")
 
     def visible_lang():
         return pg.evaluate("(() => { const en = [...document.querySelectorAll('[data-l=en]')].filter(e => e.offsetParent), vi = [...document.querySelectorAll('[data-l=vi]')].filter(e => e.offsetParent); return [en.length, vi.length]; })()")

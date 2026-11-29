@@ -8,7 +8,7 @@ QUADS = """() => { const c = document.createElement('canvas'); c.width = c.heigh
   return c.toDataURL('image/png').split(',')[1]; }"""
 
 IDB_GET = """() => new Promise(res => { const r = indexedDB.open('ba_images', 1); r.onupgradeneeded = () => r.result.createObjectStore('source');
-  r.onsuccess = () => { const g = r.result.transaction('source').objectStore('source').get('source'); g.onsuccess = () => { r.result.close(); res(g.result ? { size: g.result.blob.size, name: g.result.name, generated: g.result.generated } : null); }; g.onerror = () => res(null); };
+  r.onsuccess = () => { const g = r.result.transaction('source').objectStore('source').get('source'); g.onsuccess = () => { r.result.close(); res(g.result ? { size: g.result.blob.size, name: g.result.name } : null); }; g.onerror = () => res(null); };
   r.onerror = () => res(null); })"""
 
 
@@ -42,7 +42,7 @@ with open_page() as pg:
     settle(pg)
 
     rec = pg.evaluate(IDB_GET)
-    check(rec and rec["size"] == size and rec["name"] == "quads.png" and rec["generated"] is False, f"the original file is stored as is ({rec})")
+    check(rec and rec["size"] == size and rec["name"] == "quads.png", f"the original file is stored as is ({rec})")
 
     reload(pg)
     pg.wait_for_function("typeof sourceImage !== 'undefined' && sourceImage !== null", timeout=10000); pg.wait_for_function("cropper && cropper.ready")
@@ -71,14 +71,6 @@ with open_page() as pg:
     check(pg.evaluate(IDB_GET) is None and pg.evaluate("localStorage.getItem('ba_session')") is None, "Clear removes the stored image and the settings")
     check(pg.is_visible("#cropEmpty") and pg.evaluate("sourceImage") is None, "nothing is restored after clearing")
     check(not pg.errors or all("OpenAnalytics" in e for e in pg.errors), f"no page errors {pg.errors}")
-
-# a text logo is restored as a generated logo
-with open_page() as pg:
-    pg.click("#srcTabText"); pg.fill("#textInput", "Zed"); pg.click("#textUseBtn")
-    pg.wait_for_function("cropper && cropper.ready"); pg.evaluate("applyCurrentCrop()"); settle(pg)
-    check(pg.evaluate(IDB_GET)["generated"] is True, "generated flag stored")
-    reload(pg); pg.wait_for_function("typeof sourceImage !== 'undefined' && sourceImage !== null", timeout=10000); pg.wait_for_function("cropper && cropper.ready")
-    check(pg.evaluate("sourceGenerated") is True and pg.is_disabled("#removeAllWhite"), "restored text logo keeps white lettering protected")
 
 # bad or missing storage must never break the page
 with open_page(init_script="Object.defineProperty(window, 'indexedDB', { get() { throw new Error('blocked'); } });") as pg:

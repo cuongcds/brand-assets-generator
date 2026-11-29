@@ -36,7 +36,7 @@ async function idbRun(mode, fn) {
 
 function persistSource(file, opts = {}) {
     if (!sessionSaving || file.size > IDB_MAX_BYTES) return Promise.resolve(null);
-    return idbRun('readwrite', store => store.put({ blob: file, name: file.name, type: file.type, generated: !!opts.generated }, 'source'));
+    return idbRun('readwrite', store => store.put({ blob: file, name: file.name, type: file.type }, 'source'));
 }
 
 function clearStoredSource() {
@@ -139,7 +139,7 @@ async function restoreSource(data) {
     const rec = await idbRun('readonly', store => store.get('source'));
     if (!rec || !(rec.blob instanceof Blob)) return;
     const file = new File([rec.blob], rec.name || 'image', { type: rec.type || rec.blob.type });
-    await new Promise(resolve => handleFileSelect(file, { generated: !!rec.generated, restoring: true, onLoaded: resolve }));
+    await new Promise(resolve => handleFileSelect(file, { restoring: true, onLoaded: resolve }));
 
     const goTo = async (mode, crop) => {
         if (currentMode !== mode) switchCropMode(mode);

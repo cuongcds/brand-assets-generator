@@ -75,13 +75,7 @@ with sync_playwright() as p:
     page.goto(args.url, wait_until="networkidle")
     page.wait_for_timeout(800)
 
-    shot(page, "01-home.png", [{"sel": "#appName", "n": 1}, {"sel": "#appShortName", "n": 2}, {"sel": "#srcTabs", "n": 3}, {"sel": "#dropZone", "n": 4}])
-
-    page.click("#srcTabText")
-    page.fill("#textInput", "PS")
-    page.wait_for_timeout(500)
-    shot(page, "11-text-logo.png", [{"sel": "#srcTabs", "n": 1}, {"sel": "#textInput", "n": 2}, {"sel": "#textPreview", "n": 3}, {"sel": "#textUseBtn", "n": 4}])
-    page.click("#srcTabImage")
+    shot(page, "01-home.png", [{"sel": "#appName", "n": 1}, {"sel": "#appShortName", "n": 2}, {"sel": "#dropZone", "n": 3}])
 
     page.fill("#appName", args.name)
     page.fill("#appShortName", args.short)

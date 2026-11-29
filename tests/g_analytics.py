@@ -6,8 +6,8 @@ from _helper import ROOT, URL, IMAGE, check
 LABELS_BY_ELEMENT = {
     "button[data-mask=none]": "app_asset_mask_none", "button[data-mask=ios]": "app_asset_mask_ios",
     "button[data-mask=circle]": "app_asset_mask_circle", "button[data-mask=rounded]": "app_asset_mask_rounded",
-    "#sampleBtn": "app_asset_use_sample", "#srcTabImage": "app_asset_tab_image", "#srcTabText": "app_asset_tab_text",
-    "#textUseBtn": "app_asset_use_text_logo", "[data-copy=headSnippet]": "app_asset_copy_head_snippet",
+    "#sampleBtn": "app_asset_use_sample", 
+    "[data-copy=headSnippet]": "app_asset_copy_head_snippet",
     "[data-copy=manifestJson]": "app_asset_copy_manifest", "[data-preset=min]": "app_asset_preset_min",
     "[data-preset=full]": "app_asset_preset_full", "#previewSiteBtn": "app_asset_preview_site",
     "#clearSession": "app_asset_clear_data", "button[onclick='applyCurrentCrop()']": "app_asset_apply_crop",

@@ -12,7 +12,6 @@ let sourceImage = null;
 // Where each tab's crop sits in the source image (natural pixels) and which tabs were applied; both are saved
 let cropNatural = { logo: null, icon: null, favicon: null };
 let appliedModes = { logo: false, icon: false, favicon: false };
-let sourceGenerated = false; // true for the text / emoji logo: it has its own background, nothing to remove
 let sourceHasAlpha = false; // set while the uploaded image is processed
 // White-area removal per crop mode: 'all' (every white area) | 'outer' (only white touching the border)
 const bgRemoval = { logo: 'all', icon: 'all', favicon: 'all' };
@@ -172,7 +171,7 @@ document.getElementById('sampleBtn').addEventListener('click', async () => {
     }
 });
 
-// opts: { generated } for the text / emoji logo; { restoring, onLoaded } when the saved image is brought back
+// opts: { restoring, onLoaded } when the saved image is brought back
 function handleFileSelect(file, opts = {}) {
     if (!file.type.startsWith('image/')) {
         ToolUI.alert(ToolUI.t('err.invalid_image'), { type: 'error' });
@@ -183,7 +182,6 @@ function handleFileSelect(file, opts = {}) {
         const img = new Image();
         img.onload = () => {
             sourceImage = img;
-            sourceGenerated = !!opts.generated;
             updateStepper();
             loadSourceIntoCropper();
             const isSvg = file.type === 'image/svg+xml';
@@ -243,7 +241,7 @@ function prepareSourceImage(img, removal) {
 
     const imageData = ctx.getImageData(0, 0, w, h);
     sourceHasAlpha = hasTransparency(imageData);
-    if (!sourceHasAlpha && !sourceGenerated) {
+    if (!sourceHasAlpha) {
         removeWhiteBackground(imageData, removal);
         ctx.putImageData(imageData, 0, 0);
     }
@@ -428,7 +426,6 @@ function switchCropMode(mode, discardCurrent = false) {
 
     // Each tab crops its own version of the source (white-area removal differs per tab)
     removeAllWhiteInput.checked = bgRemoval[mode] === 'all';
-    removeAllWhiteInput.disabled = sourceGenerated;
     if (sourceImage) {
         const url = processedUrlFor(mode);
         if (url !== cropperImageURL) {

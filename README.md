@@ -26,7 +26,7 @@ index.html            Single-page app (Tailwind, Cropper.js, JSZip, FileSaver vi
 processor.min.js      Built bundle loaded by index.html
 processor.js          Unminified bundle
 src/                  Source modules: main, i18n, theme-picker, platform-icons,
-                      preview-export, text-logo, session, brand-pages
+                      preview-export, session, brand-pages
 tests/                Playwright end-to-end checks (Python), run_all.py runs them all
 scripts/build.js      Concatenates and minifies src/ into processor*.js
 css/                  Styles and theme variables
@@ -53,7 +53,7 @@ End-to-end checks (Playwright, Python) live in `tests/`:
 
 ```bash
 python -m http.server 8765      # in the repo root
-python tests/a1_mask.py         # also a2..a6_*, b1_stepper, b2_empty_state, b3_download, b4_session, b5_preview_button, c_web_setup, d1_pins, d2_text_logo, e1..e4, f_version
+python tests/a1_mask.py         # also a2..a6_*, b1_stepper, b2_empty_state, b3_download, b4_session, b5_preview_button, c_web_setup, d1_pins, e1..e4, f_version
 python tests/run_all.py         # run everything
 ```
 
