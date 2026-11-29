@@ -111,7 +111,6 @@ imageInput.addEventListener('change', (e) => {
 
 // Facts and advice about the uploaded image. Returns { svg, w, h, ratio, transparent, notes: [{ level, key }] }
 const SOURCE_MIN_PX = 512;
-const SOURCE_BEST_PX = 1024;
 function analyzeSource({ width, height, svg, transparent }) {
     const notes = [];
     const square = Math.abs(width / height - 1) <= 0.02;
@@ -119,12 +118,10 @@ function analyzeSource({ width, height, svg, transparent }) {
     if (!svg) {
         const min = Math.min(width, height);
         if (min < SOURCE_MIN_PX) notes.push({ level: 'warn', key: 'a3.small' });
-        else if (min < SOURCE_BEST_PX) notes.push({ level: 'info', key: 'a3.medium' });
         if (!square) notes.push({ level: 'warn', key: 'a3.not_square' });
     } else if (!square) {
         notes.push({ level: 'warn', key: 'a3.not_square' });
     }
-    notes.push({ level: 'info', key: transparent ? 'a3.has_alpha' : 'a3.no_alpha' });
     return { svg, w: width, h: height, ratio, transparent, notes };
 }
 
@@ -139,9 +136,9 @@ function renderSourceCheck(info) {
     list.innerHTML = '';
     info.notes.forEach((n) => {
         const li = document.createElement('li');
-        li.className = 'flex items-start gap-2 text-xs ' + (n.level === 'warn' ? 'text-amber-700' : 'ag-text-muted');
+        li.className = 'flex items-start gap-2 text-xs text-amber-700';
         const icon = document.createElement('i');
-        icon.className = 'mt-0.5 fa-solid ' + (n.level === 'warn' ? 'fa-triangle-exclamation' : 'fa-circle-info');
+        icon.className = 'mt-0.5 fa-solid fa-triangle-exclamation';
         icon.setAttribute('aria-hidden', 'true');
         const text = document.createElement('span');
         text.textContent = fill(ToolUI.t(n.key));

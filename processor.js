@@ -35,24 +35,20 @@ const MESSAGES = {
         'a1.ios': 'iOS',
         'a1.circle': 'Circle',
         'a1.rounded': 'Rounded',
-        'a1.hint': 'Dimmed areas are cut off by the mask.',
         'a2.title': 'Preview in context',
         'a2.tab': 'Browser tab',
         'a2.ios': 'iOS home screen',
         'a2.android': 'Android launcher',
         'a2.splash': 'PWA splash',
-        'a2.tech': 'Technical details & file previews',
+        'a2.tech': 'Technical details',
         'a3.facts': 'Source: {w}×{h} px · {ratio} · {alpha}',
         'a3.facts_svg': 'Source: SVG (vector) · {alpha}',
         'a3.transparent': 'Transparent',
         'a3.opaque': 'Opaque',
-        'a3.small': 'Only {w}×{h} px. Use at least 512 px (1024 px is best), or the 1024 px App Store icon will look blurry.',
-        'a3.medium': '1024 px or larger gives the sharpest App Store icon.',
-        'a3.not_square': 'Not square ({ratio}). App Icon and Favicon are always exported square; use the 1:1 crop to avoid empty padding.',
-        'a3.has_alpha': 'Has transparency. iOS and App Store icons get a white background because they must be opaque.',
-        'a3.no_alpha': 'No transparency. The white background is removed automatically before cropping (see "Remove all white areas").',
+        'a3.small': 'Low resolution ({w}×{h}). Use 1024 px for a sharp App Store icon.',
+        'a3.not_square': 'Not square ({ratio}). Use the 1:1 crop to avoid empty padding.',
         'a4.label': 'Platform background:',
-        'a4.hint': 'Used where a platform needs an opaque icon: App Store, iOS, Apple Touch, Android round and Play Store, maskable.',
+        'a4.tip': 'Fill for icons that must be opaque: App Store, iOS, Apple Touch, Android round, maskable',
         'ct.title': 'Contrast (WCAG)',
         'ct.dark': 'Dark preview',
         'ct.text_bg': 'Text on background',
@@ -80,7 +76,6 @@ const MESSAGES = {
         's4.logo': '1. Logo (Free crop)',
         's4.icon': '2. App Icon (1:1 ratio)',
         's4.extra': 'Additional icon sets',
-        's4.extra_hint': 'Rendered from the App Icon crop and added to the ZIP under icons/.',
 
         'token.primary': 'Primary',
         'token.secondary': 'Secondary',
@@ -204,24 +199,20 @@ const MESSAGES = {
         'a1.ios': 'iOS',
         'a1.circle': 'Tròn',
         'a1.rounded': 'Bo góc',
-        'a1.hint': 'Vùng bị làm mờ sẽ bị mask cắt mất.',
         'a2.title': 'Xem trước trong ngữ cảnh thật',
         'a2.tab': 'Tab trình duyệt',
         'a2.ios': 'Màn hình chính iOS',
         'a2.android': 'Launcher Android',
         'a2.splash': 'Màn hình chờ PWA',
-        'a2.tech': 'Chi tiết kỹ thuật & xem trước từng file',
+        'a2.tech': 'Chi tiết kỹ thuật',
         'a3.facts': 'Ảnh gốc: {w}×{h} px · {ratio} · {alpha}',
         'a3.facts_svg': 'Ảnh gốc: SVG (vector) · {alpha}',
         'a3.transparent': 'Trong suốt',
         'a3.opaque': 'Không trong suốt',
-        'a3.small': 'Chỉ {w}×{h} px. Nên dùng ít nhất 512 px (tốt nhất 1024 px), nếu không icon App Store 1024 px sẽ bị mờ.',
-        'a3.medium': 'Ảnh từ 1024 px trở lên cho icon App Store sắc nét nhất.',
-        'a3.not_square': 'Ảnh không vuông ({ratio}). App Icon và Favicon luôn xuất hình vuông; dùng tỷ lệ cắt 1:1 để tránh viền trống.',
-        'a3.has_alpha': 'Ảnh có nền trong suốt. Icon iOS và App Store sẽ được thêm nền trắng vì bắt buộc không trong suốt.',
-        'a3.no_alpha': 'Ảnh không trong suốt. Nền trắng được xóa tự động trước khi cắt (xem "Xóa mọi vùng trắng").',
+        'a3.small': 'Độ phân giải thấp ({w}×{h}). Nên dùng 1024 px để icon App Store sắc nét.',
+        'a3.not_square': 'Ảnh không vuông ({ratio}). Dùng tỷ lệ cắt 1:1 để tránh viền trống.',
         'a4.label': 'Nền cho nền tảng:',
-        'a4.hint': 'Dùng ở nơi nền tảng yêu cầu icon không trong suốt: App Store, iOS, Apple Touch, Android tròn và Play Store, maskable.',
+        'a4.tip': 'Màu nền cho icon bắt buộc không trong suốt: App Store, iOS, Apple Touch, Android tròn, maskable',
         'ct.title': 'Độ tương phản (WCAG)',
         'ct.dark': 'Xem thử nền tối',
         'ct.text_bg': 'Chữ trên nền trang',
@@ -249,7 +240,6 @@ const MESSAGES = {
         's4.logo': '1. Logo (Cắt tự do)',
         's4.icon': '2. App Icon (Tỷ lệ 1:1)',
         's4.extra': 'Bộ icon bổ sung',
-        's4.extra_hint': 'Tạo từ vùng cắt App Icon và thêm vào file ZIP trong thư mục icons/.',
 
         'token.primary': 'Primary (Chính)',
         'token.secondary': 'Secondary (Phụ)',
@@ -490,7 +480,6 @@ imageInput.addEventListener('change', (e) => {
 
 // Facts and advice about the uploaded image. Returns { svg, w, h, ratio, transparent, notes: [{ level, key }] }
 const SOURCE_MIN_PX = 512;
-const SOURCE_BEST_PX = 1024;
 function analyzeSource({ width, height, svg, transparent }) {
     const notes = [];
     const square = Math.abs(width / height - 1) <= 0.02;
@@ -498,12 +487,10 @@ function analyzeSource({ width, height, svg, transparent }) {
     if (!svg) {
         const min = Math.min(width, height);
         if (min < SOURCE_MIN_PX) notes.push({ level: 'warn', key: 'a3.small' });
-        else if (min < SOURCE_BEST_PX) notes.push({ level: 'info', key: 'a3.medium' });
         if (!square) notes.push({ level: 'warn', key: 'a3.not_square' });
     } else if (!square) {
         notes.push({ level: 'warn', key: 'a3.not_square' });
     }
-    notes.push({ level: 'info', key: transparent ? 'a3.has_alpha' : 'a3.no_alpha' });
     return { svg, w: width, h: height, ratio, transparent, notes };
 }
 
@@ -518,9 +505,9 @@ function renderSourceCheck(info) {
     list.innerHTML = '';
     info.notes.forEach((n) => {
         const li = document.createElement('li');
-        li.className = 'flex items-start gap-2 text-xs ' + (n.level === 'warn' ? 'text-amber-700' : 'ag-text-muted');
+        li.className = 'flex items-start gap-2 text-xs text-amber-700';
         const icon = document.createElement('i');
-        icon.className = 'mt-0.5 fa-solid ' + (n.level === 'warn' ? 'fa-triangle-exclamation' : 'fa-circle-info');
+        icon.className = 'mt-0.5 fa-solid fa-triangle-exclamation';
         icon.setAttribute('aria-hidden', 'true');
         const text = document.createElement('span');
         text.textContent = fill(ToolUI.t(n.key));

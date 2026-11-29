@@ -13,12 +13,12 @@ def keys(r):
 
 with open_page() as pg:
     r = analyze(pg, width=300, height=300, svg=False, transparent=True)
-    check("a3.small" in keys(r) and "a3.medium" not in keys(r), "300px -> small warning only")
+    check(keys(r) == ["a3.small"], "300px -> small warning only")
     check(next(n for n in r["notes"] if n["key"] == "a3.small")["level"] == "warn", "small is a warning")
     r = analyze(pg, width=800, height=800, svg=False, transparent=True)
-    check(keys(r) == ["a3.medium", "a3.has_alpha"], f"800px -> hint {keys(r)}")
+    check(keys(r) == [], f"800px -> no warning ({keys(r)})")
     r = analyze(pg, width=1024, height=1024, svg=False, transparent=False)
-    check(keys(r) == ["a3.no_alpha"] and r["ratio"] == "1:1", f"1024 opaque {keys(r)}")
+    check(keys(r) == [] and r["ratio"] == "1:1", f"1024 square -> no warning {keys(r)}")
     r = analyze(pg, width=1600, height=900, svg=False, transparent=True)
     check("a3.not_square" in keys(r) and r["ratio"] == "1.78:1", f"wide image {r['ratio']}")
     r = analyze(pg, width=1000, height=990, svg=False, transparent=True)
@@ -39,18 +39,18 @@ with open_page() as pg:
     facts = pg.inner_text("#sourceFacts")
     check("300×200" in facts and "1.50:1" in facts and "Transparent" in facts, f"facts line: {facts}")
     notes = pg.inner_text("#sourceNotes")
-    check("Only 300×200" in notes and "Not square" in notes and "white background" in notes, "notes rendered")
+    check("Low resolution (300×200)" in notes and "Not square" in notes, "notes rendered")
     check(pg.locator("#sourceNotes li.text-amber-700").count() == 2, "two warnings highlighted")
 
     pg.set_input_files("#imageInput", png_file("big.png", 1200, 1200, False)); pg.wait_for_timeout(1200)
     facts = pg.inner_text("#sourceFacts")
     check("1200×1200" in facts and "Opaque" in facts, f"second upload replaces card: {facts}")
-    check(pg.locator("#sourceNotes li").count() == 1 and "removed automatically" in pg.inner_text("#sourceNotes"), "opaque note only")
+    check(pg.locator("#sourceNotes li").count() == 0, "good image shows facts only")
 
     svg = tmp / "logo.svg"
     svg.write_text("<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><circle cx='32' cy='32' r='20' fill='#2563eb'/></svg>")
     pg.set_input_files("#imageInput", str(svg)); pg.wait_for_timeout(1200)
-    check("SVG (vector)" in pg.inner_text("#sourceFacts") and "Only" not in pg.inner_text("#sourceNotes"), "SVG shows vector, no size warning")
+    check("SVG (vector)" in pg.inner_text("#sourceFacts") and "Low resolution" not in pg.inner_text("#sourceNotes"), "SVG shows vector, no size warning")
 
     # language switch redraws the card
     pg.click("#agLangBtn"); pg.click("button[data-lang=vi]"); pg.wait_for_timeout(300)
