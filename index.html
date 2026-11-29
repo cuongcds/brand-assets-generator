@@ -153,9 +153,6 @@
                     </h2>
                     
                     <div class="flex items-center gap-3 flex-wrap ml-auto">
-                        <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer" title="Applies to non-transparent images" data-i18n-title="s2.remove_white_hint">
-                            <input type="checkbox" id="removeAllWhite" checked onchange="setBgRemovalMode(this.checked ? 'all' : 'outer')" class="ag-accent-primary"> <span data-i18n="s2.remove_white">Remove all white areas</span>
-                        </label>
                         <!-- Mode Switch Tabs -->
                         <div class="flex ag-bg-muted p-1 rounded-lg border ag-border">
                             <button id="tabLogo" onclick="switchCropMode('logo')" class="px-3 py-1.5 text-xs font-semibold rounded-md transition ag-bg-primary shadow-sm">
@@ -203,7 +200,7 @@
 
                 <!-- Crop Actions -->
                 <div class="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-slate-100">
-                    <div class="flex gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
                         <button onclick="rotateCropper(-90)" title="Rotate left" data-i18n-title="s2.rotate_left" class="px-3 py-1.5 text-slate-600 border ag-border-input rounded-lg hover:bg-slate-50 text-sm">
                             <i class="fa-solid fa-rotate-left"></i>
                         </button>
@@ -213,6 +210,9 @@
                         <button onclick="resetCropper()" title="Reset" data-i18n-title="reset" class="px-3 py-1.5 text-slate-600 border ag-border-input rounded-lg hover:bg-slate-50 text-sm">
                             <i class="fa-solid fa-arrow-rotate-left"></i> <span data-i18n="reset">Reset</span>
                         </button>
+                        <label class="inline-flex items-center gap-1.5 ml-1 text-xs font-medium text-slate-600 cursor-pointer" title="Applies to non-transparent images" data-i18n-title="s2.remove_white_hint">
+                            <input type="checkbox" id="removeAllWhite" checked onchange="setBgRemovalMode(this.checked ? 'all' : 'outer')" class="ag-accent-primary"> <span data-i18n="s2.remove_white">Remove all white areas</span>
+                        </label>
                     </div>
                     <button onclick="applyCurrentCrop()" class="px-5 py-2 ag-bg-primary ag-hover-bg-primary font-medium text-sm rounded-lg shadow transition flex items-center gap-2">
                         <i class="fa-solid fa-check"></i> <span data-i18n="s2.apply">Apply this crop</span>

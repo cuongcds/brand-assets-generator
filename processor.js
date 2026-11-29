@@ -375,12 +375,14 @@ ToolUI.i18n.init(MESSAGES);
 // ---- main.js ----
 // Global Variables
 let cropper = null;
-let originalImageURL = null;
+let cropperImageURL = null; // source currently loaded in the cropper
 let currentMode = 'logo'; // 'logo', 'icon', 'favicon'
 
 let sourceImage = null;
 let sourceHasAlpha = false; // set while the uploaded image is processed
-let bgRemovalMode = 'all'; // 'all' | 'outer'
+// White-area removal per crop mode: 'all' (every white area) | 'outer' (only white touching the border)
+const bgRemoval = { logo: 'all', icon: 'all', favicon: 'all' };
+let processedUrls = {}; // source image after removal, cached per removal mode
 
 // Store cropped canvas elements or Data URLs
 let croppedData = {
@@ -421,6 +423,7 @@ const aspectFreeBtn = document.getElementById('aspectFreeBtn');
 const aspectSquareBtn = document.getElementById('aspectSquareBtn');
 const paddingSlider = document.getElementById('paddingSlider');
 const paddingValueLabel = document.getElementById('paddingValueLabel');
+const removeAllWhiteInput = document.getElementById('removeAllWhite');
 const maskOptionsPanel = document.getElementById('maskOptions');
 const iconBgInput = document.getElementById('iconBg');
 
@@ -554,24 +557,29 @@ function handleFileSelect(file) {
     reader.readAsDataURL(file);
 }
 
-// Opaque images get their white background removed before cropping
+// New source image: drop cached results and old crop positions, then reload the current tab
 function loadSourceIntoCropper() {
     if (!sourceImage) return;
-    originalImageURL = prepareSourceImage(sourceImage);
-    cropperImage.src = originalImageURL;
-    switchCropMode(currentMode);
+    processedUrls = {};
+    cropState = { logo: null, icon: null, favicon: null };
+    switchCropMode(currentMode, true);
 }
 
-// Re-process the uploaded image when the removal mode changes; crops made so far are discarded
-function setBgRemovalMode(mode) {
-    bgRemovalMode = mode;
-    if (!sourceImage) return;
-    cropState = { logo: null, icon: null, favicon: null };
-    loadSourceIntoCropper();
+// The source image as the given tab sees it: opaque images get their white areas removed per that tab's setting
+function processedUrlFor(mode) {
+    const removal = bgRemoval[mode];
+    if (!processedUrls[removal]) processedUrls[removal] = prepareSourceImage(sourceImage, removal);
+    return processedUrls[removal];
+}
+
+// The checkbox only affects the tab that is open; that tab's crop position is reset
+function setBgRemovalMode(removal) {
+    bgRemoval[currentMode] = removal;
+    if (sourceImage) switchCropMode(currentMode, true);
 }
 
 // Draw the uploaded image to a canvas; strip its white background when it has no transparency
-function prepareSourceImage(img) {
+function prepareSourceImage(img, removal) {
     const w = img.naturalWidth || 1024;
     const h = img.naturalHeight || 1024;
     const canvas = document.createElement('canvas');
@@ -583,7 +591,7 @@ function prepareSourceImage(img) {
     const imageData = ctx.getImageData(0, 0, w, h);
     sourceHasAlpha = hasTransparency(imageData);
     if (!sourceHasAlpha) {
-        removeWhiteBackground(imageData, bgRemovalMode);
+        removeWhiteBackground(imageData, removal);
         ctx.putImageData(imageData, 0, 0);
     }
     return canvas.toDataURL('image/png');
@@ -676,11 +684,12 @@ function applyCropState(state) {
 }
 
 // Switch Cropper Mode
-function switchCropMode(mode) {
+function switchCropMode(mode, discardCurrent = false) {
     // Persist the outgoing mode's crop position/zoom/rotation before switching away
-    if (cropper && currentMode) {
+    if (cropper && currentMode && !discardCurrent) {
         cropState[currentMode] = captureCropState();
     }
+    if (discardCurrent) cropState[mode] = null;
 
     currentMode = mode;
 
@@ -702,6 +711,16 @@ function switchCropMode(mode) {
     // Destroy previous Cropper instance
     if (cropper) {
         cropper.destroy();
+    }
+
+    // Each tab crops its own version of the source (white-area removal differs per tab)
+    removeAllWhiteInput.checked = bgRemoval[mode] === 'all';
+    if (sourceImage) {
+        const url = processedUrlFor(mode);
+        if (url !== cropperImageURL) {
+            cropperImageURL = url;
+            cropperImage.src = url;
+        }
     }
 
     // Show square-only options (aspect toggle + padding) for Icon/Favicon, and sync their controls
