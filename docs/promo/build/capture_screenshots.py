@@ -75,24 +75,34 @@ with sync_playwright() as p:
     page.goto(args.url, wait_until="networkidle")
     page.wait_for_timeout(800)
 
-    shot(page, "01-home.png", [{"sel": "#appName", "n": 1}, {"sel": "#appShortName", "n": 2}, {"sel": "#dropZone", "n": 3}])
+    shot(page, "01-home.png", [{"sel": "#appName", "n": 1}, {"sel": "#appShortName", "n": 2}, {"sel": "#srcTabs", "n": 3}, {"sel": "#dropZone", "n": 4}])
+
+    page.click("#srcTabText")
+    page.fill("#textInput", "PS")
+    page.wait_for_timeout(500)
+    shot(page, "11-text-logo.png", [{"sel": "#srcTabs", "n": 1}, {"sel": "#textInput", "n": 2}, {"sel": "#textPreview", "n": 3}, {"sel": "#textUseBtn", "n": 4}])
+    page.click("#srcTabImage")
 
     page.fill("#appName", args.name)
     page.fill("#appShortName", args.short)
     page.set_input_files("#imageInput", args.image)
     page.wait_for_selector("#cropperImage", state="visible")
     page.wait_for_timeout(1500)
-    shot(page, "02-upload.png", [{"sel": "#appName", "n": 1}, {"sel": "#appShortName", "n": 2}, {"sel": "#changeImageBtn", "n": 3}])
+    shot(page, "02-upload.png", [{"sel": "#appName", "n": 1}, {"sel": "#appShortName", "n": 2}, {"sel": "#changeImageBtn", "n": 3}, {"sel": "#sourceCheck", "n": 4}])
 
     page.click("#tabLogo")
     page.wait_for_timeout(800)
-    shot(page, "03-crop-logo.png", [{"sel": "#tabLogo", "n": 1}, {"sel": ".cropper-container", "n": 2}, {"sel": APPLY, "n": 3}], scroll="#cropCard")
+    shot(page, "03-crop-logo.png", [{"sel": "#cropTabs", "n": 1}, {"sel": ".cropper-container", "n": 2}, {"sel": "#removeAllWhite", "up": "label", "n": 3}, {"sel": APPLY, "n": 4}], scroll="#cropCard")
     page.click(APPLY)
     page.wait_for_timeout(1500)
 
     page.wait_for_selector("#themeCard", state="visible")
-    shot(page, "04-theme-picker.png", [{"sel": "#themeSwatches", "n": 1}, {"sel": "#themeGrid", "n": 2},
-                                       {"sel": "button[onclick='changeThemeStyle()']", "n": 3}], scroll="#themeCard")
+    shot(page, "04-theme-picker.png", [{"sel": "#themeSwatchList", "n": 1}, {"sel": "#pinStage", "n": 2}, {"sel": "#pinRows", "n": 3},
+                                       {"sel": "#themeGrid", "n": 4}, {"sel": "button[onclick='changeThemeStyle()']", "n": 5}], scroll="#themeSwatches")
+    page.evaluate("()=>{document.getElementById('contrastDetails').open = true}")
+    page.wait_for_timeout(400)
+    shot(page, "13-contrast.png", [{"sel": "#contrastBadge", "n": 1}, {"sel": "#contrastList", "n": 2}], scroll="#contrastDetails")
+    page.evaluate("()=>{document.getElementById('contrastDetails').open = false}")
     page.click("button[onclick='changeThemeStyle()']")
     page.wait_for_timeout(600)
 
@@ -102,7 +112,10 @@ with sync_playwright() as p:
     page.wait_for_timeout(500)
     page.evaluate("()=>{const s=document.getElementById('paddingSlider'); s.value=10; s.dispatchEvent(new Event('input',{bubbles:true}));}")
     page.wait_for_timeout(500)
-    shot(page, "05-crop-icon.png", [{"sel": "#tabIcon", "n": 1}, {"sel": "#aspectSquareBtn", "n": 2}, {"sel": "#paddingSlider", "n": 3}], scroll="#cropCard")
+    page.click("button[data-mask=ios]")
+    page.wait_for_timeout(300)
+    shot(page, "05-crop-icon.png", [{"sel": "#tabIcon", "n": 1}, {"sel": "#aspectSquareBtn", "n": 2}, {"sel": "#maskOptions", "n": 3}, {"sel": "#paddingSlider", "n": 4}], scroll="#cropCard")
+    page.click("button[data-mask=none]")
     page.click(APPLY)
     page.wait_for_timeout(1200)
 
@@ -121,12 +134,16 @@ with sync_playwright() as p:
 
     page.evaluate("()=>window.scrollTo(0,0)")
     page.wait_for_timeout(400)
-    shot(page, "08-result-preview.png", [{"sel": "#preview_logo", "n": 1}, {"sel": "#preview_icon", "n": 2}, {"sel": "#preview_favicon", "n": 3}], scroll="#preview_icon")
+    shot(page, "08-result-preview.png", [{"sel": "#ctxHeader", "n": 1}, {"sel": "#ctxTab", "n": 2}, {"sel": "#ctxDevices", "n": 3}, {"sel": "#iconBgOptions", "n": 4}], scroll="#ctxPreview")
+
+    page.evaluate("()=>{const d=document.getElementById('webSetup').closest('details'); d.open = true}")
+    page.wait_for_timeout(400)
+    shot(page, "12-web-setup.png", [{"sel": "#headSnippet", "n": 1}, {"sel": "#manifestJson", "n": 2}], scroll="#webSetup")
+    page.evaluate("()=>{const d=document.getElementById('webSetup').closest('details'); d.open = false}")
 
     page.evaluate("()=>document.getElementById('downloadBtn').scrollIntoView({block:'center'})")
     page.wait_for_timeout(500)
-    shot(page, "09-download.png", [{"sel": "#downloadBtn", "n": 1},
-                                   {"sel": "#platform-android", "up": "div.rounded-lg, div[class*=border]", "n": 2}], scroll="#downloadBtn")
+    shot(page, "09-download.png", [{"sel": "#platformPresets", "n": 1}, {"sel": "#zipSummary", "n": 2}, {"sel": "#downloadBtn", "n": 3}], scroll="#downloadBtn")
     with page.expect_download(timeout=60000) as dl:
         page.click("#downloadBtn")
     download = dl.value
