@@ -2,28 +2,72 @@
 
 ## v1.1.2 — 2026-11-29
 
-A usability and accessibility release. The version shown in the header now comes from `package.json` (`npm version`, then `npm run build`).
+A usability, accessibility and quality release: you now see how your icons look before downloading, get warned about problems early, and can start without any image.
+
+![Crop an App Icon with a mask preview and see it on a website header, browser tab, iOS, Android and PWA splash](docs/releases/v1.1.2/01-icon-mask-and-previews.png)
+
+*Mask preview on the crop, with the result shown in context on the right.*
+
+![Pick theme colors with pins on the logo, lock a color and fix contrast problems](docs/releases/v1.1.2/02-theme-pins-and-contrast.png)
+
+*Color pins, locks and the WCAG contrast list.*
+
+### Highlights
+
+- **See it before you download.** A mask preview on the App Icon crop and in-context previews (website header, browser tab, iOS home screen, Android launcher, PWA splash).
+- **Catch problems early.** Source image check, WCAG contrast badges with one-click fixes, and a warning before leaving with unsaved work.
+- **No image? No problem.** Create a logo from text or an emoji.
+- **Pick colors by hand.** Drag pins over the logo to choose exact theme colors and lock the ones you like.
+- **Paste-ready output.** A real `<head>` snippet and `site.webmanifest`, included in the ZIP.
 
 ### Added
-- **Mask preview** on the App Icon crop (square, iOS, circle, rounded) and an **app background** color for icons that must be opaque.
-- **Previews in context**: website header, browser tab, iOS home screen, Android launcher and PWA splash.
-- **Source image check** (size, ratio, transparency) with warnings before cropping.
-- **WCAG contrast badges** with one-click fixes, a dark variant of the website preview and a **Preview website** button.
-- **Text / Emoji logo**: no image needed. Type letters or pick an emoji, choose font, colors and shape, then continue as usual.
-- **Color pins**: drag pins over the logo to pick exact Primary, Secondary and Accent colors, lock a color to keep it, click a hex to copy it.
-- **Web setup**: copyable `<head>` snippet and `site.webmanifest` that match the ZIP, plus `README-head-snippet.txt` in the archive.
-- **Icon set presets** (Minimal / Full) with file counts, a single download button with progress, and a progress stepper.
-- **Sample image**, saved settings (never the image) and a warning before leaving with undownloaded changes.
+
+**Icons and previews**
+- **Mask preview** on the App Icon crop: square, iOS, circle and rounded. Dimmed areas are cut by the mask. Preview only; exported files do not change.
+- **Previews in context** that fill in as you apply each crop: website header (logo), browser tab (favicon), iOS home screen, Android launcher and PWA splash. The logo never stands in for the App Icon or Favicon.
+- **App background**: the color used for icons that must be opaque (App Store, iOS set, Apple Touch, Android Chrome, Android round and Play Store, maskable). White by default.
+- **Source image check** on upload: size, aspect ratio and transparency, with warnings for images under 512 px or not square.
+
+**Theme**
+- **Color pins** on a thumbnail of your logo for Primary, Secondary and Accent. Move them with mouse, touch or arrow keys (Shift for 1 px). A pin jumps to where a color lives in the logo when you change it elsewhere.
+- **Color locks**: a locked color survives Reset, Change style, automatic suggestions and the contrast Fix button. Click a hex to copy it.
+- **WCAG contrast** section (collapsed, with a warning badge such as "2 to fix"): AA / AAA / Fail for seven key color pairs, a Fix button, and it folds away after the last fix.
+- **Dark preview** toggle and a **Preview website** button in the Result Preview header.
+
+**Source and output**
+- **Text / Emoji logo**: type letters or an emoji, choose font, text color, background (or transparent) and shape, then continue as usual. Emoji are drawn by your operating system, so they look different on Windows, macOS and Android.
+- **Web setup**: a copyable `<head>` snippet and `site.webmanifest` that always match the ZIP, plus `README-head-snippet.txt` in the archive.
+- **Icon set presets** (Minimal / Full) with file counts per set (Android +19, iOS +16, Web/PWA +15). The full ZIP has 72 files.
+- **Single download button** with progress, a clear reason when disabled, and a toast when done.
+
+**Flow**
+- **Progress stepper** (Image, Crop, Theme, Download) that scrolls to each section, and a result column that stays in view on large screens.
+- **Sample image** and an empty crop step, so the flow can be tried without a file.
+- **Remembers your work**: names, icon sets, mask, app background, crops, theme (with locks) and the source image survive a reload. The image is stored only in this browser (up to 25 MB) and never uploaded. A footer link, "Clear saved data", removes everything. A warning appears when leaving with undownloaded changes.
+- **Version badge** next to the tool name, taken from `package.json`.
 
 ### Improved
-- White-area removal is now set per tab (Logo, App Icon, Favicon) and keeps the crop box when toggled.
-- Keyboard and screen reader support: skip link, crop tabs with arrow keys, keyboard control of the crop area, labelled controls.
-- 44px touch targets and larger crop handles on small screens (font sizes unchanged); remaining English texts are translated.
-- Default theme colors now meet WCAG AA.
+
+- **White-area removal** is set per tab (Logo, App Icon, Favicon), sits next to Reset, is on by default and keeps the crop box when toggled.
+- **Accessibility**: Lighthouse Accessibility 100 and a clean axe-core scan in English, Vietnamese and mobile layouts. Skip link, crop tabs with arrow keys, crop-area shortcuts (arrows, `+`, `-`, `R`), a keyboard-operable file picker, labelled controls and visible focus.
+- **Touch**: 44 px targets with 8 px spacing and larger crop handles on small screens; pinch to zoom the crop. Font sizes are unchanged.
+- **Translations**: every remaining English text now follows the language switcher.
+- **Colors**: the default theme meets WCAG AA; the language button and version badge stay readable on any header color.
+- **Guide**: the illustrated guide and README were rewritten for the new interface, with 13 refreshed screenshots.
+- Usage analytics cover the new features. They never include your text, names or images.
 
 ### Changed
-- `apple-touch-icon.png` and the Android Chrome icons are now opaque and use the app background (white by default).
-- `site.webmanifest` takes `theme_color` and `background_color` from the theme.
+
+- `apple-touch-icon.png` and the Android Chrome icons (`android-chrome-192x192.png`, `android-chrome-512x512.png`) are now opaque and use the app background (white by default). They were transparent before.
+- `site.webmanifest` takes `theme_color` and `background_color` from your theme (they were fixed to `#ffffff`).
+- The ZIP contains one more file, `README-head-snippet.txt`.
+- The footer link now reads "Clear saved data" (it also removes the stored image).
+
+### Known limits
+
+- Mask preview shows how an icon will be cropped; it does not change the exported files.
+- The ZIP size is only known after it is built, so the button shows a file count, not megabytes.
+- `favicon.ico` is still a 32x32 PNG with an `.ico` extension.
 
 ## v1.0.0 — 2026-11-28
 

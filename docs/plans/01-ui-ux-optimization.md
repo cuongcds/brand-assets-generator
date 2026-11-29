@@ -3,7 +3,7 @@ Ngày tạo: 2026-11-29 · Trạng thái: Hoàn thành · Tổng quan: `00-overv
 
 - **Phạm vi:** `index.html`, `css/style.css`, `src/*.js` (build lại `processor*.js` bằng `npm run build`)
 - **Tiến độ:** 17/19 mục đã triển khai (D3 và E5 **không làm theo quyết định của chủ dự án, 2026-11-29**). Phiên bản phát hành: v1.1.2.
-- **Kiểm thử:** 20 file trong `tests/` (Playwright), 389 kiểm tra, đạt hết ở commit `796b7e0`; chạy bằng `python tests/run_all.py`. Chưa deploy.
+- **Kiểm thử:** 23 file trong `tests/` (Playwright, gồm quét axe-core và kiểm tra tài liệu); chạy bằng `python tests/run_all.py`. Lighthouse Accessibility: 100, Best Practices: 0.96 (lỗi duy nhất là `analytics/track` trả 403 khi chạy localhost). Chưa deploy.
 
 ## Tiến độ
 
@@ -36,10 +36,10 @@ Các mục trên đã đạt phần cốt lõi; những điểm dưới đây kh
 | A1 | Overlay vẽ đúng vùng icon theo từng mask; **không có** vòng tròn "vùng an toàn 66%" như mô tả ban đầu | Chủ ý |
 | B1 | Chưa có thanh xem trước thu gọn cố định phía trên cho mobile (thay bằng thanh Tải về cố định phía dưới) | Chủ ý |
 | B3, C2 | Chỉ hiển thị số tệp; dung lượng chỉ hiện sau khi tạo ZIP (không ước lượng trước) | Chủ ý |
-| B4 | Không lưu ảnh nguồn (IndexedDB) — chưa có xác nhận (mục 9, câu 3) | Chờ quyết định |
-| E2 | Chưa đo Lighthouse (tiêu chí ≥ 95 chưa được xác nhận); còn 16 `onclick` inline ở các nút chưa phải sửa (đúng phạm vi plan: chỉ chuyển khi chạm tới) | Chưa đo |
-| Mục 8 | Chưa thêm sự kiện analytics mới ("bật overlay", "xem cảnh báo ảnh nguồn", "copy snippet"); chưa đo thời gian người dùng mới | Chưa làm |
-| Tài liệu | `GUIDE.md`, `guide/` (ảnh chụp, `HUONG-DAN.md`), README (danh sách tính năng) chưa cập nhật theo giao diện mới; script ảnh `docs/promo/build/capture_screenshots.py` chưa chạy lại | Còn lại |
+| B4 | Đã quyết định lưu ảnh nguồn bằng IndexedDB (≤ 25 MB, chỉ trên máy người dùng) cùng vùng cắt và tab đang mở; liên kết chân trang "Xóa dữ liệu đã lưu" xóa cả ảnh | ✅ Xong |
+| E2 | Lighthouse Accessibility = 100 và axe-core sạch ở 14 trạng thái (EN, VI, mobile). Còn 16 `onclick` inline ở các nút chưa phải sửa (đúng phạm vi plan: chỉ chuyển khi chạm tới) | ✅ Đã đo |
+| Mục 8 | Đã thêm analytics cho tính năng mới (mask, ảnh mẫu, logo chữ, sao chép snippet/manifest/hex, preset, ghim, khóa, sửa tương phản, cảnh báo ảnh nguồn, khôi phục phiên; không gửi nội dung người dùng). Chưa đo thời gian người dùng mới (cần thử nghiệm thủ công) | ◐ Một phần |
+| Tài liệu | `GUIDE.md`, `guide/` (13 ảnh chụp, `HUONG-DAN.md`, `index.html`) và README đã cập nhật cho v1.1.2; script chụp ảnh đã chỉnh và chạy lại; có test `i_docs.py` giữ tài liệu khớp sản phẩm. Ảnh trong `guide/index.html` chỉ có alt tiếng Anh | ✅ Xong |
 
 ## 1. Mục tiêu
 
@@ -295,7 +295,7 @@ Mỗi giai đoạn: cập nhật `src/*.js`, `npm run build`, kiểm tra `?lang=
 
 ## 8. Cách đo hiệu quả
 
-> **Hiện trạng đo:** đã có kiểm tra tự động (20 file, 389 kiểm tra: không còn chuỗi tiếng Anh ở `?lang=vi`, không cuộn ngang ở 375/768/1024px, đo kích thước vùng chạm, kiểm tra cỡ chữ không đổi). Chưa có: Lighthouse, đo thời gian người dùng mới, sự kiện analytics mới.
+> **Hiện trạng đo:** kiểm tra tự động đã có (không còn chuỗi tiếng Anh ở `?lang=vi`, không cuộn ngang, đo vùng chạm, cỡ chữ không đổi, axe-core, tài liệu khớp sản phẩm); Lighthouse Accessibility 100; sự kiện analytics mới đã gắn. Chưa có: đo thời gian người dùng mới.
 
 - Thời gian từ vào trang đến tải ZIP đầu tiên (kiểm thử thủ công 3 người dùng mới, trước/sau).
 - Số lần người dùng quay lại bước crop sau khi xem preview (giảm là tốt).
@@ -304,7 +304,7 @@ Mỗi giai đoạn: cập nhật `src/*.js`, `npm run build`, kiểm tra `?lang=
 
 ## 9. Câu hỏi cần chốt trước khi làm
 
-> Câu 1 đã chốt tạm: giữ 2 cột + sticky (B1). Câu 2 đã quyết định: làm D2, không làm D3. Câu 3 đang áp dụng mặc định "không lưu ảnh" (B4), chưa có xác nhận.
+> Câu 1 đã chốt tạm: giữ 2 cột + sticky (B1). Câu 2 đã quyết định: làm D2, không làm D3. Câu 3 đã quyết định: lưu ảnh nguồn bằng IndexedDB (B4).
 
 1. Có muốn giữ bố cục 2 cột hiện tại (thêm sticky) hay chuyển hẳn sang kiểu "controls trái + preview lớn" như Icon Kitchen?
 2. Có đưa nguồn text/emoji (D2) và lớp foreground/background (D3) vào phạm vi không, hay để backlog?
