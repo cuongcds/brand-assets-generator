@@ -209,10 +209,10 @@ function processedUrlFor(mode) {
     return processedUrls[removal];
 }
 
-// The checkbox only affects the tab that is open; that tab's crop position is reset
+// The checkbox only affects the tab that is open; its crop box, zoom and rotation are kept
 function setBgRemovalMode(removal) {
     bgRemoval[currentMode] = removal;
-    if (sourceImage) switchCropMode(currentMode, true);
+    if (sourceImage) switchCropMode(currentMode);
 }
 
 // Draw the uploaded image to a canvas; strip its white background when it has no transparency

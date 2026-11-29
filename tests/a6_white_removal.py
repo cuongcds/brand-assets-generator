@@ -33,6 +33,23 @@ with open_page() as pg:
         check(pg.is_checked("#removeAllWhite"), f"{mode}: checked by default")
         check(pg.evaluate(CENTER_ALPHA, mode) == 0, f"{mode}: enclosed white removed by default")
 
+    # --- toggling keeps the crop box, zoom and rotation
+    pg.click("#tabIcon"); pg.wait_for_function("cropper && cropper.ready")
+    pg.evaluate("cropper.setCropBoxData({ left: 120, top: 90, width: 110, height: 110 })")
+    pg.evaluate("cropper.zoomTo(1.3)"); pg.evaluate("cropper.rotate(90)"); pg.wait_for_timeout(200)
+    snap = "(() => ({ box: cropper.getCropBoxData(), img: cropper.getImageData().rotate, canvas: cropper.getCanvasData().width, nat: cropper.getData() }))()"
+    before = pg.evaluate(snap)
+    pg.uncheck("#removeAllWhite"); pg.wait_for_function("cropper && cropper.ready"); pg.wait_for_timeout(400)
+    after = pg.evaluate(snap)
+    same = lambda a, b: abs(a - b) < 1.5
+    check(all(same(before["box"][k], after["box"][k]) for k in ("left", "top", "width", "height")), f"crop box unchanged {before['box']} -> {after['box']}")
+    check(before["img"] == after["img"] and same(before["canvas"], after["canvas"]), "rotation and zoom unchanged")
+    check(all(same(before["nat"][k], after["nat"][k]) for k in ("x", "y", "width", "height")), "crop area in image pixels unchanged")
+    pg.check("#removeAllWhite"); pg.wait_for_function("cropper && cropper.ready"); pg.wait_for_timeout(400)
+    again = pg.evaluate(snap)
+    check(all(same(before["box"][k], again["box"][k]) for k in ("left", "top", "width", "height")), "still unchanged after checking again")
+    pg.evaluate("cropper.rotate(-90)")
+
     # --- uncheck on App Icon only
     pg.click("#tabIcon"); pg.wait_for_function("cropper && cropper.ready")
     pg.uncheck("#removeAllWhite"); pg.wait_for_function("cropper && cropper.ready"); pg.wait_for_timeout(300)
