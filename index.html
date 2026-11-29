@@ -283,6 +283,13 @@
                 <div id="themeSwatches" class="hidden mb-2">
                     <span class="text-[11px] font-semibold ag-text-muted block mb-1" data-i18n="s3.swatches">Colors from logo (click to set as Primary):</span>
                     <div id="themeSwatchList" class="flex gap-2 flex-wrap"></div>
+                    <!-- Pins: drag them over the logo to pick exact colors; lock a color to keep it -->
+                    <div id="pinPicker" class="mt-3 flex flex-col sm:flex-row gap-3">
+                        <div id="pinStage" role="group" aria-label="Logo color picker" data-i18n-aria-label="d1.stage" class="relative self-start shrink-0">
+                            <div class="checkerboard rounded-lg border ag-border overflow-hidden"><canvas id="pinCanvas" class="block"></canvas></div>
+                        </div>
+                        <ul id="pinRows" class="flex-1 min-w-0 space-y-2"></ul>
+                    </div>
                 </div>
 
                 <div id="themeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>

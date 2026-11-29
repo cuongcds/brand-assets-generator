@@ -56,6 +56,13 @@ const MESSAGES = {
         'lang.aria': 'Language',
         'e2.skip': 'Skip to content',
         'e3.ratio': 'Crop ratio',
+        'd1.stage': 'Logo color picker',
+        'd1.pin': '{token} pin. Arrow keys move it, Shift for fine steps.',
+        'd1.lock': 'Lock {token}',
+        'd1.unlock': 'Unlock {token}',
+        'd1.copy': 'Copy {hex}',
+        'd1.pinned': 'pinned on logo',
+        'd1.locked_fix': '{token} is locked. Unlock it to adjust.',
         'e2.tabs': 'Crop target',
         'e2.crop_keys': 'Arrow keys move the crop area, + and - zoom, R rotates',
         'e2.token_hex': '{token} (hex)',
@@ -268,6 +275,13 @@ const MESSAGES = {
         'lang.aria': 'Ngôn ngữ',
         'e2.skip': 'Bỏ qua tới nội dung',
         'e3.ratio': 'Tỷ lệ cắt',
+        'd1.stage': 'Chọn màu trên logo',
+        'd1.pin': 'Ghim {token}. Phím mũi tên để di chuyển, giữ Shift để chỉnh từng điểm.',
+        'd1.lock': 'Khóa {token}',
+        'd1.unlock': 'Mở khóa {token}',
+        'd1.copy': 'Sao chép {hex}',
+        'd1.pinned': 'ghim trên logo',
+        'd1.locked_fix': '{token} đang bị khóa. Hãy mở khóa để chỉnh.',
         'e2.tabs': 'Đối tượng cần cắt',
         'e2.crop_keys': 'Phím mũi tên di chuyển vùng cắt, + và - phóng to thu nhỏ, R xoay',
         'e2.token_hex': '{token} (hex)',
@@ -1701,6 +1715,8 @@ const THEME_TOKENS = [
 ];
 
 const themeValues = {};
+const PIN_ROLES = ['primary', 'secondary', 'accent'];
+const themeLocks = { primary: false, secondary: false, accent: false }; // locked roles survive Reset and re-suggestions
 let themeEdited = false; // the theme was suggested from the logo or changed by the user
 
 function markThemeEdited() {
@@ -1764,6 +1780,7 @@ function setThemeValue(key, hex, fromHexInput) {
     if (key === 'primary') updateSwatchSelection();
     renderContrast();
     if (key === 'primary' || key === 'bg') renderWebSetup();
+    if (PIN_ROLES.includes(key)) schedulePinSync(key);
 }
 
 function updateSwatchSelection() {
@@ -1935,8 +1952,8 @@ function resetTheme() {
         return;
     }
     themeStyleIndex = 0;
-    THEME_TOKENS.forEach(t => setThemeValue(t.key, t.initial));
-    ['primary', 'secondary', 'accent'].forEach(k => setThemeSource(k, ''));
+    THEME_TOKENS.forEach(t => { if (!themeLocks[t.key]) setThemeValue(t.key, t.initial); });
+    PIN_ROLES.forEach(k => { if (!themeLocks[k]) setThemeSource(k, ''); });
     refreshThemePreview();
     themeToast(ToolUI.t('toast.reset'));
 }
@@ -2037,6 +2054,10 @@ function renderContrast() {
 // Moves the pair's adjustable token in lightness (1% steps, hue kept) until it reaches AA (4.5:1)
 function fixContrast(pair) {
     const key = pair.fix;
+    if (themeLocks[key]) {
+        themeToast(ToolUI.t('d1.locked_fix', { token: ToolUI.t('token.' + key) }), 'warning');
+        return;
+    }
     const start = hexToHSL(themeValues[key]);
     const dir = pair.fill
         ? (inkOn(themeValues[key]) === '#ffffff' ? -1 : 1)
@@ -2148,13 +2169,17 @@ function setThemeSource(key, text) {
 function applyLogoRoles(hexes, forcedPrimary) {
     markThemeEdited();
     const { colors, sources } = pickRoleColors(hexes, forcedPrimary);
+    PIN_ROLES.forEach(k => {
+        if (themeLocks[k] && !(k === 'primary' && forcedPrimary)) colors[k] = themeValues[k];
+    });
     themeStyleIndex = 0;
     applyThemeSet(suggestFromPrimary(colors.primary, colors.secondary, colors.accent));
-    ['primary', 'secondary', 'accent'].forEach(k => setThemeSource(k, sources[k]));
+    PIN_ROLES.forEach(k => { if (!(themeLocks[k] && !(k === 'primary' && forcedPrimary))) setThemeSource(k, sources[k]); });
     return colors;
 }
 
 function renderLogoSwatches(colors) {
+    renderPinPicker();
     const wrap = document.getElementById('themeSwatches');
     const list = document.getElementById('themeSwatchList');
     list.innerHTML = '';
@@ -2175,6 +2200,221 @@ function renderLogoSwatches(colors) {
     });
     updateSwatchSelection();
 }
+
+// ---------- Color pins over the logo ----------
+const PIN_STAGE_MAX = { w: 240, h: 160 };
+let pinCtx = null;
+let pinDragging = false;
+let pinSelfUpdate = false; // a pin move is itself changing the color, so no re-placing
+const pinPending = new Set();
+let pinSyncFrame = 0;
+let pinNeutralFrame = 0;
+
+// Sample the logo under (x, y); null where it is transparent
+function pinSample(x, y) {
+    if (!pinCtx) return null;
+    const [r, g, b, a] = pinCtx.getImageData(Math.round(x), Math.round(y), 1, 1).data;
+    return a >= 128 ? rgbToHex(r, g, b) : null;
+}
+
+function colorDistance(a, b) {
+    const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16));
+    const pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16));
+    return Math.hypot(pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2]);
+}
+
+// Where `hex` lives on the logo: among the pixels closest to it, the one nearest their centre.
+// null when nothing is close (the color did not come from the logo).
+function pinFindColor(hex) {
+    const { width: w, height: h } = pinCtx.canvas;
+    const data = pinCtx.getImageData(0, 0, w, h).data;
+    const t = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+    const dist = (i) => Math.hypot(data[i] - t[0], data[i + 1] - t[1], data[i + 2] - t[2]);
+    let best = Infinity;
+    for (let y = 0; y < h; y += 2) {
+        for (let x = 0; x < w; x += 2) {
+            const i = (y * w + x) * 4;
+            if (data[i + 3] >= 128) best = Math.min(best, dist(i));
+        }
+    }
+    if (best > 24) return null;
+    const hits = [];
+    let sx = 0, sy = 0;
+    for (let y = 0; y < h; y += 2) {
+        for (let x = 0; x < w; x += 2) {
+            const i = (y * w + x) * 4;
+            if (data[i + 3] >= 128 && dist(i) <= best + 8) { hits.push([x, y]); sx += x; sy += y; }
+        }
+    }
+    const cx = sx / hits.length, cy = sy / hits.length;
+    let pick = hits[0], bd = Infinity;
+    hits.forEach(([x, y]) => { const d = Math.hypot(x - cx, y - cy); if (d < bd) { bd = d; pick = [x, y]; } });
+    return { x: pick[0], y: pick[1] };
+}
+
+function pinElement(role) {
+    return document.querySelector('#pinStage .pin[data-role="' + role + '"]');
+}
+
+function placePin(role, pos) {
+    const pin = pinElement(role);
+    if (!pin) return;
+    const detached = !pos;
+    const { width: w, height: h } = pinCtx.canvas;
+    const at = pos || { x: w / 2, y: h / 2 };
+    pin.style.left = at.x + 'px';
+    pin.style.top = at.y + 'px';
+    pin.classList.toggle('is-detached', detached);
+    pin.classList.remove('is-empty');
+}
+
+function paintPin(role) {
+    const pin = pinElement(role);
+    if (!pin) return;
+    const hex = themeValues[role];
+    const dot = pin.firstElementChild;
+    dot.style.backgroundColor = hex;
+    dot.style.color = swatchCheckColor(hex);
+    const row = document.querySelector('#pinRows [data-role="' + role + '"]');
+    if (row) {
+        row.querySelector('.pin-dot').style.backgroundColor = hex;
+        const btn = row.querySelector('.pin-hex');
+        btn.textContent = hex;
+        btn.title = ToolUI.t('d1.copy', { hex });
+    }
+}
+
+// Re-place a pin on the logo after its color changed somewhere else (no argument: all pins)
+function schedulePinSync(role) {
+    if (pinDragging || pinSelfUpdate || !pinCtx) return;
+    (role ? [role] : PIN_ROLES).forEach(r => pinPending.add(r));
+    cancelAnimationFrame(pinSyncFrame);
+    pinSyncFrame = requestAnimationFrame(() => {
+        pinPending.forEach(r => { placePin(r, pinFindColor(themeValues[r])); paintPin(r); });
+        pinPending.clear();
+    });
+}
+
+// Neutral tokens follow the roles with the style that is currently chosen
+function pinRebuildNeutrals() {
+    cancelAnimationFrame(pinNeutralFrame);
+    pinNeutralFrame = requestAnimationFrame(() => {
+        const set = THEME_STYLES[themeStyleIndex].build(themeValues.primary, themeValues.secondary, themeValues.accent);
+        THEME_TOKENS.forEach(t => { if (set[t.key] && !PIN_ROLES.includes(t.key)) setThemeValue(t.key, set[t.key]); });
+        refreshThemePreview();
+    });
+}
+
+function pinMoveTo(role, x, y) {
+    const { width: w, height: h } = pinCtx.canvas;
+    const cx = Math.max(0, Math.min(w - 1, x));
+    const cy = Math.max(0, Math.min(h - 1, y));
+    const pin = pinElement(role);
+    pin.style.left = cx + 'px';
+    pin.style.top = cy + 'px';
+    pin.classList.remove('is-detached');
+    const hex = pinSample(cx, cy);
+    pin.classList.toggle('is-empty', !hex);
+    if (!hex) return;
+    pinSelfUpdate = true;
+    setThemeValue(role, hex);
+    pinSelfUpdate = false;
+    setThemeSource(role, ToolUI.t('d1.pinned'));
+    markThemeEdited();
+    paintPin(role);
+    pinRebuildNeutrals();
+}
+
+function renderPinPicker() {
+    const src = themeLogoSource();
+    const canvas = document.getElementById('pinCanvas');
+    const stage = document.getElementById('pinStage');
+    const picker = document.getElementById('pinPicker');
+    picker.classList.toggle('hidden', !src);
+    if (!src) return;
+    const scale = Math.min(PIN_STAGE_MAX.w / src.width, PIN_STAGE_MAX.h / src.height, 1);
+    canvas.width = Math.max(1, Math.round(src.width * scale));
+    canvas.height = Math.max(1, Math.round(src.height * scale));
+    pinCtx = canvas.getContext('2d', { willReadFrequently: true });
+    pinCtx.clearRect(0, 0, canvas.width, canvas.height);
+    pinCtx.drawImage(src, 0, 0, canvas.width, canvas.height);
+
+    stage.querySelectorAll('.pin').forEach(el => el.remove());
+    const rows = document.getElementById('pinRows');
+    rows.innerHTML = '';
+    PIN_ROLES.forEach(role => {
+        const name = ToolUI.t('token.' + role);
+        const pin = document.createElement('button');
+        pin.type = 'button';
+        pin.className = 'pin';
+        pin.dataset.role = role;
+        pin.setAttribute('aria-label', ToolUI.t('d1.pin', { token: name }));
+        pin.innerHTML = '<span>' + role.charAt(0).toUpperCase() + '</span>';
+        stage.appendChild(pin);
+
+        pin.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            pin.setPointerCapture(e.pointerId);
+            pin.focus();
+            pinDragging = true;
+        });
+        pin.addEventListener('pointermove', (e) => {
+            if (!pinDragging || !pin.hasPointerCapture(e.pointerId)) return;
+            const r = canvas.getBoundingClientRect();
+            pinMoveTo(role, e.clientX - r.left, e.clientY - r.top);
+        });
+        const end = (e) => {
+            if (pin.hasPointerCapture(e.pointerId)) pin.releasePointerCapture(e.pointerId);
+            pinDragging = false;
+        };
+        pin.addEventListener('pointerup', end);
+        pin.addEventListener('pointercancel', end);
+        pin.addEventListener('keydown', (e) => {
+            const step = e.shiftKey ? 1 : 4;
+            const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+            if (!d) return;
+            e.preventDefault();
+            pinMoveTo(role, parseFloat(pin.style.left) + d[0], parseFloat(pin.style.top) + d[1]);
+        });
+
+        const li = document.createElement('li');
+        li.dataset.role = role;
+        li.className = 'flex items-center gap-2 p-2 rounded-lg border ag-border ag-bg-muted-faint';
+        li.innerHTML =
+            '<span class="pin-dot w-6 h-6 shrink-0 rounded-full border border-slate-300" aria-hidden="true"></span>' +
+            '<div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-700 truncate">' + name + '</div>' +
+            '<button type="button" class="pin-hex font-mono text-xs ag-text-muted hover:underline"></button></div>' +
+            '<button type="button" class="pin-lock px-2 py-1 text-xs font-semibold text-slate-600 border ag-border-input rounded-md hover:bg-slate-50 transition" aria-pressed="false"><i class="fa-solid fa-lock-open" aria-hidden="true"></i></button>';
+        rows.appendChild(li);
+        li.querySelector('.pin-hex').addEventListener('click', () => {
+            navigator.clipboard.writeText(themeValues[role]).then(
+                () => themeToast(ToolUI.t('c1.copied')),
+                () => themeToast(ToolUI.t('toast.copy_failed'), 'error')
+            );
+        });
+        li.querySelector('.pin-lock').addEventListener('click', () => setThemeLock(role, !themeLocks[role]));
+        updateLockButton(role);
+    });
+    schedulePinSync();
+}
+
+function updateLockButton(role) {
+    const btn = document.querySelector('#pinRows [data-role="' + role + '"] .pin-lock');
+    if (!btn) return;
+    const name = ToolUI.t('token.' + role);
+    const locked = themeLocks[role];
+    btn.setAttribute('aria-pressed', locked);
+    btn.setAttribute('aria-label', ToolUI.t(locked ? 'd1.unlock' : 'd1.lock', { token: name }));
+    btn.title = btn.getAttribute('aria-label');
+    btn.firstElementChild.className = 'fa-solid ' + (locked ? 'fa-lock' : 'fa-lock-open');
+}
+
+function setThemeLock(role, locked) {
+    themeLocks[role] = !!locked;
+    updateLockButton(role);
+}
+
+document.addEventListener('ag:lang', () => { if (document.getElementById('pinCanvas').width > 0 && themeLogoSource()) renderPinPicker(); });
 
 function themeLogoSource() {
     return croppedData.logoCanvas || croppedData.iconCanvas || croppedData.faviconCanvas;
@@ -2815,7 +3055,7 @@ function collectSession() {
         iconBg,
         bgRemoval: { ...bgRemoval },
         squareOptions: JSON.parse(JSON.stringify(squareOptions)),
-        theme: { values: themeValuesCopy, styleIndex: themeStyleIndex }
+        theme: { values: themeValuesCopy, styleIndex: themeStyleIndex, locks: { ...themeLocks } }
     };
 }
 
@@ -2871,6 +3111,7 @@ function restoreSession() {
 
     if (data.theme && data.theme.values) {
         THEME_TOKENS.forEach(t => { if (isHex(data.theme.values[t.key])) setThemeValue(t.key, data.theme.values[t.key].toLowerCase()); });
+        PIN_ROLES.forEach(role => { if (data.theme.locks && data.theme.locks[role] === true) themeLocks[role] = true; });
         const idx = parseInt(data.theme.styleIndex, 10);
         if (idx >= 0 && idx < THEME_STYLES.length) themeStyleIndex = idx;
         refreshThemePreview();

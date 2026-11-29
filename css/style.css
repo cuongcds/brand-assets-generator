@@ -9,6 +9,12 @@ html #tpScroll.tp-dark {
     --ag-primary-border: color-mix(in srgb, var(--color-primary) 40%, var(--color-surface));
 }
 html #tpDarkBtn[aria-pressed="true"] { background-color: var(--ag-primary-soft); color: var(--ag-primary-text); border-color: var(--ag-primary-border); }
+/* Color pins over the logo: 44px hit area around a 24px marker */
+.pin { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; display: flex; align-items: center; justify-content: center; }
+.pin:active { cursor: grabbing; }
+.pin > span { width: 24px; height: 24px; border-radius: 9999px; border: 2px solid #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,.55), 0 1px 4px rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem; line-height: 1; }
+.pin.is-detached > span, .pin.is-empty > span { border-style: dashed; opacity: .7; }
+.pin-lock[aria-pressed="true"] { background-color: var(--ag-primary-soft); color: var(--ag-primary-text); border-color: var(--ag-primary-border); }
 /* Visible keyboard focus everywhere */
 button:focus-visible, summary:focus-visible, a:focus-visible, [role="tab"]:focus-visible, [role="button"]:focus-visible,
 [role="tabpanel"]:focus-visible, input[type="checkbox"]:focus-visible, input[type="color"]:focus-visible, input[type="range"]:focus-visible {

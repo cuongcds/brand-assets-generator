@@ -17,7 +17,7 @@ function collectSession() {
         iconBg,
         bgRemoval: { ...bgRemoval },
         squareOptions: JSON.parse(JSON.stringify(squareOptions)),
-        theme: { values: themeValuesCopy, styleIndex: themeStyleIndex }
+        theme: { values: themeValuesCopy, styleIndex: themeStyleIndex, locks: { ...themeLocks } }
     };
 }
 
@@ -73,6 +73,7 @@ function restoreSession() {
 
     if (data.theme && data.theme.values) {
         THEME_TOKENS.forEach(t => { if (isHex(data.theme.values[t.key])) setThemeValue(t.key, data.theme.values[t.key].toLowerCase()); });
+        PIN_ROLES.forEach(role => { if (data.theme.locks && data.theme.locks[role] === true) themeLocks[role] = true; });
         const idx = parseInt(data.theme.styleIndex, 10);
         if (idx >= 0 && idx < THEME_STYLES.length) themeStyleIndex = idx;
         refreshThemePreview();
