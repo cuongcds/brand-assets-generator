@@ -55,14 +55,14 @@ const iconBgInput = document.getElementById('iconBg');
 const appNameInput = document.getElementById('appName');
 const appShortNameInput = document.getElementById('appShortName');
 
-// Update Manifest Preview on text change
-appNameInput.addEventListener('input', (e) => {
-    document.getElementById('manifest_name').innerText = e.target.value || 'App';
+// Keep the mockups and the web setup in step with the names
+appNameInput.addEventListener('input', () => {
     syncContextNames();
+    renderWebSetup();
 });
-appShortNameInput.addEventListener('input', (e) => {
-    document.getElementById('manifest_short').innerText = e.target.value || 'App';
+appShortNameInput.addEventListener('input', () => {
     syncContextNames();
+    renderWebSetup();
 });
 
 // App names shown in the in-context mockups
@@ -799,8 +799,91 @@ function resizeCanvasToBlob(srcCanvas, width, height, opaque = false) {
     });
 }
 
+// ---------- Web setup: the snippet and manifest that ship in the ZIP ----------
+function buildManifest(appName, appShortName) {
+    return {
+        "name": appName,
+        "short_name": appShortName,
+        "icons": [
+            { "src": "/images/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+            { "src": "/images/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
+        ],
+        "theme_color": themeValues.primary,
+        "background_color": themeValues.bg,
+        "display": "standalone"
+    };
+}
+
+function buildHeadSnippet() {
+    return [
+        '<link rel="icon" href="/favicon.ico" sizes="any">',
+        '<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">',
+        '<link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">',
+        '<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">',
+        '<link rel="manifest" href="/site.webmanifest">',
+        '<meta name="theme-color" content="' + themeValues.primary + '">',
+        '<link rel="stylesheet" href="/css/theme-variables.css">'
+    ].join('\n');
+}
+
+function currentAppNames() {
+    return { name: appNameInput.value.trim() || 'My App', short: appShortNameInput.value.trim() || 'App' };
+}
+
+function renderWebSetup() {
+    const head = document.getElementById('headSnippet');
+    if (!head || !themeValues.primary) return;
+    const { name, short } = currentAppNames();
+    head.textContent = buildHeadSnippet();
+    document.getElementById('manifestJson').textContent = JSON.stringify(buildManifest(name, short), null, 2);
+}
+
+document.getElementById('webSetup').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-copy]');
+    if (!btn) return;
+    try {
+        await navigator.clipboard.writeText(document.getElementById(btn.dataset.copy).textContent);
+        ToolUI.toast(ToolUI.t('c1.copied'));
+    } catch (err) {
+        ToolUI.toast(ToolUI.t('toast.copy_failed'), { type: 'error' });
+    }
+});
+document.addEventListener('DOMContentLoaded', renderWebSetup);
+
+// ---------- Icon set presets ----------
+const PLATFORM_PRESETS = { min: [], full: ['android', 'ios', 'web'] };
+
+function applyPlatformPreset(name) {
+    const on = PLATFORM_PRESETS[name];
+    PLATFORM_SETS.forEach(key => {
+        const box = document.getElementById('platform-' + key);
+        box.checked = on.includes(key);
+        box.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+}
+
+function updatePlatformPresets() {
+    const chosen = selectedPlatformSets().slice().sort().join(',');
+    document.querySelectorAll('#platformPresets button[data-preset]').forEach(btn => {
+        const match = PLATFORM_PRESETS[btn.dataset.preset].slice().sort().join(',') === chosen;
+        btn.setAttribute('aria-pressed', match);
+        btn.className = 'px-2.5 py-1 text-xs font-semibold rounded transition ' + (match ? 'ag-bg-primary shadow-sm' : 'text-slate-600 hover:text-slate-900');
+    });
+    document.querySelectorAll('[data-count]').forEach(el => { el.textContent = '+' + ZIP_PLATFORM_FILES[el.dataset.count]; });
+}
+
+document.getElementById('platformPresets').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-preset]');
+    if (btn) applyPlatformPreset(btn.dataset.preset);
+});
+// PLATFORM_SETS lives in a later file, so wire these up once everything has loaded
+document.addEventListener('DOMContentLoaded', () => {
+    PLATFORM_SETS.forEach(key => document.getElementById('platform-' + key).addEventListener('change', updatePlatformPresets));
+    updatePlatformPresets();
+});
+
 // Files in the ZIP: the base set plus each extra icon set that is ticked
-const ZIP_BASE_FILES = 21;
+const ZIP_BASE_FILES = 22;
 const ZIP_PLATFORM_FILES = { android: 19, ios: 16, web: 15 };
 let zipBusy = false;
 let zipPercent = 0;
@@ -934,19 +1017,9 @@ async function buildZip() {
     // App Store, Apple Touch and Android Chrome icons are opaque, so they get the app background
     images.file("appstore-1024x1024.png", await resizeCanvasToBlob(iconCanvas, APPSTORE_SIZE, APPSTORE_SIZE, true));
 
-    // site.webmanifest
-    const manifestContent = {
-        "name": appName,
-        "short_name": appShortName,
-        "icons": [
-            { "src": "/images/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
-            { "src": "/images/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
-        ],
-        "theme_color": "#ffffff",
-        "background_color": "#ffffff",
-        "display": "standalone"
-    };
-    zip.file("site.webmanifest", JSON.stringify(manifestContent, null, 2));
+    // site.webmanifest and a paste-ready <head> snippet
+    zip.file("site.webmanifest", JSON.stringify(buildManifest(appName, appShortName), null, 2));
+    zip.file("README-head-snippet.txt", '<!-- Paste inside <head> -->\n' + buildHeadSnippet() + '\n');
 
     // css/theme-variables.css (from the Theme Variable Picker)
     zip.file("css/theme-variables.css", buildThemeCSS());

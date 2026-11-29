@@ -1,7 +1,7 @@
 # Plan 01 — Tối ưu UI/UX Brand Assets Generator
 
 - **Ngày tạo:** 2026-11-29
-- **Trạng thái:** Nhóm A và B đã triển khai (kiểm thử bằng `tests/`); các nhóm C-E chưa làm
+- **Trạng thái:** Nhóm A, B và C đã triển khai (kiểm thử bằng `tests/`); các nhóm D-E chưa làm
 - **Phạm vi:** `index.html`, `css/style.css`, `src/*.js` (build lại `processor*.js` bằng `npm run build`)
 
 ## 1. Mục tiêu
@@ -137,11 +137,15 @@ Ký hiệu: **Tác động** (Cao/TB/Thấp) · **Công sức** (S ≤ ½ ngày,
 
 ### Nhóm C — Đầu ra có giá trị thêm
 
-**C1. Khối "Dán vào `<head>`" và manifest hiển thị thật** — TB · S
+> **Đã triển khai.** Ghi chú khác với đề xuất ban đầu:
+> - C1: khối "Thiết lập web" (trong Chi tiết kỹ thuật) hiển thị `site.webmanifest` và đoạn `<head>` thật, cập nhật theo tên app và màu Primary/Background, có nút Sao chép. ZIP có thêm `README-head-snippet.txt`. `theme_color` và `background_color` trong manifest nay lấy từ theme (trước đây cố định `#ffffff`).
+> - C2: mỗi bộ icon hiện số tệp (+19 / +16 / +15), thêm mẫu "Tối thiểu" (chỉ favicon, Apple Touch, manifest) và "Đầy đủ". Chỉ hiển thị số tệp, không ước lượng dung lượng (chỉ biết sau khi tạo ZIP).
+
+**C1. Khối "Dán vào `<head>`" và manifest hiển thị thật** — ✅ Đã xong — TB · S
 - Thay khối "5. Web Manifest File" (đang là chuỗi giả) bằng bản xem trước JSON thật và đoạn `<link>`/`<meta>` có nút Copy.
 - Đưa cùng nội dung vào ZIP (`README-head-snippet.txt`) nếu chưa có.
 
-**C2. Tùy chọn xuất theo nền tảng với ước tính dung lượng** — Thấp-TB · S
+**C2. Tùy chọn xuất theo nền tảng với ước tính dung lượng** — ✅ Đã xong — Thấp-TB · S
 - Hiện tại 3 checkbox Android/iOS/Web; thêm mô tả số tệp mỗi mục và preset "Tối thiểu cho web" (favicon + apple-touch + manifest) / "Đầy đủ".
 
 ### Nhóm D — Tùy chọn / làm sau

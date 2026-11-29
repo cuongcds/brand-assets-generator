@@ -18,9 +18,9 @@ with open_page() as pg:
 
     pg.reload(); pg.wait_for_function("typeof ToolUI !== 'undefined' && typeof Cropper !== 'undefined'"); pg.wait_for_timeout(500)
     check(pg.input_value("#appName") == "Pixel Studio" and pg.input_value("#appShortName") == "Pixel", "names restored")
-    check(pg.text_content("#manifest_name") == "Pixel Studio", "manifest preview follows restored name")
+    check("Pixel Studio" in pg.text_content("#manifestJson"), "manifest preview follows restored name")
     check(not pg.is_checked("#platform-ios") and pg.is_checked("#platform-android") and pg.is_checked("#platform-web"), "platform ticks restored")
-    check(pg.evaluate("zipFileCount()") == 21 + 19 + 15, "file count reflects restored ticks")
+    check(pg.evaluate("zipFileCount()") == 22 + 19 + 15, "file count reflects restored ticks")
     check(hexes(pg)["primary"] == "#2563eb" and pg.input_value("#tp-hex-primary") == "#2563eb", "theme restored")
     check(pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim()") == "#2563eb", "theme applied to the page")
     check(pg.evaluate("iconBg") == "#123456" and pg.input_value("#iconBg") == "#123456", "app background restored")

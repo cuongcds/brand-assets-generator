@@ -77,6 +77,7 @@ function setThemeValue(key, hex, fromHexInput) {
     if (text && !fromHexInput) text.value = hex;
     if (key === 'primary') updateSwatchSelection();
     renderContrast();
+    if (key === 'primary' || key === 'bg') renderWebSetup();
 }
 
 function updateSwatchSelection() {
