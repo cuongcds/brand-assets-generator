@@ -1,8 +1,8 @@
 # Plan 01 — Tối ưu UI/UX Brand Assets Generator
-Ngày tạo: 2026-11-29 · Trạng thái: Đang thực hiện · Tổng quan: `00-overview.md`
+Ngày tạo: 2026-11-29 · Trạng thái: Hoàn thành · Tổng quan: `00-overview.md`
 
 - **Phạm vi:** `index.html`, `css/style.css`, `src/*.js` (build lại `processor*.js` bằng `npm run build`)
-- **Tiến độ:** 11/19 mục — nhóm A, B, C đã triển khai và kiểm thử bằng `tests/` (Playwright); nhóm D, E chưa làm.
+- **Tiến độ:** 17/19 mục đã triển khai và kiểm thử bằng `tests/` (Playwright). D3 và E5 **không làm theo quyết định của chủ dự án (2026-11-29)**. Phiên bản phát hành: v1.1.2.
 
 ## Tiến độ
 
@@ -17,14 +17,14 @@ Ngày tạo: 2026-11-29 · Trạng thái: Đang thực hiện · Tổng quan: `0
 - [x] B4 Lưu cài đặt + cảnh báo khi rời trang
 - [x] C1 Snippet `<head>` + manifest thật
 - [x] C2 Số tệp theo bộ icon + mẫu Tối thiểu/Đầy đủ
-- [ ] D1 Chọn màu bằng ghim kéo trên logo
-- [ ] D2 Nguồn text/emoji
-- [ ] D3 Lớp foreground/background + icon đơn sắc Android
-- [ ] E1 Dọn chuỗi i18n còn cứng
-- [ ] E2 Bàn phím và ARIA
-- [ ] E3 Vùng chạm và mobile
-- [ ] E4 Câu riêng tư ở bước upload
-- [ ] E5 Header và feedback nhất quán
+- [x] D1 Chọn màu bằng ghim kéo trên logo
+- [x] D2 Nguồn text/emoji
+- [ ] D3 Lớp foreground/background + icon đơn sắc Android — không làm (quyết định 2026-11-29)
+- [x] E1 Dọn chuỗi i18n còn cứng
+- [x] E2 Bàn phím và ARIA
+- [x] E3 Vùng chạm và mobile
+- [x] E4 Câu riêng tư ở bước upload
+- [ ] E5 Header và feedback nhất quán — không làm (quyết định 2026-11-29)
 
 ## 1. Mục tiêu
 
@@ -49,13 +49,13 @@ Vấn đề UX quan sát được:
 | P3 | Preview chỉ là các ô ảnh rời rạc; không thấy icon trong ngữ cảnh thật. | `index.html:266-357` | Cao | ✅ A2 |
 | P4 | Bố cục dồn lên "bước 1-2-3-4" nhưng không có thanh tiến độ; Crop và Theme ẩn/hiện bất ngờ; preview ở cột phải nằm xa vùng đang chỉnh khi cuộn. | `cropCard` mặc định `hidden`; cột phải không sticky | Trung bình | ✅ B1, B2 |
 | P5 | Nút Tải ZIP lặp 2 lần trong cùng thẻ; trạng thái `disabled` không giải thích lý do. | `index.html:260, 383` | Trung bình | ✅ B3 |
-| P6 | Chuỗi cứng tiếng Anh, lệch i18n: "5. Web Manifest File", "Transparent / White / White BG", nhãn tab "Logo/App Icon/Favicon", placeholder SVG trong preview. | `index.html:272, 362, 157-163` | Trung bình | ◐ C1 bỏ thẻ manifest giả; còn E1 |
+| P6 | Chuỗi cứng tiếng Anh, lệch i18n: "5. Web Manifest File", "Transparent / White / White BG", nhãn tab "Logo/App Icon/Favicon", placeholder SVG trong preview. | `index.html:272, 362, 157-163` | Trung bình | ✅ C1, E1 |
 | P7 | Theme picker: không có chỉ báo tương phản (WCAG), chưa xem được light/dark; chỉ xem thử qua modal riêng. | Không có `contrast` ngoài tên style | Trung bình | ✅ A5 |
-| P8 | Nút/vùng chạm nhỏ (`py-1.5`, `px-2.5`) → dưới 44px chạm trên mobile. (Cỡ chữ giữ nguyên, không đổi.) | nhiều chỗ trong `index.html` | Trung bình | ⬜ E3 |
-| P9 | Truy cập bàn phím/ARIA: tab Logo/Icon/Favicon là `button` thường, không `role="tablist"`; nhiều `onclick` inline; input thiếu `label for`; không skip-link. | `index.html:156-164`, `117-122` | Trung bình | ⬜ E2 |
+| P8 | Nút/vùng chạm nhỏ (`py-1.5`, `px-2.5`) → dưới 44px chạm trên mobile. (Cỡ chữ giữ nguyên, không đổi.) | nhiều chỗ trong `index.html` | Trung bình | ✅ E3 |
+| P9 | Truy cập bàn phím/ARIA: tab Logo/Icon/Favicon là `button` thường, không `role="tablist"`; nhiều `onclick` inline; input thiếu `label for`; không skip-link. | `index.html:156-164`, `117-122` | Trung bình | ✅ E2 |
 | P10 | Mất công sức khi tải lại trang (tên app, ảnh, crop, theme không lưu). | Chỉ lưu ngôn ngữ trong `localStorage` | Thấp-TB | ◐ B4 lưu cài đặt, chưa lưu ảnh |
-| P11 | Thông điệp riêng tư "không tải lên server" chỉ nằm trong README/hướng dẫn, không xuất hiện ở bước upload. | `s1.*` không có | Thấp (rẻ, giá trị tin cậy cao) | ⬜ E4 |
-| P12 | Header dùng màu primary đặc + badge "Web Utility Tool" ít thông tin; tab Crop và nút "Áp dụng vùng cắt" tách xa nhau; thiếu empty state hướng dẫn cho cột Preview. | `index.html:79-100` | Thấp | ◐ B2 xong; còn E5 |
+| P11 | Thông điệp riêng tư "không tải lên server" chỉ nằm trong README/hướng dẫn, không xuất hiện ở bước upload. | `s1.*` không có | Thấp (rẻ, giá trị tin cậy cao) | ✅ E4 |
+| P12 | Header dùng màu primary đặc + badge "Web Utility Tool" ít thông tin; tab Crop và nút "Áp dụng vùng cắt" tách xa nhau; thiếu empty state hướng dẫn cho cột Preview. | `index.html:79-100` | Thấp | ◐ B2 xong; E5 không làm |
 
 ## 3. Nghiên cứu tham chiếu
 
@@ -183,7 +183,11 @@ Mỗi mục dưới đây trả lời 4 câu: **hiện tại ra sao**, **làm xo
 
 ### Nhóm D — Tính năng mới (tùy chọn, làm sau)
 
-**D1. Chọn màu theme bằng cách ghim trực tiếp lên logo** — TB · L · ⬜ chưa làm
+> **Đã triển khai D1 và D2; D3 không làm.** Ghi chú:
+> - D1: ghim kéo được bằng chuột, cảm ứng và phím mũi tên (4px, Shift 1px); ghim tự về đúng vùng màu khi màu đổi ở nơi khác (màu không có trong logo hiện ghim nét đứt); khóa giữ màu qua Đặt lại, gợi ý tự động và nút Sửa, và được lưu cùng cài đặt.
+> - D2: tab "Chữ / Emoji" ở bước 1 với xem trước tức thì; kết quả 1024×1024 đi qua đúng luồng cũ. Logo sinh ra tự tắt "Remove all white areas" (nếu không, chữ trắng trên nền màu sẽ bị xóa). Emoji do hệ điều hành vẽ nên khác nhau giữa các máy.
+
+**D1. Chọn màu theme bằng cách ghim trực tiếp lên logo** — TB · L · ✅ Đã xong
 - **Hiện tại:** khi áp dụng vùng cắt Logo, tool tự lấy 8 màu từ logo và hiện thành các ô màu; bấm một ô để đặt làm Primary. Secondary và Accent do tool tự chọn, người dùng chỉ sửa được bằng ô màu hoặc gõ mã hex.
 - **Làm xong thì thấy:** trong thẻ Theme có một ảnh logo nhỏ với 3 chấm ghim (Primary, Secondary, Accent). Kéo chấm tới điểm nào trên logo thì lấy đúng màu tại điểm đó. Mỗi màu có nút khóa: màu đã khóa không bị ghi đè khi bấm "Đổi phong cách" hoặc "Đặt lại". Bấm vào mã hex để sao chép.
 - **Làm:** ảnh logo thu nhỏ + 3 ghim kéo được (chuột, cảm ứng và phím mũi tên); lấy màu theo pixel; nút khóa cho từng màu; sao chép hex bằng một cú bấm.
@@ -191,7 +195,7 @@ Mỗi mục dưới đây trả lời 4 câu: **hiện tại ra sao**, **làm xo
 - **Xong khi:** kéo ghim thì màu và các cặp tương phản cập nhật ngay; màu đã khóa còn nguyên sau "Đổi phong cách" và "Đặt lại"; dùng được bằng bàn phím; có test tự động.
 - **Giá trị:** giúp người dùng khó tính chọn đúng màu thương hiệu thay vì chấp nhận gợi ý.
 
-**D2. Tạo logo từ chữ hoặc emoji khi chưa có ảnh** — Thấp-TB · M · ⬜ chưa làm
+**D2. Tạo logo từ chữ hoặc emoji khi chưa có ảnh** — Thấp-TB · M · ✅ Đã xong
 - **Hiện tại:** muốn dùng tool phải có sẵn một file ảnh (hoặc bấm "Dùng ảnh mẫu" để thử).
 - **Làm xong thì thấy:** ở bước 1 có thêm tab "Chữ / Emoji" cạnh vùng thả ảnh. Gõ 1–3 chữ cái hoặc chọn một emoji, chọn màu chữ, màu nền và hình nền (vuông, bo góc, tròn). Tool vẽ ra một ảnh rồi đi tiếp **đúng luồng cũ** (cắt, theme, tải ZIP), nên phần phía sau không phải sửa.
 - **Làm:** một ô nhập chữ, chọn từ vài font hệ thống an toàn, chọn màu và hình nền; xem trước tức thì; kết quả được nạp như một ảnh tải lên.
@@ -200,7 +204,7 @@ Mỗi mục dưới đây trả lời 4 câu: **hiện tại ra sao**, **làm xo
 - **Xong khi:** từ lúc gõ chữ đến lúc tải ZIP không cần tệp ảnh nào; ảnh sinh ra qua đủ các bước kiểm tra ảnh nguồn; có test tự động.
 - **Giá trị:** mở rộng người dùng sang người chưa có logo (dự án nháp, thử nghiệm). **Cần bạn quyết định có làm không** (mục 9, câu 2).
 
-**D3. Lớp foreground/background tách riêng và icon đơn sắc Android 13** — Thấp · L · ⬜ chưa làm
+**D3. Lớp foreground/background tách riêng và icon đơn sắc Android 13** — Thấp · L · ⛔ Không làm (quyết định 2026-11-29)
 - **Hiện tại:** icon adaptive của Android được tạo từ chính một ảnh: ảnh được thu còn 66% làm lớp trước, lớp nền là một màu phẳng (màu "Nền ứng dụng"). Chưa có lớp riêng và chưa có icon đơn sắc.
 - **Làm xong thì thấy:** ở tab App Icon, người dùng có thể nạp riêng lớp trước (logo trong suốt) và lớp nền (màu hoặc ảnh), xem thử với các hình mask Android; có thêm xem thử icon đơn sắc (kiểu "themed icon" của Android 13) và file `ic_launcher_monochrome` trong ZIP.
 - **Làm:** hai ô nạp lớp trước/lớp nền; xem thử lớp trước đè lên lớp nền qua mask; sinh lớp đơn sắc; thêm vào bộ icon Android trong ZIP.
@@ -210,28 +214,30 @@ Mỗi mục dưới đây trả lời 4 câu: **hiện tại ra sao**, **làm xo
 
 ### Nhóm E — Nền tảng giao diện (nên làm)
 
-**E1. Dọn các chuỗi tiếng Anh còn cứng, không dịch được** — TB · S · ⬜ chưa làm
+> **Đã triển khai E1–E4; E5 không làm.** Ghi chú: E2 gồm skip link, tab có phím mũi tên, khung cắt điều khiển bằng bàn phím, vùng thả ảnh thao tác được bằng Enter/Space. E3 chỉ đổi kích thước và khoảng cách (≥ 44px / 8px) trên màn nhỏ, có test kiểm cỡ chữ không đổi. Chưa đo bằng Lighthouse nên tiêu chí "Accessibility ≥ 95" chưa được xác nhận; hiện chỉ có test tự viết.
+
+**E1. Dọn các chuỗi tiếng Anh còn cứng, không dịch được** — TB · S · ✅ Đã xong
 - **Hiện tại:** khi chuyển sang tiếng Việt, một số chữ vẫn là tiếng Anh vì được viết thẳng trong HTML: "Transparent / White / White BG" (2 chỗ ở Chi tiết kỹ thuật), "4. Grayscale", "Logo + Icon", tên 3 tab "Logo / App Icon / Favicon" và vài tiêu đề phần xem trước từng file.
 - **Làm xong thì thấy:** mở `?lang=vi` thì không còn chữ tiếng Anh lẫn trong giao diện (trừ tên riêng và thuật ngữ nên giữ như "Favicon", "App Icon", tên file).
 - **Làm:** đưa các chuỗi trên vào `src/i18n.js` cả EN và VI; quét toàn trang bằng test để phát hiện chuỗi sót.
 - **Không làm:** không đổi nội dung câu chữ, không dịch tên file hay mã CSS.
 - **Xong khi:** test quét `?lang=vi` không tìm thấy chuỗi tiếng Anh nào ngoài danh sách ngoại lệ đã định.
 
-**E2. Dùng được bằng bàn phím và trình đọc màn hình** — Cao · M · ⬜ chưa làm
+**E2. Dùng được bằng bàn phím và trình đọc màn hình** — Cao · M · ✅ Đã xong
 - **Hiện tại:** 19 nút dùng `onclick` viết thẳng trong HTML; 3 tab Logo / App Icon / Favicon là nút thường, trình đọc màn hình không biết đây là một nhóm tab; ô "App Name" và "Short Name" có nhãn nhưng chưa gắn `for` vào ô nhập; chưa có liên kết "Bỏ qua tới nội dung"; khung cắt ảnh chỉ thao tác được bằng chuột.
 - **Làm xong thì thấy:** dùng phím Tab đi hết trang theo thứ tự hợp lý, thấy rõ ô đang chọn; 3 tab chuyển bằng phím mũi tên; trong khung cắt, mũi tên di chuyển vùng cắt, `+` `-` phóng to thu nhỏ, `R` xoay; trình đọc màn hình đọc đúng tên từng nút và ô nhập.
 - **Làm:** `role="tablist"/"tab"/"tabpanel"` + `aria-selected` cho 3 tab; gắn `for`/`aria-label` cho mọi ô nhập; thêm liên kết bỏ qua tới nội dung; phím tắt cho khung cắt kèm gợi ý trong tooltip; chuyển `onclick` sang `addEventListener` **chỉ ở những chỗ phải sửa** (không viết lại cả file).
 - **Không làm:** không đổi giao diện nhìn thấy được, không đổi cỡ chữ.
 - **Xong khi:** thao tác trọn luồng (tải ảnh mẫu, cắt, tải ZIP) chỉ bằng bàn phím; kiểm tra Lighthouse Accessibility đạt từ 95; có test tự động cho tab và phím tắt.
 
-**E3. Nút dễ bấm hơn trên điện thoại** — TB · M · ⬜ chưa làm
+**E3. Nút dễ bấm hơn trên điện thoại** — TB · M · ✅ Đã xong
 - **Hiện tại:** nhiều nút nhỏ (cao khoảng 26–32px), trên màn hình cảm ứng dễ bấm nhầm; khung cắt chưa hỗ trợ chụm hai ngón để phóng to.
 - **Làm xong thì thấy:** ở màn hình rộng dưới 640px, các nút thao tác (tab, tỉ lệ, mask, đặt lại, xem thử, sao chép) cao tối thiểu 44px, cách nhau ít nhất 8px; chụm hai ngón để phóng to trong khung cắt. Trên máy tính để bàn **không đổi gì**.
 - **Làm:** tăng chiều cao và khoảng cách bằng padding, chỉ áp dụng qua media query cho màn hình nhỏ; bật pinch-zoom cho khung cắt; kiểm tra ở 375 / 768 / 1024 / 1440px.
 - **Không làm:** **không đổi cỡ chữ** ở bất kỳ phần tử nào (kể cả chữ nhỏ hiện có), không đổi bố cục máy tính.
 - **Xong khi:** mọi nút bấm được đo cao ít nhất 44px ở 375px; không cuộn ngang ở cả 4 độ rộng; có test tự động đo kích thước.
 
-**E4. Câu cam kết riêng tư ngay bước tải ảnh** — Thấp · S · ⬜ chưa làm (làm ngay được, rất nhanh)
+**E4. Câu cam kết riêng tư ngay bước tải ảnh** — Thấp · S · ✅ Đã xong (làm ngay được, rất nhanh)
 - **Hiện tại:** việc ảnh "xử lý trong trình duyệt, không gửi lên máy chủ" chỉ nằm trong README và trang hướng dẫn, người dùng đang tải ảnh không thấy.
 - **Làm xong thì thấy:** một dòng chữ nhỏ có biểu tượng khóa dưới vùng thả ảnh: "Ảnh được xử lý ngay trong trình duyệt, không tải lên máy chủ."
 - **Làm:** thêm đúng một dòng (EN và VI), dùng cỡ chữ đã có.
@@ -239,7 +245,7 @@ Mỗi mục dưới đây trả lời 4 câu: **hiện tại ra sao**, **làm xo
 - **Xong khi:** dòng chữ hiện ở cả hai ngôn ngữ và biến mất cùng vùng thả ảnh sau khi tải ảnh.
 - **Giá trị:** tăng độ tin cậy với chi phí gần như bằng không.
 
-**E5. Header gọn hơn và phản hồi nhất quán khi tool đang bận** — Thấp · S · ⬜ chưa làm
+**E5. Header gọn hơn và phản hồi nhất quán khi tool đang bận** — Thấp · S · ⛔ Không làm (quyết định 2026-11-29)
 - **Hiện tại:** header có nhãn "Web Utility Tool" ít thông tin. Thao tác nặng như xóa nền trắng của ảnh lớn hoặc trích màu từ logo chạy mà không có dấu hiệu gì, người dùng có thể tưởng tool bị treo. (Tạo ZIP đã có tiến độ từ mục B3.)
 - **Làm xong thì thấy:** nhãn đổi thành thông tin có ích, ví dụ "Chạy trong trình duyệt · Miễn phí"; khi xóa nền hoặc trích màu thì có biểu tượng đang xử lý và thông báo khi xong, cùng kiểu với phần tạo ZIP.
 - **Làm:** đổi nhãn header (EN và VI); thêm trạng thái đang xử lý cho xóa nền và trích màu; dùng chung cách báo như toast hiện có.
@@ -256,11 +262,11 @@ Mỗi mục dưới đây trả lời 4 câu: **hiện tại ra sao**, **làm xo
 
 | Giai đoạn | Nội dung | Lý do | Trạng thái |
 |---|---|---|---|
-| 1 — Quick wins (≈ 1-2 ngày) | E4, E1, A3, B3, C1 | Công sức nhỏ, hiệu quả ngay, ít rủi ro | ◐ A3 ✅ B3 ✅ C1 ✅ · E4 ⬜ E1 ⬜ |
-| 2 — Chất lượng kết quả (≈ 3-5 ngày) | A1, A2, A4, E2 | Giảm lỗi sau khi tải; truy cập | ◐ A1 ✅ A2 ✅ A4 ✅ · E2 ⬜ |
-| 3 — Luồng và bố cục (≈ 3-4 ngày) | B1, B2, B4, E3, E5 | Cần hoàn thiện sau khi có preview mới | ◐ B1 ✅ B2 ✅ B4 ✅ · E3 ⬜ E5 ⬜ |
+| 1 — Quick wins (≈ 1-2 ngày) | E4, E1, A3, B3, C1 | Công sức nhỏ, hiệu quả ngay, ít rủi ro | ✅ E4 ✅ E1 ✅ A3 ✅ B3 ✅ C1 ✅ |
+| 2 — Chất lượng kết quả (≈ 3-5 ngày) | A1, A2, A4, E2 | Giảm lỗi sau khi tải; truy cập | ✅ A1 ✅ A2 ✅ A4 ✅ E2 ✅ |
+| 3 — Luồng và bố cục (≈ 3-4 ngày) | B1, B2, B4, E3, E5 | Cần hoàn thiện sau khi có preview mới | ◐ B1 ✅ B2 ✅ B4 ✅ E3 ✅ · E5 không làm |
 | 4 — Theme nâng cao | A5, C2 | Phụ thuộc layout mới | ✅ A5 ✅ C2 ✅ |
-| 5 — Tùy chọn | D1, D2, D3 | Chỉ làm nếu có nhu cầu thực tế | ⬜ chưa làm |
+| 5 — Tùy chọn | D1, D2, D3 | Chỉ làm nếu có nhu cầu thực tế | ◐ D1 ✅ D2 ✅ · D3 không làm |
 
 Mỗi giai đoạn: cập nhật `src/*.js`, `npm run build`, kiểm tra `?lang=vi`, cập nhật ảnh chụp trong `guide/` nếu giao diện đổi (ảnh trong `guide/images/` sẽ cũ sau giai đoạn 2-3), ghi `RELEASE_NOTES.md`.
 
@@ -281,7 +287,7 @@ Mỗi giai đoạn: cập nhật `src/*.js`, `npm run build`, kiểm tra `?lang=
 
 ## 9. Câu hỏi cần chốt trước khi làm
 
-> Câu 1 đã chốt tạm: giữ 2 cột + sticky (B1). Câu 3 đang áp dụng mặc định "không lưu ảnh" (B4). Câu 2 chưa quyết định (D2, D3 chưa làm).
+> Câu 1 đã chốt tạm: giữ 2 cột + sticky (B1). Câu 2 đã quyết định: làm D2, không làm D3. Câu 3 đang áp dụng mặc định "không lưu ảnh" (B4), chưa có xác nhận.
 
 1. Có muốn giữ bố cục 2 cột hiện tại (thêm sticky) hay chuyển hẳn sang kiểu "controls trái + preview lớn" như Icon Kitchen?
 2. Có đưa nguồn text/emoji (D2) và lớp foreground/background (D3) vào phạm vi không, hay để backlog?

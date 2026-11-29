@@ -2,11 +2,11 @@
 
 | # | Ngày tạo | File | Trạng thái | Ngày hoàn thành | Ghi chú |
 |---|---|---|---|---|---|
-| 01 | 2026-11-29 | [`01-ui-ux-optimization.md`](01-ui-ux-optimization.md) | Đang thực hiện | — | 11/19 · A–C xong, D–E chưa · xem [N1](#n1) |
+| 01 | 2026-11-29 | [`01-ui-ux-optimization.md`](01-ui-ux-optimization.md) | Hoàn thành | 2026-11-29 | 17/19 · D3, E5 không làm · xem [N1](#n1) |
 
 Cập nhật lần cuối: 2026-11-29
 
 ## Chi tiết ghi chú
 
-### N1 — 01-ui-ux-optimization: quyết định còn mở {#n1}
-Mục 9 của plan còn hai điểm cần bạn xác nhận: (1) có lưu ảnh nguồn bằng IndexedDB cho B4 không (hiện mặc định không lưu); (2) có đưa D2 (nguồn text/emoji) và D3 (lớp foreground/background) vào phạm vi không. Bố cục 2 cột + sticky đã áp dụng theo giả định ở câu 1.
+### N1 — 01-ui-ux-optimization: phạm vi đã chốt và điểm còn mở {#n1}
+Chủ dự án đã quyết định bỏ D3 (lớp foreground/background, icon đơn sắc Android) và E5 (header, trạng thái đang xử lý), nên hai mục này vẫn để trống trong checklist của plan. Còn một điểm chưa có xác nhận: lưu ảnh nguồn bằng IndexedDB cho B4 (hiện mặc định không lưu). Cần xác nhận: coi plan là hoàn thành với phạm vi này, hay giữ D3/E5 lại backlog.

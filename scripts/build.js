@@ -10,7 +10,7 @@ const SRC_DIR = path.join(ROOT, 'src');
 const OUT_DIR = path.join(__dirname, '..');
 
 // Order matters: later files rely on globals declared by earlier ones at load time
-const SOURCES = ['i18n.js', 'main.js', 'platform-icons.js', 'theme-picker.js', 'preview-export.js', 'brand-pages.js', 'session.js'];
+const SOURCES = ['i18n.js', 'main.js', 'platform-icons.js', 'theme-picker.js', 'preview-export.js', 'brand-pages.js', 'text-logo.js', 'session.js'];
 
 // The header badge shows the version from package.json, so a release only needs `npm version` and a build
 function syncVersionBadge() {

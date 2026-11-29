@@ -49,7 +49,7 @@ End-to-end checks (Playwright, Python) live in `tests/`:
 
 ```bash
 python -m http.server 8765      # in the repo root
-python tests/a1_mask.py         # also a2..a6_*, b1_stepper, b2_empty_state, b3_download, b4_session, b5_preview_button, c_web_setup, d1_pins, e1..e4, f_version
+python tests/a1_mask.py         # also a2..a6_*, b1_stepper, b2_empty_state, b3_download, b4_session, b5_preview_button, c_web_setup, d1_pins, d2_text_logo, e1..e4, f_version
 python tests/run_all.py         # run everything
 ```
 

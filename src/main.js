@@ -4,6 +4,7 @@ let cropperImageURL = null; // source currently loaded in the cropper
 let currentMode = 'logo'; // 'logo', 'icon', 'favicon'
 
 let sourceImage = null;
+let sourceGenerated = false; // true for the text / emoji logo: it has its own background, nothing to remove
 let sourceHasAlpha = false; // set while the uploaded image is processed
 // White-area removal per crop mode: 'all' (every white area) | 'outer' (only white touching the border)
 const bgRemoval = { logo: 'all', icon: 'all', favicon: 'all' };
@@ -162,7 +163,7 @@ document.getElementById('sampleBtn').addEventListener('click', async () => {
     }
 });
 
-function handleFileSelect(file) {
+function handleFileSelect(file, opts = {}) {
     if (!file.type.startsWith('image/')) {
         ToolUI.alert(ToolUI.t('err.invalid_image'), { type: 'error' });
         return;
@@ -172,6 +173,7 @@ function handleFileSelect(file) {
         const img = new Image();
         img.onload = () => {
             sourceImage = img;
+            sourceGenerated = !!opts.generated;
             updateStepper();
             loadSourceIntoCropper();
             const isSvg = file.type === 'image/svg+xml';
@@ -227,7 +229,7 @@ function prepareSourceImage(img, removal) {
 
     const imageData = ctx.getImageData(0, 0, w, h);
     sourceHasAlpha = hasTransparency(imageData);
-    if (!sourceHasAlpha) {
+    if (!sourceHasAlpha && !sourceGenerated) {
         removeWhiteBackground(imageData, removal);
         ctx.putImageData(imageData, 0, 0);
     }
@@ -402,6 +404,7 @@ function switchCropMode(mode, discardCurrent = false) {
 
     // Each tab crops its own version of the source (white-area removal differs per tab)
     removeAllWhiteInput.checked = bgRemoval[mode] === 'all';
+    removeAllWhiteInput.disabled = sourceGenerated;
     if (sourceImage) {
         const url = processedUrlFor(mode);
         if (url !== cropperImageURL) {

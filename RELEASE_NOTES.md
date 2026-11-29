@@ -9,6 +9,7 @@ A usability and accessibility release. The version shown in the header now comes
 - **Previews in context**: website header, browser tab, iOS home screen, Android launcher and PWA splash.
 - **Source image check** (size, ratio, transparency) with warnings before cropping.
 - **WCAG contrast badges** with one-click fixes, a dark variant of the website preview and a **Preview website** button.
+- **Text / Emoji logo**: no image needed. Type letters or pick an emoji, choose font, colors and shape, then continue as usual.
 - **Color pins**: drag pins over the logo to pick exact Primary, Secondary and Accent colors, lock a color to keep it, click a hex to copy it.
 - **Web setup**: copyable `<head>` snippet and `site.webmanifest` that match the ZIP, plus `README-head-snippet.txt` in the archive.
 - **Icon set presets** (Minimal / Full) with file counts, a single download button with progress, and a progress stepper.

@@ -2,7 +2,7 @@ from _helper import *
 
 CONTROLS = r"""() => {
   const out = [];
-  const sel = 'button, [role=tab], summary, a[href], input:not([type=hidden]):not([type=file]), label:has(> input[type=checkbox])';
+  const sel = 'button, [role=tab], summary, a[href], select, input:not([type=hidden]):not([type=file]), label:has(> input[type=checkbox])';
   document.querySelectorAll(sel).forEach(el => {
     if (el.closest('#themePreviewModal, .ot-toast-host, .ot-overlay, .sr-only')) return;
     if (el.matches('input[type=checkbox]') && el.closest('label')) return;   // the label is the target

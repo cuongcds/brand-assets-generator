@@ -24,7 +24,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible, [role="tab"]:focus
 @media (max-width: 639px), (pointer: coarse) {
     button, [role="tab"], summary { min-height: 44px; }
     button { min-width: 44px; }
-    input[type="text"], input[type="color"], input[type="range"] { min-height: 44px; }
+    input[type="text"], input[type="color"], input[type="range"], select { min-height: 44px; }
     input[type="color"] { min-width: 44px; }
     label:has(> input[type="checkbox"]) { min-height: 44px; display: inline-flex; align-items: center; }
     header a[href], body > footer a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
