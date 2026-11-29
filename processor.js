@@ -54,6 +54,10 @@ const MESSAGES = {
         'tab.icon': 'App Icon',
         'tab.favicon': 'Favicon',
         'lang.aria': 'Language',
+        'e2.skip': 'Skip to content',
+        'e2.tabs': 'Crop target',
+        'e2.crop_keys': 'Arrow keys move the crop area, + and - zoom, R rotates',
+        'e2.token_hex': '{token} (hex)',
         'e4.privacy': 'Images are processed in your browser and never uploaded.',
         'c1.title': 'Web setup',
         'c1.head': 'Paste into <head>',
@@ -261,6 +265,10 @@ const MESSAGES = {
         'tab.icon': 'App Icon',
         'tab.favicon': 'Favicon',
         'lang.aria': 'Ngôn ngữ',
+        'e2.skip': 'Bỏ qua tới nội dung',
+        'e2.tabs': 'Đối tượng cần cắt',
+        'e2.crop_keys': 'Phím mũi tên di chuyển vùng cắt, + và - phóng to thu nhỏ, R xoay',
+        'e2.token_hex': '{token} (hex)',
         'e4.privacy': 'Ảnh được xử lý ngay trong trình duyệt, không tải lên máy chủ.',
         'c1.title': 'Thiết lập web',
         'c1.head': 'Dán vào <head>',
@@ -775,6 +783,52 @@ function applyCropState(state) {
     cropper.setCropBoxData(state.cropBoxData);
 }
 
+// Crop tabs: click, arrow keys, Home/End (roving tabindex, selection follows focus)
+const cropTabs = document.getElementById('cropTabs');
+cropTabs.addEventListener('click', (e) => {
+    const tab = e.target.closest('[role="tab"]');
+    if (tab) switchCropMode(tab.dataset.mode);
+});
+cropTabs.addEventListener('keydown', (e) => {
+    const tabs = Array.from(cropTabs.querySelectorAll('[role="tab"]'));
+    const i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    const next = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    tabs[next].focus();
+    switchCropMode(tabs[next].dataset.mode);
+});
+
+// Crop area keyboard control: arrows move the box (Shift = fine), +/- zoom, R rotates (Shift+R the other way)
+document.getElementById('cropPanel').addEventListener('keydown', (e) => {
+    if (!cropper || e.ctrlKey || e.metaKey || e.altKey) return;
+    const step = e.shiftKey ? 1 : 10;
+    const move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (move) {
+        e.preventDefault();
+        const b = cropper.getCropBoxData();
+        cropper.setCropBoxData({ left: b.left + move[0], top: b.top + move[1] });
+    } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        cropper.zoom(0.1);
+    } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        cropper.zoom(-0.1);
+    } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        cropper.rotate(e.shiftKey ? -90 : 90);
+    }
+});
+
+// The drop zone behaves like a button for keyboard users
+dropZone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        imageInput.click();
+    }
+});
+
 // Switch Cropper Mode
 function switchCropMode(mode, discardCurrent = false) {
     // Persist the outgoing mode's crop position/zoom/rotation before switching away
@@ -793,12 +847,16 @@ function switchCropMode(mode, discardCurrent = false) {
     };
 
     Object.keys(tabs).forEach(key => {
+        tabs[key].setAttribute('aria-selected', key === mode);
+        tabs[key].tabIndex = key === mode ? 0 : -1;
         if (key === mode) {
             tabs[key].className = "px-3 py-1.5 text-xs font-semibold rounded-md transition ag-bg-primary shadow-sm";
         } else {
             tabs[key].className = "px-3 py-1.5 text-xs font-semibold rounded-md transition text-slate-600 hover:text-slate-900";
         }
     });
+
+    document.getElementById('cropPanel').setAttribute('aria-labelledby', tabs[mode].id);
 
     // Destroy previous Cropper instance
     if (cropper) {
@@ -1721,6 +1779,17 @@ function swatchCheckColor(hex) {
     return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? '#111111' : '#ffffff';
 }
 
+// Accessible names for the colour pickers and hex fields (also refreshed when the language changes)
+function labelThemeInputs() {
+    THEME_TOKENS.forEach(t => {
+        const name = ToolUI.t('token.' + t.key);
+        const color = document.getElementById('tp-color-' + t.key);
+        const hex = document.getElementById('tp-hex-' + t.key);
+        if (color) color.setAttribute('aria-label', name);
+        if (hex) hex.setAttribute('aria-label', ToolUI.t('e2.token_hex', { token: name }));
+    });
+}
+
 function buildThemeRows() {
     const grid = document.getElementById('themeGrid');
     grid.innerHTML = '';
@@ -2252,6 +2321,8 @@ document.getElementById('themePreviewModal').addEventListener('click', e => {
 });
 
 buildThemeRows();
+labelThemeInputs();
+document.addEventListener('ag:lang', labelThemeInputs);
 initThemeValues();
 renderContrast();
 document.addEventListener('ag:lang', renderContrast);

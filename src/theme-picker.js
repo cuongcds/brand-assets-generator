@@ -95,6 +95,17 @@ function swatchCheckColor(hex) {
     return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? '#111111' : '#ffffff';
 }
 
+// Accessible names for the colour pickers and hex fields (also refreshed when the language changes)
+function labelThemeInputs() {
+    THEME_TOKENS.forEach(t => {
+        const name = ToolUI.t('token.' + t.key);
+        const color = document.getElementById('tp-color-' + t.key);
+        const hex = document.getElementById('tp-hex-' + t.key);
+        if (color) color.setAttribute('aria-label', name);
+        if (hex) hex.setAttribute('aria-label', ToolUI.t('e2.token_hex', { token: name }));
+    });
+}
+
 function buildThemeRows() {
     const grid = document.getElementById('themeGrid');
     grid.innerHTML = '';
@@ -626,6 +637,8 @@ document.getElementById('themePreviewModal').addEventListener('click', e => {
 });
 
 buildThemeRows();
+labelThemeInputs();
+document.addEventListener('ag:lang', labelThemeInputs);
 initThemeValues();
 renderContrast();
 document.addEventListener('ag:lang', renderContrast);
