@@ -949,6 +949,7 @@ function applyCurrentCrop() {
         imageSmoothingEnabled: true,
         imageSmoothingQuality: 'high'
     });
+    if (!croppedCanvas) return; // cropper not ready yet (just switched tab)
 
     if (currentMode === 'logo') {
         croppedData.logoCanvas = fitWithin(croppedCanvas, LOGO_MAX_SIZE);

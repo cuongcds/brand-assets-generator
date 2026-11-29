@@ -43,6 +43,13 @@ npm run build        # rebuilds processor.js and processor.min.js from src/
 
 Edit files under `src/`, rebuild, then open `index.html` in a browser (any static server works).
 
+End-to-end checks (Playwright, Python) live in `tests/`:
+
+```bash
+python -m http.server 8765      # in the repo root
+python tests/a1_mask.py         # also a2_context, a3_source, a4_background, a5_contrast
+```
+
 ## Deploy
 
 Hosted on Firebase Hosting (target `brand-assets-generator`):

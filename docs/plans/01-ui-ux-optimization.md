@@ -1,7 +1,7 @@
 # Plan 01 — Tối ưu UI/UX Brand Assets Generator
 
 - **Ngày tạo:** 2026-11-29
-- **Trạng thái:** Đề xuất (chưa triển khai, chưa có code)
+- **Trạng thái:** Nhóm A đã triển khai (A1-A5, kiểm thử bằng `tests/`); các nhóm B-E chưa làm
 - **Phạm vi:** `index.html`, `css/style.css`, `src/*.js` (build lại `processor*.js` bằng `npm run build`)
 
 ## 1. Mục tiêu
@@ -74,28 +74,34 @@ Ký hiệu: **Tác động** (Cao/TB/Thấp) · **Công sức** (S ≤ ½ ngày,
 
 ### Nhóm A — Giảm lỗi và tăng độ tin cậy kết quả (ưu tiên cao nhất)
 
-**A1. Overlay vùng an toàn + chọn mask cho tab App Icon** — Cao · M
+> **Đã triển khai.** Ghi chú khác với đề xuất ban đầu:
+> - A1: overlay vẽ đúng vùng canvas icon (crop + padding); 3 mask: iOS 22.37%, tròn, bo góc 30%. Không đổi file xuất.
+> - A4: padding đã có sẵn nên chỉ thêm màu nền; màu chỉ áp dụng cho file bắt buộc opaque (App Store, iOS, Apple Touch, Android tròn/Play Store, maskable). Apple Touch gốc trước đây trong suốt, nay opaque theo chuẩn iOS.
+> - A5: 7 cặp màu có badge AA/AAA/Fail kèm nút Sửa (chỉnh độ sáng, giữ hue); chế độ tối chỉ áp dụng cho popup xem thử, không đổi theme xuất.
+> - Kiểm thử: `python -m http.server 8765` rồi `python tests/a1_mask.py` ... `a5_contrast.py` (Playwright). Chưa deploy.
+
+**A1. Overlay vùng an toàn + chọn mask cho tab App Icon** — ✅ Đã xong — Cao · M
 - Lớp phủ bật/tắt trên cropper: vòng tròn an toàn 66% (Android adaptive) và đường viền squircle iOS.
 - Dải chọn hình mask xem thử (vuông, bo góc, tròn, squircle) dưới khung crop.
 - Giải quyết P1; dùng cùng hằng số 66% với `platform-icons.js` để UI và xuất khớp nhau.
 - Tiêu chí xong: bật overlay không đổi file xuất; phần ngoài vùng an toàn có làm mờ nhẹ; có `aria-pressed` cho nút bật/tắt.
 
-**A2. Preview theo ngữ cảnh thật (mockup)** — Cao · M
+**A2. Preview theo ngữ cảnh thật (mockup)** — ✅ Đã xong — Cao · M
 - Thay lưới ô rời bằng các mockup nhỏ cập nhật trực tiếp: tab trình duyệt (16/32), thanh địa chỉ/bookmark, home screen iOS (squircle), launcher Android (tròn/squircle), splash PWA.
 - Giữ các ô kỹ thuật (Transparent/White/Gray) trong phần "Chi tiết kỹ thuật" thu gọn.
 - Giải quyết P3.
 
-**A3. Kiểm tra ảnh nguồn ngay khi tải lên** — Cao · S
+**A3. Kiểm tra ảnh nguồn ngay khi tải lên** — ✅ Đã xong — Cao · S
 - Hiển thị thẻ trạng thái dưới dropzone: kích thước, tỉ lệ, có trong suốt hay không.
 - Cảnh báo: < 512px ("icon App Store 1024 sẽ bị mờ"), không vuông (gợi ý dùng crop 1:1), ảnh có trong suốt (cảnh báo icon iOS/App Store sẽ được đặt nền trắng).
 - Cảnh báo dạng inline có gợi ý khắc phục, không chặn người dùng.
 - Giải quyết P2.
 
-**A4. Màu nền và padding riêng cho icon xuất** — TB · S-M
+**A4. Màu nền và padding riêng cho icon xuất** — ✅ Đã xong — TB · S-M
 - Thêm chọn màu nền (mặc định trong suốt/trắng như hiện tại) cạnh slider padding đã có; áp dụng cho App Store/Apple Touch/maskable.
 - Hiện giá trị đang dùng ở preview để tránh bất ngờ ở file xuất.
 
-**A5. Contrast badge và light/dark trong Theme picker** — TB · M
+**A5. Contrast badge và light/dark trong Theme picker** — ✅ Đã xong — TB · M
 - Badge AA/AAA/Fail cho các cặp chính (chữ/nền, chữ trên primary, chữ trên accent) trong mỗi style.
 - Nút xem thử Sáng/Tối trong modal preview; gợi ý sửa tự động (đổi màu chữ theo `--ag-on-*`) khi Fail.
 - Giải quyết P7.

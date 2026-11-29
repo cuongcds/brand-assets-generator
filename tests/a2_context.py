@@ -7,7 +7,7 @@ with open_page() as pg:
     check(pg.get_attribute("#ctx_ios", "src").startswith("data:image/svg"), "placeholder before crop")
     check(not pg.locator("details summary").first.evaluate("e=>e.parentElement.open"), "technical details collapsed")
     upload(pg)
-    pg.click("#tabIcon"); pg.evaluate("applyCurrentCrop()"); pg.wait_for_timeout(300)
+    pg.click("#tabIcon"); pg.wait_for_function("cropper && cropper.ready"); pg.evaluate("applyCurrentCrop()"); pg.wait_for_timeout(300)
     for i in ["ctx_ios", "ctx_and_circle", "ctx_and_round", "ctx_splash", "ctx_fav"]:
         check(pg.get_attribute("#" + i, "src").startswith("data:image/png"), f"{i} filled after icon crop")
     sz = pg.evaluate("""() => { const i=new Image(); i.src=document.getElementById('ctx_ios').src; return new Promise(r=>i.onload=()=>r([i.width,i.height])); }""")
@@ -20,11 +20,12 @@ with open_page() as pg:
 
     # live: padding change re-renders the mocks
     before = pg.get_attribute("#ctx_ios", "src")
-    pg.evaluate("setPaddingValue(25)"); pg.wait_for_timeout(300)
+    pg.evaluate("setPaddingValue(25)")
+    pg.wait_for_function("(b) => document.getElementById('ctx_ios').src !== b", arg=before, timeout=5000)
     check(pg.get_attribute("#ctx_ios", "src") != before, "mock updates live with padding")
 
     # favicon crop drives the tab icon independently
-    pg.click("#tabFavicon"); pg.wait_for_timeout(400); pg.evaluate("applyCurrentCrop()")
+    pg.click("#tabFavicon"); pg.wait_for_function("cropper && cropper.ready"); pg.evaluate("applyCurrentCrop()")
     check(pg.get_attribute("#ctx_fav", "src").startswith("data:image/png"), "favicon crop updates tab icon")
 
     # technical previews still work while collapsed
