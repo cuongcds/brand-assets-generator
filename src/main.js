@@ -1,3 +1,8 @@
+// Analytics for things that are not plain clicks (clicks use data-track in the markup). Labels never carry user content.
+function track(label) {
+    try { if (window.OpenAnalytics && OpenAnalytics.track) OpenAnalytics.track('click', { label: 'app_asset_' + label }); } catch (e) { /* analytics unavailable */ }
+}
+
 // Global Variables
 let cropper = null;
 let cropperImageURL = null; // source currently loaded in the cropper
@@ -151,6 +156,7 @@ function renderSourceCheck(info) {
         list.appendChild(li);
     });
     document.getElementById('sourceCheck').classList.remove('hidden');
+    info.notes.forEach(n => track(({ 'a3.small': 'source_low_resolution', 'a3.not_square': 'source_not_square' }[n.key] || 'source_note') + '_shown'));
 }
 
 // Texts are language dependent: redraw when the language changes

@@ -332,6 +332,7 @@ function renderContrast() {
         if (level === 'fail' || level === 'aa_large') {
             const fix = document.createElement('button');
             fix.type = 'button';
+            fix.dataset.track = 'app_asset_contrast_fix';
             fix.className = 'px-2 py-1 text-xs font-semibold ag-text-primary border ag-border-primary-soft ag-bg-primary-faint ag-hover-bg-primary-soft rounded-md transition';
             fix.textContent = ToolUI.t('ct.fix');
             fix.addEventListener('click', () => fixContrast(pair));
@@ -664,7 +665,7 @@ function renderPinPicker() {
             pinMoveTo(role, e.clientX - r.left, e.clientY - r.top);
         });
         const end = (e) => {
-            if (pin.hasPointerCapture(e.pointerId)) pin.releasePointerCapture(e.pointerId);
+            if (pin.hasPointerCapture(e.pointerId)) { pin.releasePointerCapture(e.pointerId); track('pin_' + role); }
             pinDragging = false;
         };
         pin.addEventListener('pointerup', end);
@@ -683,8 +684,8 @@ function renderPinPicker() {
         li.innerHTML =
             '<span class="pin-dot w-6 h-6 shrink-0 rounded-full border border-slate-300" aria-hidden="true"></span>' +
             '<div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-700 truncate">' + name + '</div>' +
-            '<button type="button" class="pin-hex font-mono text-xs ag-text-muted hover:underline"></button></div>' +
-            '<button type="button" class="pin-lock px-2 py-1 text-xs font-semibold text-slate-600 border ag-border-input rounded-md hover:bg-slate-50 transition" aria-pressed="false"><i class="fa-solid fa-lock-open" aria-hidden="true"></i></button>';
+            '<button type="button" class="pin-hex font-mono text-xs ag-text-muted hover:underline" data-track="app_asset_copy_hex"></button></div>' +
+            '<button type="button" class="pin-lock px-2 py-1 text-xs font-semibold text-slate-600 border ag-border-input rounded-md hover:bg-slate-50 transition" aria-pressed="false" data-track="app_asset_lock_color"><i class="fa-solid fa-lock-open" aria-hidden="true"></i></button>';
         rows.appendChild(li);
         li.querySelector('.pin-hex').addEventListener('click', () => {
             navigator.clipboard.writeText(themeValues[role]).then(

@@ -505,6 +505,11 @@ ToolUI.i18n.init(MESSAGES);
 })();
 
 // ---- main.js ----
+// Analytics for things that are not plain clicks (clicks use data-track in the markup). Labels never carry user content.
+function track(label) {
+    try { if (window.OpenAnalytics && OpenAnalytics.track) OpenAnalytics.track('click', { label: 'app_asset_' + label }); } catch (e) { /* analytics unavailable */ }
+}
+
 // Global Variables
 let cropper = null;
 let cropperImageURL = null; // source currently loaded in the cropper
@@ -658,6 +663,7 @@ function renderSourceCheck(info) {
         list.appendChild(li);
     });
     document.getElementById('sourceCheck').classList.remove('hidden');
+    info.notes.forEach(n => track(({ 'a3.small': 'source_low_resolution', 'a3.not_square': 'source_not_square' }[n.key] || 'source_note') + '_shown'));
 }
 
 // Texts are language dependent: redraw when the language changes
@@ -2092,6 +2098,7 @@ function renderContrast() {
         if (level === 'fail' || level === 'aa_large') {
             const fix = document.createElement('button');
             fix.type = 'button';
+            fix.dataset.track = 'app_asset_contrast_fix';
             fix.className = 'px-2 py-1 text-xs font-semibold ag-text-primary border ag-border-primary-soft ag-bg-primary-faint ag-hover-bg-primary-soft rounded-md transition';
             fix.textContent = ToolUI.t('ct.fix');
             fix.addEventListener('click', () => fixContrast(pair));
@@ -2424,7 +2431,7 @@ function renderPinPicker() {
             pinMoveTo(role, e.clientX - r.left, e.clientY - r.top);
         });
         const end = (e) => {
-            if (pin.hasPointerCapture(e.pointerId)) pin.releasePointerCapture(e.pointerId);
+            if (pin.hasPointerCapture(e.pointerId)) { pin.releasePointerCapture(e.pointerId); track('pin_' + role); }
             pinDragging = false;
         };
         pin.addEventListener('pointerup', end);
@@ -2443,8 +2450,8 @@ function renderPinPicker() {
         li.innerHTML =
             '<span class="pin-dot w-6 h-6 shrink-0 rounded-full border border-slate-300" aria-hidden="true"></span>' +
             '<div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-700 truncate">' + name + '</div>' +
-            '<button type="button" class="pin-hex font-mono text-xs ag-text-muted hover:underline"></button></div>' +
-            '<button type="button" class="pin-lock px-2 py-1 text-xs font-semibold text-slate-600 border ag-border-input rounded-md hover:bg-slate-50 transition" aria-pressed="false"><i class="fa-solid fa-lock-open" aria-hidden="true"></i></button>';
+            '<button type="button" class="pin-hex font-mono text-xs ag-text-muted hover:underline" data-track="app_asset_copy_hex"></button></div>' +
+            '<button type="button" class="pin-lock px-2 py-1 text-xs font-semibold text-slate-600 border ag-border-input rounded-md hover:bg-slate-50 transition" aria-pressed="false" data-track="app_asset_lock_color"><i class="fa-solid fa-lock-open" aria-hidden="true"></i></button>';
         rows.appendChild(li);
         li.querySelector('.pin-hex').addEventListener('click', () => {
             navigator.clipboard.writeText(themeValues[role]).then(
@@ -3396,6 +3403,7 @@ async function restoreSource(data) {
     }
     const last = ['logo', 'icon', 'favicon'].includes(data.mode) ? data.mode : 'logo';
     await goTo(last, data.crops && data.crops[last]);
+    track('session_restored');
 
     dirty = false;
     exportedOnce = false;

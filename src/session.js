@@ -154,6 +154,7 @@ async function restoreSource(data) {
     }
     const last = ['logo', 'icon', 'favicon'].includes(data.mode) ? data.mode : 'logo';
     await goTo(last, data.crops && data.crops[last]);
+    track('session_restored');
 
     dirty = false;
     exportedOnce = false;
