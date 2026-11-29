@@ -9,7 +9,7 @@ IMAGE = str(ROOT / "assets" / "app_icon.png")
 
 
 @contextmanager
-def open_page(lang=None, viewport=(1400, 900)):
+def open_page(lang=None, viewport=(1400, 900), init_script=None):
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": viewport[0], "height": viewport[1]})
@@ -18,6 +18,8 @@ def open_page(lang=None, viewport=(1400, 900)):
         page.route("**/*analytics*/**", lambda r: r.abort())
         page.route("**/googletagmanager.com/**", lambda r: r.abort())
         page.route("**/open-analytics*", lambda r: r.abort())
+        if init_script:
+            page.add_init_script(init_script)
         page.goto(URL + (f"?lang={lang}" if lang else ""))
         page.wait_for_function("typeof ToolUI !== 'undefined' && typeof Cropper !== 'undefined'")
         page.errors = errors

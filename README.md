@@ -47,7 +47,7 @@ End-to-end checks (Playwright, Python) live in `tests/`:
 
 ```bash
 python -m http.server 8765      # in the repo root
-python tests/a1_mask.py         # also a2_context, a3_source, a4_background, a5_contrast
+python tests/a1_mask.py         # also a2..a6_*, b1_stepper, b2_empty_state, b3_download, b4_session
 ```
 
 ## Deploy

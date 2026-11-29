@@ -1,7 +1,7 @@
 # Plan 01 — Tối ưu UI/UX Brand Assets Generator
 
 - **Ngày tạo:** 2026-11-29
-- **Trạng thái:** Nhóm A đã triển khai (A1-A5, kiểm thử bằng `tests/`); các nhóm B-E chưa làm
+- **Trạng thái:** Nhóm A và B đã triển khai (kiểm thử bằng `tests/`); các nhóm C-E chưa làm
 - **Phạm vi:** `index.html`, `css/style.css`, `src/*.js` (build lại `processor*.js` bằng `npm run build`)
 
 ## 1. Mục tiêu
@@ -108,23 +108,29 @@ Ký hiệu: **Tác động** (Cao/TB/Thấp) · **Công sức** (S ≤ ½ ngày,
 
 ### Nhóm B — Luồng và bố cục
 
-**B1. Thanh tiến độ + panel preview dính (sticky)** — Cao · M
+> **Đã triển khai.** Ghi chú khác với đề xuất ban đầu:
+> - B1: giữ bố cục 2 cột, cột kết quả sticky ở màn hình lớn (tự cuộn nội bộ, thanh Tải về luôn thấy). Trạng thái các bước lấy từ dữ liệu thật (đã tải ảnh, đã cắt, đã chỉnh theme, đã tải ZIP mà chưa có thay đổi mới). Chưa làm thanh preview thu gọn cố định phía trên cho mobile; thay vào đó thanh Tải về cố định phía dưới.
+> - B2: thẻ Crop hiện khung rỗng thay vì ẩn; thêm nút "Dùng ảnh mẫu" (`assets/icons/icon-512.png`, có trong bản deploy).
+> - B3: chỉ hiển thị số tệp (ước lượng khớp với ZIP thật, có test đối chiếu); dung lượng chỉ biết sau khi tạo nên hiện trong toast thay vì ước lượng trước.
+> - B4: chỉ lưu cài đặt (tên, nền tảng, mask, nền ứng dụng, xóa trắng từng tab, padding/tỉ lệ, theme) trong localStorage; **không lưu ảnh nguồn** (chưa có quyết định về IndexedDB — câu hỏi 3 mục 9). Có cảnh báo khi rời trang nếu còn thay đổi chưa tải và liên kết "Xóa cài đặt đã lưu" ở chân trang.
+
+**B1. Thanh tiến độ + panel preview dính (sticky)** — ✅ Đã xong — Cao · M
 - Stepper nhẹ ở đầu trang: Ảnh → Cắt → Theme → Tải, có trạng thái hoàn thành/đang làm, bấm để nhảy tới mục.
 - Cột Preview `sticky top-4` trên màn hình lớn để luôn thấy kết quả khi chỉnh.
 - Mobile: preview thu gọn thành thanh cố định phía trên (hoặc ngăn kéo), controls bên dưới.
 - Giải quyết P4.
 
-**B2. Trạng thái rỗng thay vì ẩn đột ngột** — TB · S
+**B2. Trạng thái rỗng thay vì ẩn đột ngột** — ✅ Đã xong — TB · S
 - Hiển thị Crop/Theme/Preview dưới dạng thẻ mờ (skeleton + mô tả "Tải ảnh để bắt đầu") thay vì `hidden`; tránh layout nhảy (CLS) khi ảnh được nạp.
 - Thêm ảnh mẫu bấm 1 lần để thử ("Dùng ảnh mẫu") giúp người mới hiểu luồng.
 
-**B3. Một nút Tải ZIP rõ ràng + tóm tắt nội dung** — TB · S
+**B3. Một nút Tải ZIP rõ ràng + tóm tắt nội dung** — ✅ Đã xong — TB · S
 - Giữ 1 nút chính ở thanh hành động cố định cuối cột/đáy mobile; bỏ nút lặp.
 - Bên cạnh hiển thị "N tệp · ~X MB" và các mục đã chọn; khi `disabled` hiện lý do ("Áp dụng ít nhất 1 vùng cắt").
 - Hiển thị tiến độ khi tạo ZIP và toast thành công sau khi tải.
 - Giải quyết P5.
 
-**B4. Lưu phiên làm việc** — TB · M
+**B4. Lưu phiên làm việc** — ✅ Đã xong — TB · M
 - Lưu tên app, lựa chọn nền tảng, theme đã chỉnh vào `localStorage` (bọc try/catch như phần i18n); ảnh nguồn lưu IndexedDB (tùy chọn, có nút "Xóa dữ liệu").
 - Cảnh báo `beforeunload` khi có thay đổi chưa tải.
 - Giải quyết P10.
