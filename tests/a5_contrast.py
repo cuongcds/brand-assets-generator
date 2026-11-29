@@ -11,6 +11,8 @@ with open_page() as pg:
     # --- collapsed by default, badge reports status
     check(not pg.evaluate("document.getElementById('contrastDetails').open"), "contrast collapsed by default")
     check(not pg.is_visible("#contrastList"), "list hidden while collapsed")
+    check(pg.get_attribute("#contrastBadge", "data-issues") == "0" and "Passing" in pg.inner_text("#contrastBadge"), "default theme: badge says Passing")
+    pg.evaluate("setThemeValue('primary', '#dd4814'); setThemeValue('muted-foreground', '#64748b')")  # the previous defaults
     check(pg.get_attribute("#contrastBadge", "data-issues") == "2", f"badge counts issues: {pg.inner_text('#contrastBadge')}")
     check("2 to fix" in pg.inner_text("#contrastBadge"), "warning text shown")
     pg.click("#contrastDetails summary"); pg.wait_for_timeout(100)

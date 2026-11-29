@@ -1355,7 +1355,7 @@ const THEME_TOKENS = [
     { key: 'surface', def: '#ffffff' },
     { key: 'text', def: '#1e293b' },
     { key: 'muted', def: '#f1f5f9' },
-    { key: 'muted-foreground', def: '#64748b' },
+    { key: 'muted-foreground', def: '#606f85' },
     { key: 'border', def: '#e2e8f0' },
     { key: 'input', def: '#cbd5e1' }
 ];
