@@ -2,7 +2,8 @@
 Ngày tạo: 2026-11-29 · Trạng thái: Hoàn thành · Tổng quan: `00-overview.md`
 
 - **Phạm vi:** `index.html`, `css/style.css`, `src/*.js` (build lại `processor*.js` bằng `npm run build`)
-- **Tiến độ:** 17/19 mục đã triển khai và kiểm thử bằng `tests/` (Playwright). D3 và E5 **không làm theo quyết định của chủ dự án (2026-11-29)**. Phiên bản phát hành: v1.1.2.
+- **Tiến độ:** 17/19 mục đã triển khai (D3 và E5 **không làm theo quyết định của chủ dự án, 2026-11-29**). Phiên bản phát hành: v1.1.2.
+- **Kiểm thử:** 20 file trong `tests/` (Playwright), 389 kiểm tra, đạt hết ở commit `796b7e0`; chạy bằng `python tests/run_all.py`. Chưa deploy.
 
 ## Tiến độ
 
@@ -25,6 +26,20 @@ Ngày tạo: 2026-11-29 · Trạng thái: Hoàn thành · Tổng quan: `00-overv
 - [x] E3 Vùng chạm và mobile
 - [x] E4 Câu riêng tư ở bước upload
 - [ ] E5 Header và feedback nhất quán — không làm (quyết định 2026-11-29)
+
+### Điểm lệch và việc còn lại trong các mục đã đánh dấu xong
+
+Các mục trên đã đạt phần cốt lõi; những điểm dưới đây khác với đề xuất ban đầu hoặc chưa kiểm chứng:
+
+| Mục | Điểm lệch / còn lại | Mức |
+|---|---|---|
+| A1 | Overlay vẽ đúng vùng icon theo từng mask; **không có** vòng tròn "vùng an toàn 66%" như mô tả ban đầu | Chủ ý |
+| B1 | Chưa có thanh xem trước thu gọn cố định phía trên cho mobile (thay bằng thanh Tải về cố định phía dưới) | Chủ ý |
+| B3, C2 | Chỉ hiển thị số tệp; dung lượng chỉ hiện sau khi tạo ZIP (không ước lượng trước) | Chủ ý |
+| B4 | Không lưu ảnh nguồn (IndexedDB) — chưa có xác nhận (mục 9, câu 3) | Chờ quyết định |
+| E2 | Chưa đo Lighthouse (tiêu chí ≥ 95 chưa được xác nhận); còn 16 `onclick` inline ở các nút chưa phải sửa (đúng phạm vi plan: chỉ chuyển khi chạm tới) | Chưa đo |
+| Mục 8 | Chưa thêm sự kiện analytics mới ("bật overlay", "xem cảnh báo ảnh nguồn", "copy snippet"); chưa đo thời gian người dùng mới | Chưa làm |
+| Tài liệu | `GUIDE.md`, `guide/` (ảnh chụp, `HUONG-DAN.md`), README (danh sách tính năng) chưa cập nhật theo giao diện mới; script ảnh `docs/promo/build/capture_screenshots.py` chưa chạy lại | Còn lại |
 
 ## 1. Mục tiêu
 
@@ -52,7 +67,7 @@ Vấn đề UX quan sát được:
 | P6 | Chuỗi cứng tiếng Anh, lệch i18n: "5. Web Manifest File", "Transparent / White / White BG", nhãn tab "Logo/App Icon/Favicon", placeholder SVG trong preview. | `index.html:272, 362, 157-163` | Trung bình | ✅ C1, E1 |
 | P7 | Theme picker: không có chỉ báo tương phản (WCAG), chưa xem được light/dark; chỉ xem thử qua modal riêng. | Không có `contrast` ngoài tên style | Trung bình | ✅ A5 |
 | P8 | Nút/vùng chạm nhỏ (`py-1.5`, `px-2.5`) → dưới 44px chạm trên mobile. (Cỡ chữ giữ nguyên, không đổi.) | nhiều chỗ trong `index.html` | Trung bình | ✅ E3 |
-| P9 | Truy cập bàn phím/ARIA: tab Logo/Icon/Favicon là `button` thường, không `role="tablist"`; nhiều `onclick` inline; input thiếu `label for`; không skip-link. | `index.html:156-164`, `117-122` | Trung bình | ✅ E2 |
+| P9 | Truy cập bàn phím/ARIA: tab Logo/Icon/Favicon là `button` thường, không `role="tablist"`; nhiều `onclick` inline; input thiếu `label for`; không skip-link. | `index.html:156-164`, `117-122` | Trung bình | ✅ E2 (còn onclick inline ở nút khác, có chủ ý) |
 | P10 | Mất công sức khi tải lại trang (tên app, ảnh, crop, theme không lưu). | Chỉ lưu ngôn ngữ trong `localStorage` | Thấp-TB | ◐ B4 lưu cài đặt, chưa lưu ảnh |
 | P11 | Thông điệp riêng tư "không tải lên server" chỉ nằm trong README/hướng dẫn, không xuất hiện ở bước upload. | `s1.*` không có | Thấp (rẻ, giá trị tin cậy cao) | ✅ E4 |
 | P12 | Header dùng màu primary đặc + badge "Web Utility Tool" ít thông tin; tab Crop và nút "Áp dụng vùng cắt" tách xa nhau; thiếu empty state hướng dẫn cho cột Preview. | `index.html:79-100` | Thấp | ◐ B2 xong; E5 không làm |
@@ -262,11 +277,11 @@ Mỗi mục dưới đây trả lời 4 câu: **hiện tại ra sao**, **làm xo
 
 | Giai đoạn | Nội dung | Lý do | Trạng thái |
 |---|---|---|---|
-| 1 — Quick wins (≈ 1-2 ngày) | E4, E1, A3, B3, C1 | Công sức nhỏ, hiệu quả ngay, ít rủi ro | ✅ E4 ✅ E1 ✅ A3 ✅ B3 ✅ C1 ✅ |
-| 2 — Chất lượng kết quả (≈ 3-5 ngày) | A1, A2, A4, E2 | Giảm lỗi sau khi tải; truy cập | ✅ A1 ✅ A2 ✅ A4 ✅ E2 ✅ |
-| 3 — Luồng và bố cục (≈ 3-4 ngày) | B1, B2, B4, E3, E5 | Cần hoàn thiện sau khi có preview mới | ◐ B1 ✅ B2 ✅ B4 ✅ E3 ✅ · E5 không làm |
-| 4 — Theme nâng cao | A5, C2 | Phụ thuộc layout mới | ✅ A5 ✅ C2 ✅ |
-| 5 — Tùy chọn | D1, D2, D3 | Chỉ làm nếu có nhu cầu thực tế | ◐ D1 ✅ D2 ✅ · D3 không làm |
+| 1 — Quick wins (≈ 1-2 ngày) | E4, E1, A3, B3, C1 | Công sức nhỏ, hiệu quả ngay, ít rủi ro | ✅ Xong cả 5 |
+| 2 — Chất lượng kết quả (≈ 3-5 ngày) | A1, A2, A4, E2 | Giảm lỗi sau khi tải; truy cập | ✅ Xong cả 4 |
+| 3 — Luồng và bố cục (≈ 3-4 ngày) | B1, B2, B4, E3, E5 | Cần hoàn thiện sau khi có preview mới | ✅ Xong 4/5 · E5 không làm |
+| 4 — Theme nâng cao | A5, C2 | Phụ thuộc layout mới | ✅ Xong cả 2 |
+| 5 — Tùy chọn | D1, D2, D3 | Chỉ làm nếu có nhu cầu thực tế | ✅ Xong 2/3 · D3 không làm |
 
 Mỗi giai đoạn: cập nhật `src/*.js`, `npm run build`, kiểm tra `?lang=vi`, cập nhật ảnh chụp trong `guide/` nếu giao diện đổi (ảnh trong `guide/images/` sẽ cũ sau giai đoạn 2-3), ghi `RELEASE_NOTES.md`.
 
@@ -279,6 +294,8 @@ Mỗi giai đoạn: cập nhật `src/*.js`, `npm run build`, kiểm tra `?lang=
 - Tailwind đang tải qua CDN runtime (`cdn.tailwindcss.com`); các lớp động mới vẫn hoạt động nhưng nên cân nhắc build CSS tĩnh để giảm thời gian tải (ngoài phạm vi plan này).
 
 ## 8. Cách đo hiệu quả
+
+> **Hiện trạng đo:** đã có kiểm tra tự động (20 file, 389 kiểm tra: không còn chuỗi tiếng Anh ở `?lang=vi`, không cuộn ngang ở 375/768/1024px, đo kích thước vùng chạm, kiểm tra cỡ chữ không đổi). Chưa có: Lighthouse, đo thời gian người dùng mới, sự kiện analytics mới.
 
 - Thời gian từ vào trang đến tải ZIP đầu tiên (kiểm thử thủ công 3 người dùng mới, trước/sau).
 - Số lần người dùng quay lại bước crop sau khi xem preview (giảm là tốt).
