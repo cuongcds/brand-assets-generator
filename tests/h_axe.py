@@ -15,6 +15,8 @@ FAILED = []
 
 
 def scan(pg, name):
+    # toasts fade in and out; scanning one mid-animation reports a blended color that nobody ever sees
+    pg.evaluate("document.querySelectorAll('.ot-toast').forEach(t => t.remove())")
     found = [v for v in pg.evaluate(RUN, TAGS) if v["id"] not in SKIP]
     print(("PASS " if not found else "FAIL ") + f"{name}: no axe violations" + ("" if not found else " -> " + "; ".join(f"{v['id']} [{v['impact']}] {v['nodes']}" for v in found)))
     if found:

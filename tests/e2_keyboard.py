@@ -5,7 +5,7 @@ NAME_JS = r"""() => {
   const nameOf = (el) => {
     const lb = el.getAttribute('aria-labelledby');
     if (lb) return lb.split(' ').map(id => (document.getElementById(id) || {}).textContent || '').join(' ').trim();
-    return (el.getAttribute('aria-label') || (el.labels && [...el.labels].map(l => l.textContent).join(' ')) || el.getAttribute('title') || el.textContent || el.getAttribute('alt') || '').trim();
+    return (el.getAttribute('aria-label') || (el.labels && [...el.labels].map(l => l.textContent).join(' ')) || el.getAttribute('title') || el.textContent || el.getAttribute('alt') || ((el.querySelector('img[alt]') || {}).alt) || '').trim();
   };
   document.querySelectorAll('button, input:not([type=hidden]):not([type=file]), select, textarea, a[href]').forEach(el => {
     if (!nameOf(el)) bad.push(el.id || el.className.slice(0, 40) || el.tagName);

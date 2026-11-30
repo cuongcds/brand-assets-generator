@@ -6,6 +6,9 @@ Live: <https://brand-assets-generator.web.app> · Part of [Open Tools](https://o
 
 ![Brand Assets Generator](banner.png)
 
+<a href="https://unikorn.vn/p/brand-assets-generator?ref=embed-brand-assets-generator" target="_blank"><img src="https://unikorn.vn/api/widgets/badge/brand-assets-generator?theme=light" alt="Brand Assets Generator trên Unikorn.vn" style="width: 256px; height: 64px;" width="256" height="64" /></a>
+<a href="https://unikorn.vn/p/brand-assets-generator?ref=embed-brand-assets-generator" target="_blank"><img src="https://unikorn.vn/api/widgets/badge/brand-assets-generator/rank?theme=light&type=daily" alt="Brand Assets Generator - Hàng ngày" style="width: 250px; height: 64px;" width="250" height="64" /></a>
+
 ## Features
 
 - **Source**: upload, drop or paste an image, or try a sample. A source image check warns about low resolution and non-square images.
